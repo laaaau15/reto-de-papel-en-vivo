@@ -230,6 +230,8 @@ select.set{background:color-mix(in srgb,var(--mc) 25%,#fff);border-color:var(--m
 .duelb .vs{color:var(--sun);font-family:var(--display)}
 .hearts{font-size:.8em;margin-left:4px;letter-spacing:-2px}
 .pl.out{opacity:.4;text-decoration:line-through}
+.ticb{margin-left:auto;margin-right:8px;border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:99px;width:38px;height:38px;font-size:1.15rem;display:grid;place-items:center;flex:none}
+.ticb+.me{margin-left:0}
 .sendbar{position:sticky;bottom:env(safe-area-inset-bottom,0px);background:var(--paper);padding:10px 0 4px;display:grid;gap:8px;z-index:5}
 .dob{display:flex;align-items:center;gap:10px;border:2px dashed var(--pink);border-radius:14px;padding:8px 12px;background:#fff;color:var(--ink);font-weight:800;text-align:left;width:100%}
 .dob[aria-pressed="true"]{background:var(--pink);color:#fff;border-style:solid}
@@ -2650,7 +2652,7 @@ const MUSICA={ctx:null,master:null,on:false,timer:null,t:0,step:0,vols:[0,0.14,0
     if(this.on){const c=this.ctx;this.master.gain.cancelScheduledValues(c.currentTime);this.master.gain.setValueAtTime(this.master.gain.value,c.currentTime);this.master.gain.linearRampToValueAtTime(this.vols[n],c.currentTime+.4)}
     else if(H.phase==="q")this.empezar()},
   // tic-tac de los últimos 10 segundos (respeta el volumen elegido; sin música no suena)
-  tic(alto){if(!this.nivel||!this.init())return;const c=this.ctx,t=c.currentTime+.01,v=[0,.22,.4][this.nivel];
+  tic(alto,vol){if(!(vol||this.nivel)||!this.init())return;const c=this.ctx,t=c.currentTime+.01,v=vol||[0,.22,.4][this.nivel];
     const o=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();o.type="triangle";o.frequency.setValueAtTime(alto?1500:1100,t);o.frequency.exponentialRampToValueAtTime(alto?900:650,t+.05);
     f.type="bandpass";f.frequency.value=alto?1400:1000;f.Q.value=4;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+.09);
     o.connect(f);f.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.12)},
@@ -3294,7 +3296,13 @@ function playerStart(code){
   document.getElementById("fn").onsubmit=e=>{e.preventDefault();const v=inp.value.trim();if(!v){inp.focus();return}
     J.name=v.slice(0,16);store.set("rp_nombre",J.name);store.set("rp_av",J.av);store.set("rp_in_"+code,true);playerConnect()};
 }
-function phead(){return `<div class="phead">${logo("1.15rem")}<span class="me"><span class="av">${avOk(J.av)}</span>${esc(J.name)}</span></div>`}
+// tic-tac en el móvil: se activa con el primer toque y se puede silenciar
+J.tic=store.get("rp3_tic_movil",true);
+function ticUnlock(){try{if(MUSICA.init())MUSICA.ctx.resume()}catch(e){}}
+document.addEventListener("pointerdown",()=>{if(J.code&&J.tic)ticUnlock()},{capture:true});
+document.addEventListener("click",e=>{const b=e.target.closest("#ticb");if(!b)return;J.tic=!J.tic;store.set("rp3_tic_movil",J.tic);if(J.tic){ticUnlock();MUSICA.tic(true,.3)}
+  b.textContent=J.tic?"🔔":"🔕";b.setAttribute("aria-pressed",J.tic);b.title=J.tic?"Tic-tac activado: toca para silenciarlo":"Tic-tac silenciado: toca para activarlo"});
+function phead(){return `<div class="phead">${logo("1.15rem")}<button type="button" class="ticb" id="ticb" aria-pressed="${!!J.tic}" title="${J.tic?"Tic-tac activado: toca para silenciarlo":"Tic-tac silenciado: toca para activarlo"}">${J.tic?"🔔":"🔕"}</button><span class="me"><span class="av">${avOk(J.av)}</span>${esc(J.name)}</span></div>`}
 function pmsg(html){app.innerHTML=`<div class="ph">${phead()}<div class="panel" style="display:grid;gap:12px">${html}</div></div>`}
 async function playerConnect(){
   keepAwake();
@@ -3341,7 +3349,7 @@ function onPriv(m){
 function onState(){
   const s=J.state;
   if(!s.players.some(p=>p[0]===J.pid)&&Date.now()-J.lastJoin>2500)sendJoin();
-  if(s.phase==="q"){const k=roundKey(s);if(J.curKey!==k){J.curKey=k;J.qEnd=Date.now()+(s.left!=null?s.left:s.dur)*1000;J.sentAuto=false}}
+  if(s.phase==="q"){const k=roundKey(s);if(J.curKey!==k){J.curKey=k;J.lastTic=null;J.qEnd=Date.now()+(s.left!=null?s.left:s.dur)*1000;J.sentAuto=false}}
   if(s.phase==="q"&&J.view&&J.view.startsWith("q|"+roundKey(s)))return;
   J.view=s.phase+"|"+(s.card?roundKey(s):"")+"|"+s.players.length;
   playerRender();
@@ -3434,6 +3442,7 @@ function renderChallenge(s){
   document.getElementById("send").onclick=()=>{d.fin=true;saveDrafts();sendAns(true);if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}J.view="";playerRender()};
   const upd=()=>{const l=Math.max(0,(J.qEnd-Date.now())/1000);const a=document.getElementById("pl"),b=document.getElementById("pbi");if(!a)return;
     a.textContent=l>0?mmss(l)+(l>=60?" min":" s"):"¡Tiempo!";b.style.width=(l/s.dur*100)+"%";document.getElementById("pb").classList.toggle("low",l<=10);
+    const sl=Math.ceil(l);if(J.tic&&l<=10&&sl>0&&sl!==J.lastTic){J.lastTic=sl;MUSICA.tic(sl%2===0,.35)}
     if(l<=0&&!J.sentAuto){J.sentAuto=true;d.fin=true;saveDrafts();sendAns(true)}
     const el=s.dur-l;
     if(R.mec==="Memoria relámpago"&&J.memWait){const mp=document.getElementById("memp");if(el>=memS(s.dur)){clearInterval(J.tick);renderChallenge(s);return}if(mp)mp.textContent=Math.ceil(memS(s.dur)-el)}
