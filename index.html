@@ -3271,10 +3271,11 @@ function renderHost(){
   }
 }
 
-function endButtons(){return `<div class="row" style="justify-content:center">${H.stats.length?'<button class="btn ghost" id="rep">📚 Repaso de las más falladas</button>':""}<button class="btn ghost" id="fam">🏆 Salón de la fama</button><button class="btn" data-next id="again">Jugar otra partida con los mismos jugadores</button></div>`}
+function endButtons(){return `<div class="row" style="justify-content:center">${H.stats.length?'<button class="btn ghost" id="rep">📚 Repaso de las más falladas</button>':""}<button class="btn ghost" id="fam">🏆 Salón de la fama</button><button class="btn" data-next id="again">Jugar otra partida con los mismos jugadores</button><button class="btn ghost" id="menu">🏠 Volver al menú principal</button></div>`}
 function endBind(){
   const r=document.getElementById("rep");if(r)r.onclick=()=>{H.view="repaso";renderHost()};
   document.getElementById("fam").onclick=()=>{H.view="fama";renderHost()};
+  document.getElementById("menu").onclick=()=>{try{H.c&&H.c.publish(base(H.code)+"/estado","",{retain:true,qos:1})}catch(e){}setTimeout(()=>location.reload(),400)};
   document.getElementById("again").onclick=()=>{H.phase="lobby";H.view="";H.ri=-1;H.cards=[];H.reiniciadas=false;H.sorp=-1;H.qDur=H.dur;H.pen=-1;H.penIds=[];H.duel=-1;H.duelIds=[];H.granI=-1;H.nBase=0;H.order.forEach(id=>Object.assign(H.players[id],NEWP()));pub();renderHost()};
 }
 
