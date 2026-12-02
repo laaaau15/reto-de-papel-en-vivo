@@ -1,7 +1,12 @@
 # El reto de papel · En vivo
 
-Juego de retos para grupos: cada ronda es una tarjeta de «El reto de papel» (ordenar, clasificar, relacionar, identificar) que sale en el ordenador o la tele, y cada jugador la resuelve desde su móvil. 1 punto por acierto y 2 extra por pleno.
+Juego de retos para grupos: cada ronda es una tarjeta (ordenar, clasificar, relacionar, identificar) que sale en el ordenador o la tele, y cada jugador la resuelve desde su móvil con su avatar y su mote.
 
 Web: https://laaaau15.github.io/reto-de-papel-en-vivo/
 
-Es un único archivo (`index.html`). Los retos son las tarjetas impresas de «El reto de papel». Los móviles y la pantalla se sincronizan a través de servidores MQTT públicos y gratuitos; no hace falta instalar nada.
+- `index.html`: el juego completo.
+- `tarjetas.json`: la base de datos de tarjetas (374). El ordenador no repite tarjetas hasta haberlas jugado todas.
+
+Puntuación: 1 punto por acierto, +2 por pleno, +1 «Rayo» si envías la tarjeta completa en menos de 20 s, rachas de plenos (+1 / +2), «Doble o nada» una vez por partida y la última tarjeta (Gran Reto) vale ×3.
+
+Los móviles y la pantalla se sincronizan a través de servidores MQTT públicos y gratuitos; no hace falta instalar nada.
