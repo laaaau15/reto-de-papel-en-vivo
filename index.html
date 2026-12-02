@@ -113,6 +113,7 @@ input[type=text],input[type=number]{font:inherit;font-weight:800;font-size:1.15e
 .relgrid>div{display:grid;gap:8px;align-content:start}
 .clues .it{align-items:flex-start}
 .clues .t{font-weight:700;font-size:.92em;line-height:1.25}
+.musbtn{border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:.45em 1em;font-weight:900;font-family:inherit;font-size:.95rem;cursor:pointer}
 .cfoot{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px clamp(14px,2vw,26px);background:#f4f1fb;border-top:2px dashed var(--line)}
 .clock{--p:1;width:clamp(76px,7.5vw,108px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--mc) calc(var(--p)*360deg),#ddd8ec 0);flex:none;max-width:100%}
 .clock.low{background:conic-gradient(var(--bad) calc(var(--p)*360deg),#ddd8ec 0);animation:pulse .6s infinite}
@@ -2533,6 +2534,47 @@ const MECDESC={Ordenar:"Por año, de norte a sur, por tamaño…",Clasificar:"Ca
 const app=document.getElementById("app");
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+// ---- Música de fondo: generada en el navegador, suave, sin archivos ni derechos ----
+const MUSICA={ctx:null,master:null,on:false,timer:null,t:0,step:0,vols:[0,0.14,0.28],nivel:1,
+  init(){if(this.ctx)return true;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+    const c=this.ctx=new AC();this.master=c.createGain();this.master.gain.value=0;
+    const lp=c.createBiquadFilter();lp.type="lowpass";lp.frequency.value=2200;
+    // reverberación suave hecha con ruido
+    const len=c.sampleRate*2.6,ir=c.createBuffer(2,len,c.sampleRate);
+    for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}
+    const rev=c.createConvolver();rev.buffer=ir;const wet=c.createGain();wet.gain.value=.55;
+    this.bus=c.createGain();this.bus.connect(lp);lp.connect(this.master);lp.connect(rev);rev.connect(wet);wet.connect(this.master);
+    this.master.connect(c.destination);return true},
+  nota(f,t,dur,vol,tipo,ataque){const c=this.ctx,o=c.createOscillator(),g=c.createGain();o.type=tipo;o.frequency.value=f;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+ataque);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g);g.connect(this.bus);o.start(t);o.stop(t+dur+.1)},
+  // acordes en Do: Cmaj7 – Am7 – Fmaj7 – G6 (en Hz, octava media)
+  ACORDES:[[130.81,164.81,196,246.94],[110,130.81,164.81,196],[87.31,130.81,174.61,220],[98,146.83,196,246.94]],
+  PENTA:[523.25,587.33,659.25,783.99,880,1046.5],
+  programar(){const c=this.ctx;const BEAT=60/66;
+    while(this.t<c.currentTime+.6){const t=this.t,st=this.step,ac=this.ACORDES[Math.floor(st/8)%4];
+      if(st%8===0){ac.forEach((f,i)=>{this.nota(f,t,BEAT*8.4,.05,"sine",1.4);this.nota(f*2.003,t,BEAT*8,.012,"triangle",1.8)});this.nota(ac[0]/2,t,BEAT*8,.07,"sine",.8)}
+      if(st%2===0||Math.random()<.35){const pool=this.PENTA.filter(f=>ac.some(a=>Math.abs(Math.log2(f/a)%1)<.01)||Math.random()<.5);
+        if(Math.random()<.7){const f=pool[Math.floor(Math.random()*pool.length)]||this.PENTA[0];this.nota(f,t,BEAT*3,.045,"sine",.01);this.nota(f*2,t,BEAT*1.5,.008,"sine",.01)}}
+      this.t+=BEAT/2;this.step++}},
+  empezar(){if(!this.nivel||!this.init())return;const c=this.ctx;try{c.resume()}catch(e){}
+    if(this.on)return;this.on=true;this.t=c.currentTime+.1;this.step=0;
+    this.master.gain.cancelScheduledValues(c.currentTime);this.master.gain.setValueAtTime(this.master.gain.value,c.currentTime);
+    this.master.gain.linearRampToValueAtTime(this.vols[this.nivel],c.currentTime+2.5);
+    clearInterval(this.timer);this.timer=setInterval(()=>this.programar(),150);this.programar()},
+  parar(seg){if(!this.ctx||!this.on)return;this.on=false;const c=this.ctx,g=this.master.gain;seg=seg==null?1.5:seg;
+    g.cancelScheduledValues(c.currentTime);g.setValueAtTime(g.value,c.currentTime);g.linearRampToValueAtTime(0,c.currentTime+seg);
+    const tm=this.timer;setTimeout(()=>{if(!this.on)clearInterval(tm)},seg*1000+100)},
+  ponerNivel(n){this.nivel=n;store.set("rp3_musica",n);
+    if(!n){this.parar(.4);return}
+    if(this.on){const c=this.ctx;this.master.gain.cancelScheduledValues(c.currentTime);this.master.gain.setValueAtTime(this.master.gain.value,c.currentTime);this.master.gain.linearRampToValueAtTime(this.vols[n],c.currentTime+.4)}
+    else if(H.phase==="q")this.empezar()},
+  // desbloquear el audio con el primer clic (los navegadores lo exigen)
+  desbloquear(){if(this.nivel&&this.init()){try{this.ctx.resume()}catch(e){}}}
+};
+const MUS_TXT=["🔇 Sin música","🎵 Música suave","🎶 Música más alta"];
+function musBtn(){return `<button type="button" class="musbtn" id="mus" title="Cambiar la música de fondo">${MUS_TXT[MUSICA.nivel]}</button>`}
+function musBind(){const b=document.getElementById("mus");if(b)b.onclick=()=>{MUSICA.desbloquear();MUSICA.ponerNivel((MUSICA.nivel+1)%3);b.textContent=MUS_TXT[MUSICA.nivel]}}
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const ord=n=>n+".º";
 const fmt=n=>Number(n).toLocaleString("es-ES");
@@ -2623,7 +2665,7 @@ function loadCards(){
   return fetch("tarjetas.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>TARJETAS=j);
 }
 function landing(){
-  const cfg=Object.assign({total:10,dur:60},store.get("rp3_cfg",{}));
+  const cfg=Object.assign({total:10,dur:60},store.get("rp3_cfg",{}));MUSICA.nivel=[0,1,2].includes(store.get("rp3_musica",1))?store.get("rp3_musica",1):1;
   const rules=[["var(--coral)","1","Aciertos","1 punto por cada elemento bien colocado."],["var(--mint)","+2","Pleno","Toda la tarjeta bien: 2 puntos extra."],
     ["var(--sun)","⚡","Rayo","Envía la tarjeta completa en menos de 20 s: +1."],["var(--sky)","🔥","Rachas","2 plenos seguidos +1; 3 o más seguidos +2 cada vez."],
     ["var(--pink)","×2","Doble o nada","Una vez por partida: si haces pleno, la ronda vale el doble; si no, −2."],["var(--grape)","×3","Gran Reto","La última tarjeta vale el triple."]];
@@ -2640,6 +2682,8 @@ function landing(){
           <p class="status muted" id="durinfo"></p></div>
         <div class="field"><label>Tiempo para pensar cada tarjeta</label>
           <div class="numrow" id="segD">${[[60,"1 minuto"],[90,"1 min y medio"],[120,"2 minutos"]].map(([v,t])=>`<button type="button" class="chipbtn" data-v="${v}" aria-pressed="${cfg.dur==v}">${t}</button>`).join("")}</div></div>
+        <div class="field"><label>Música de fondo mientras pensáis</label>
+          <div class="numrow" id="segM">${MUS_TXT.map((t,i)=>`<button type="button" class="chipbtn" data-m="${i}" aria-pressed="${MUSICA.nivel===i}">${t}</button>`).join("")}</div></div>
         <div class="row"><button class="btn" id="crear">Crear partida en esta pantalla</button><span class="status muted" id="st"></span></div>
       </div>
     </div>
@@ -2670,7 +2714,9 @@ function landing(){
   document.getElementById("segD").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cfg.dur=+b.dataset.v;
     [...e.currentTarget.children].forEach(x=>x.setAttribute("aria-pressed",x===b));upd()});
   upd();
-  document.getElementById("crear").onclick=()=>{ntot.value=cfg.total;startHost(cfg)};
+  document.getElementById("segM").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;MUSICA.ponerNivel(+b.dataset.m);
+    [...e.currentTarget.children].forEach(x=>x.setAttribute("aria-pressed",x===b))});
+  document.getElementById("crear").onclick=()=>{ntot.value=cfg.total;MUSICA.desbloquear();startHost(cfg)};
   document.getElementById("fj").onsubmit=e=>{e.preventDefault();const c=document.getElementById("jcode").value.trim().toUpperCase();if(c.length>=4)goPlayer(c)};
   loadCards().then(c=>{document.getElementById("ncards").textContent=`${c.length} tarjetas en el juego. No se repiten hasta que las hayáis jugado todas.`})
     .catch(()=>{document.getElementById("ncards").textContent="No se han podido cargar las tarjetas. Abre el juego desde su enlace web."});
@@ -2757,6 +2803,7 @@ function pub(){
   if(H.phase==="reveal"||H.phase==="end"){if(cur&&H.phase==="reveal"){s.sol=cur.S;s.aw=H.awards}s.res=H.res;s.rank=ranking().map(r=>[r.id,r.name,r.score,r.av])}
   H.c.publish(base(H.code)+"/estado",JSON.stringify(s),{retain:true,qos:1});
 }
+
 function startGame(){
   H.cards=pickCards(H.total).map(prepare);H.ri=-1;H.game++;
   H.order.forEach(id=>Object.assign(H.players[id],{score:0,plenos:0,streak:0,dobleUsed:false}));
@@ -2765,7 +2812,7 @@ function startGame(){
 function nextCard(){
   H.ri++;
   if(H.ri>=H.cards.length){finish();return}
-  H.phase="q";H.ans={};H.done={};H.res={};H.awards={};H.qStart=Date.now();H.closing=false;
+  H.phase="q";H.ans={};H.done={};H.res={};H.awards={};H.qStart=Date.now();H.closing=false;MUSICA.empezar();
   clearInterval(H.tick);
   H.tick=setInterval(()=>{const left=H.dur-(Date.now()-H.qStart)/1000;updClock(left);
     if(left<=0&&!H.closing){H.closing=true;setTimeout(reveal,GRACIA)}},250);
@@ -2773,7 +2820,7 @@ function nextCard(){
 }
 function reveal(){
   if(H.phase!=="q")return;
-  clearInterval(H.tick);
+  clearInterval(H.tick);MUSICA.parar(1.8);
   const {R,S}=H.cards[H.ri];const n=size(R);const gran=H.ri===H.cards.length-1&&H.cards.length>1;
   H.res={};
   H.order.forEach(id=>{
@@ -2793,7 +2840,7 @@ function reveal(){
   pub();renderHost();
   if(H.order.some(id=>H.res[id].pl))confetti(1800);
 }
-function finish(){H.phase="end";pub();renderHost();confetti(6000)}
+function finish(){MUSICA.parar(.5);H.phase="end";pub();renderHost();confetti(6000)}
 function updClock(left){
   const el=document.getElementById("clk");if(!el)return;
   const l=Math.max(0,left);el.style.setProperty("--p",l/H.dur);el.classList.toggle("low",l<=10);el.firstElementChild.textContent=mmss(l);
@@ -2834,7 +2881,7 @@ function renderHost(){
           </div>
         </div>
       </div>`;
-    document.getElementById("go").onclick=startGame;return;
+    document.getElementById("go").onclick=()=>{MUSICA.desbloquear();startGame()};return;
   }
   const cur=H.cards[H.ri];
   if(H.phase==="q"){
@@ -2849,9 +2896,9 @@ function renderHost(){
       <div class="cfoot">
         <div class="clock" id="clk"><span>${mmss(H.dur)}</span></div>
         <div class="grow"><b id="ansn">${doneN} de ${n} han terminado</b><div class="players" id="who">${chips}</div></div>
-        <button class="btn ghost" style="color:var(--ink)" data-next id="skip">Corregir ya</button>
+        ${musBtn()}<button class="btn ghost" style="color:var(--ink)" data-next id="skip">Corregir ya</button>
       </div></div>`;
-    document.getElementById("skip").onclick=reveal;
+    document.getElementById("skip").onclick=reveal;musBind();
     updClock(H.dur-(Date.now()-H.qStart)/1000);return;
   }
   H.renderedR=-1;
