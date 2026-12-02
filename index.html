@@ -30,6 +30,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 [hidden]{display:none!important}
 #app{max-width:1500px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:14px}
 .m-Ordenar{--mc:var(--coral)} .m-Clasificar{--mc:var(--sun)} .m-Relacionar{--mc:var(--mint)} .m-Identificar{--mc:var(--grape)}
+.m-Intruso{--mc:#ff8fb8} .m-VF{--mc:var(--sky)} .m-MM{--mc:#ffa552} .m-Acercate{--mc:#a6dd4f} .m-Emojis{--mc:#ffd65c} .m-Letras{--mc:#4fd6e0} .m-Pistas{--mc:#9aa6ff} .m-Memoria{--mc:#ffb38a}
+.eic{font-size:clamp(30px,3.4vw,46px);line-height:1;flex:none}
+.mecc .eic{grid-row:span 2;font-size:30px}
 
 .logo{font-family:var(--display);font-weight:800;line-height:.95;letter-spacing:-.5px}
 .logo b{display:inline-block;padding:0 .12em;border-radius:.18em;color:var(--night)}
@@ -60,7 +63,9 @@ input[type=text],input[type=number]{font:inherit;font-weight:800;font-size:1.15e
 
 /* ---- portada ---- */
 .hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
-.mecgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.mecgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin-top:14px}
+.mecgrid .mecc{padding:9px 10px}.mecgrid .mecc b{font-size:1.02em}.mecgrid .mecc span{font-size:.74em}.mecgrid .mecc svg{width:28px;height:28px}
+.mecgrid .mecc span.eic,.mecc span.eic{font-size:26px;grid-row:span 2}
 .mecc{border-radius:16px;padding:12px;color:var(--night);display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;background:var(--mc)}
 .mecc svg{grid-row:span 2;width:34px;height:34px}
 .mecc b{font-family:var(--display);font-size:1.2em;line-height:1}
@@ -133,6 +138,21 @@ input[type=text],input[type=number]{font:inherit;font-weight:800;font-size:1.15e
 .plb{background:none;border:0;padding:0;cursor:pointer}
 .tm{border-radius:99px;padding:1px 8px;color:var(--night);font-weight:900;font-size:.8em}
 .gran.sorp{background:var(--coral);color:#fff}
+.gran.rel{background:var(--sky);color:var(--night)}
+.memtit{font-family:var(--display);font-size:clamp(1.2rem,2.2vw,1.8rem);margin:0 0 10px;color:var(--ink)}
+.memgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.mem{background:#f1edfb;border-radius:18px;padding:22px 14px;text-align:center;font-weight:900;font-size:clamp(1.3rem,2.6vw,2.2rem);animation:pop .4s}
+.pclues{display:grid;gap:8px}
+.it.pc{animation:pop .45s cubic-bezier(.3,1.6,.6,1)}
+.it.pc.wait{opacity:.5}
+.pisans{font-family:var(--display);font-size:clamp(1.3rem,2.4vw,2rem);margin:0 0 10px;color:var(--ink)}
+.pisans b{color:var(--ok)}
+.emo .t{font-size:1.9em;letter-spacing:.08em}
+.vs{color:var(--mc);padding:0 .2em}
+.letras{font-family:var(--display);font-weight:800;letter-spacing:.28em;font-size:1.25em;color:var(--ink);background:#f1edfb;border-radius:10px;padding:.15em .5em;display:inline-block;margin-top:4px}
+.ain{width:100%;border:2px solid var(--line);border-radius:12px;padding:.55em .7em;font:inherit;font-weight:800;font-size:1.1rem;background:#fff;color:var(--ink)}
+.ain:focus{border-color:var(--grape)}
+.copts.vs2{display:grid;grid-template-columns:1fr 1fr}
 .repaso .cols2{grid-template-columns:1fr}
 .repaso h1{font-size:clamp(1.6rem,3.4vw,2.6rem)}
 .repaso{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:14px;align-items:start;margin:10px 0 16px}
@@ -2543,7 +2563,13 @@ const P=new URLSearchParams(location.search);
 const CUSTOM=P.get("broker");
 const L="ABCDEFGH";
 const CODECHARS="BCDFGHJKLMNPQRSTVWXZ";
-const MECS=["Ordenar","Clasificar","Relacionar","Identificar"];
+const MECS=["Ordenar","Clasificar","Relacionar","Identificar","¿Cuál sobra?","Verdadero o falso","Mayor o menor","Acércate","Emojis","Letras desordenadas","Pistas","Memoria relámpago"];
+const MK={"Ordenar":"Ordenar","Clasificar":"Clasificar","Relacionar":"Relacionar","Identificar":"Identificar","¿Cuál sobra?":"Intruso","Verdadero o falso":"VF","Mayor o menor":"MM","Acércate":"Acercate","Emojis":"Emojis","Letras desordenadas":"Letras","Pistas":"Pistas","Memoria relámpago":"Memoria"};
+const mk=m=>MK[m]||"Identificar";
+const KIND={"Ordenar":"ord","Clasificar":"cla","Relacionar":"rel","Identificar":"ide","Emojis":"ide","¿Cuál sobra?":"opt","Verdadero o falso":"opt","Mayor o menor":"opt","Memoria relámpago":"opt","Acércate":"num","Letras desordenadas":"txt","Pistas":"pis"};
+const kind=R=>KIND[R.mec]||"ide";
+const memS=d=>Math.min(15,Math.round(d/3));
+const norm=x=>String(x==null?"":x).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9]/g,"");
 const AVATARES=["🦊","🐼","🐸","🦁","🐯","🐨","🐙","🦄","🐵","🐧","🦉","🐢","🐝","🦖","🐳","🦩","🐶","🐱"];
 const REGLAS={PLENO:2,RAYO_S:20,RAYO:1,RACHA2:1,RACHA3:2,DOBLE_FALLO:-2,GRAN:3};
 const GRACIA=2500;
@@ -2551,11 +2577,11 @@ const CATS=[["geo","🌍","Geografía"],["historia","🏛️","Historia"],["espa
  ["inventos","💡","Inventos"],["naturaleza","🐾","Naturaleza y animales"],["comida","🍲","Gastronomía"],["arte","🎨","Arte y literatura"],["mito","🐉","Mitología y cuentos"],
  ["cine","🎬","Cine"],["series","📺","Series"],["musica","🎵","Música"],["kpop","💜","K-pop"],["futbol","⚽","Fútbol"],["deportes","🏅","Deportes y récords"],
  ["cotilleos","💅","Cotilleos y famosos"],["videojuegos","🎮","Videojuegos"],["redes","📱","Internet y redes"],["marcas","🏷️","Marcas y logos"],
- ["lenguaje","🔤","Palabras y lenguaje"],["curiosos","🤓","Datos curiosos"],["fam","👨‍👩‍👧","Familiar (fácil)"]];
+ ["lenguaje","🔤","Palabras y lenguaje"],["curiosos","🤓","Datos curiosos"],["variado","🎲","Retos variados"],["fam","👨‍👩‍👧","Familiar (fácil)"]];
 const PACKS=[["todo","🌈 Todas",CATS.filter(c=>c[0]!=="fam").map(c=>c[0])],
  ["friki","🤩 Friki y ocio",["cine","series","musica","kpop","futbol","deportes","cotilleos","videojuegos","redes"]],
- ["cultura","🎓 Cultura general",["geo","historia","espana","ciencia","inventos","naturaleza","comida","arte","mito"]],
- ["palabras","🔤 Palabras y curiosidades",["lenguaje","curiosos","marcas"]],
+ ["cultura","🎓 Cultura general",["geo","historia","espana","ciencia","inventos","naturaleza","comida","arte","mito","variado"]],
+ ["palabras","🔤 Palabras y curiosidades",["lenguaje","curiosos","marcas","variado"]],
  ["fam","👨‍👩‍👧 Modo familiar",["fam"]]];
 const TEAMS=[["Coral","var(--coral)"],["Sol","var(--sun)"],["Menta","var(--mint)"],["Uva","var(--grape)"]];
 const cardOk=(c,cats)=>cats.includes(c.cat)||(cats.includes("fam")&&c.fam===1);
@@ -2566,7 +2592,11 @@ const ICON={
  Relacionar:'<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="9" cy="12" r="5" fill="currentColor"/><circle cx="9" cy="36" r="5" fill="currentColor"/><circle cx="39" cy="12" r="5" fill="currentColor"/><circle cx="39" cy="36" r="5" fill="currentColor"/><path d="M14 12 L34 36 M14 36 L34 12" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>',
  Identificar:'<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="none" stroke="currentColor" stroke-width="5"/><path d="M30 30 L43 43" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><text x="20" y="26" text-anchor="middle" font-size="16" font-weight="900" fill="currentColor" font-family="sans-serif">?</text></svg>'
 };
-const MECDESC={Ordenar:"Por año, de norte a sur, por tamaño…",Clasificar:"Cada cosa en su grupo",Relacionar:"Une las dos columnas",Identificar:"Adivina por las pistas"};
+const MECDESC={Ordenar:"Por año, de norte a sur, por tamaño…",Clasificar:"Cada cosa en su grupo",Relacionar:"Une las dos columnas",Identificar:"Adivina por las pistas",
+ "¿Cuál sobra?":"Encuentra al intruso","Verdadero o falso":"Frases rápidas","Mayor o menor":"¿Cuál de los dos?","Acércate":"Escribe la cifra",
+ "Emojis":"Adivina por los emojis","Letras desordenadas":"Ordena las letras","Pistas":"Cuantas menos pistas, más puntos","Memoria relámpago":"Memoriza y recuerda"};
+const EICON={"¿Cuál sobra?":"🙅","Verdadero o falso":"✅","Mayor o menor":"⚖️","Acércate":"🎯","Emojis":"😜","Letras desordenadas":"🔤","Pistas":"🕵️","Memoria relámpago":"🧠"};
+for(const m in EICON)ICON[m]=`<span class="eic" aria-hidden="true">${EICON[m]}</span>`;
 const app=document.getElementById("app");
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -2663,18 +2693,40 @@ function prepare(card){
   }else if(card.mec==="Relacionar"){
     const idx=shuffle(card.pairs.map((_,i)=>i));
     R.left=card.pairs.map(p=>p[0]);R.right=idx.map(i=>card.pairs[i][1]);S={k:card.pairs.map((_,i)=>idx.indexOf(i))};
+  }else if(card.mec==="¿Cuál sobra?"){
+    R.rows=[];S={k:[],why:[]};card.rows.forEach(([items,ix,why])=>{const idx=shuffle(items.map((_,i)=>i));R.rows.push({q:"",opts:idx.map(i=>items[i])});S.k.push(idx.indexOf(ix));S.why.push(why||"")});
+  }else if(card.mec==="Verdadero o falso"){
+    R.rows=card.rows.map(r=>({q:r[0],opts:["Verdadero","Falso"]}));S={k:card.rows.map(r=>r[1]?0:1),why:card.rows.map(r=>r[2]||"")};
+  }else if(card.mec==="Mayor o menor"){
+    R.rows=[];S={k:[],why:[]};card.rows.forEach(([A,va,B,vb,ans])=>{const sw=Math.random()<.5;R.rows.push({q:"",opts:sw?[B,A]:[A,B]});S.k.push(sw?1-ans:ans);S.why.push(`${A}: ${va} · ${B}: ${vb}`)});
+  }else if(card.mec==="Memoria relámpago"){
+    R.show=card.show.slice();R.rows=card.rows.map(r=>({q:r[0],opts:["Estaba","No estaba"]}));S={k:card.rows.map(r=>r[1]?0:1),why:card.rows.map(()=>"")};
+  }else if(card.mec==="Acércate"){
+    R.rows=card.rows.map(r=>({q:r[0],unit:r[3]||""}));S={v:card.rows.map(r=>r[1]),tol:card.rows.map(r=>r[2])};
+  }else if(card.mec==="Letras desordenadas"){
+    R.rows=card.rows.map(r=>({q:r[0],letters:r[2]}));S={w:card.rows.map(r=>r[1])};
+  }else if(card.mec==="Pistas"){
+    R.clues=card.clues.slice();R.opts=card.opts.slice();S={k:[R.opts.indexOf(card.ans)]};
   }else{
     R.clues=card.clues.map(x=>x[0]);R.opts=card.clues.map(x=>x[1]).slice().sort((a,b)=>a.localeCompare(b,"es"));
     S={k:card.clues.map(x=>R.opts.indexOf(x[1]))};
   }
   return {R,S};
 }
-function size(R){return (R.items||R.left||R.clues).length}
-function emptyAnswer(R){return R.mec==="Ordenar"?[]:Array(size(R)).fill(-1)}
-function filledCount(R,a){return R.mec==="Ordenar"?a.length:a.filter(x=>x>=0).length}
-function hitsOf(R,S,a){
-  const n=size(R);const hits=[];
-  for(let i=0;i<n;i++){if(R.mec==="Ordenar")hits.push(Array.isArray(a)&&a[i]===S.order[i]);else hits.push(Array.isArray(a)&&a[i]===S.k[i]&&S.k[i]>=0)}
+function size(R){const k=kind(R);if(k==="pis")return 6;return (R.rows||R.items||R.left||R.clues).length}
+function emptyAnswer(R){const k=kind(R);return k==="ord"?[]:k==="pis"?[-1]:k==="txt"?Array(size(R)).fill(""):k==="num"?Array(size(R)).fill(null):Array(size(R)).fill(-1)}
+function filledCount(R,a){const k=kind(R);if(!Array.isArray(a))return 0;
+  if(k==="ord")return a.length;if(k==="pis")return a[0]>=0?6:0;if(k==="txt")return a.filter(x=>norm(x)).length;
+  if(k==="num")return a.filter(x=>x!==null&&x!==""&&Number.isFinite(+x)).length;return a.filter(x=>x>=0).length}
+function pisShown(ms,durS){return ms==null?6:Math.min(6,Math.floor(ms/(durS*1000/6))+1)}
+function hitsOf(R,S,a,ex){
+  const n=size(R);const hits=[];const k=kind(R);a=Array.isArray(a)?a:[];
+  if(k==="pis"){const ok=a[0]===S.k[0]&&a[0]>=0;const h=ok?7-pisShown(ex&&ex.ms,ex?ex.dur:60):0;for(let i=0;i<n;i++)hits.push(i<h);return hits}
+  for(let i=0;i<n;i++){
+    if(k==="ord")hits.push(a[i]===S.order[i]);
+    else if(k==="num")hits.push(a[i]!==null&&a[i]!==""&&Number.isFinite(+a[i])&&Math.abs(+a[i]-S.v[i])<=S.tol[i]);
+    else if(k==="txt")hits.push(!!norm(a[i])&&norm(a[i])===norm(S.w[i]));
+    else hits.push(a[i]===S.k[i]&&S.k[i]>=0)}
   return hits;
 }
 // Puntuación de una ronda con las reglas aprobadas
@@ -2687,6 +2739,7 @@ function score(o){ // o: {hits,n,ms,complete,streakBefore,doble,gran}
   if(streak>=3){t+=REGLAS.RACHA3;br.push([`Racha de ${streak} plenos`,REGLAS.RACHA3])}
   if(o.doble){if(pleno){br.push(["Doble o nada ×2",t]);t*=2}else{br.push(["Doble o nada: fallaste",REGLAS.DOBLE_FALLO-t]);t=REGLAS.DOBLE_FALLO}}
   if(o.sorp&&t>0){br.push(["Tarjeta sorpresa ×2",t]);t*=2}
+  if(o.rel&&t>0){br.push(["Ronda relámpago ×2",t]);t*=2}
   if(o.gran){br.push(["Gran Reto ×3",t*2]);t*=3}
   return {t,pleno,streak,br};
 }
@@ -2694,6 +2747,13 @@ function solText(R,S,i){
   if(R.mec==="Ordenar")return {lab:ord(i+1),t:S.names[i],v:S.vals[i]};
   if(R.mec==="Clasificar")return {lab:L[i],t:R.items[i],v:R.cats[S.k[i]]};
   if(R.mec==="Relacionar")return {lab:L[i],t:R.left[i],v:(S.k[i]+1)+". "+R.right[S.k[i]]};
+  const k=kind(R);
+  if(k==="opt"){const r=R.rows[i];const w=S.why&&S.why[i]?S.why[i]:"";
+    if(R.mec==="Mayor o menor")return {lab:String(i+1),t:r.opts.join(" o "),v:r.opts[S.k[i]]+(w?` (${w})`:"")};
+    return {lab:String(i+1),t:r.q||r.opts.join(" · "),v:r.opts[S.k[i]]+(w?` · ${w}`:"")}}
+  if(k==="num"){const r=R.rows[i];return {lab:String(i+1),t:r.q,v:fmt(S.v[i])+(r.unit?" "+r.unit:"")+(S.tol[i]?` (vale ±${fmt(S.tol[i])})`:"")}}
+  if(k==="txt"){const r=R.rows[i];return {lab:String(i+1),t:`${r.q}: ${r.letters}`,v:S.w[i]}}
+  if(k==="pis")return {lab:String(i+1),t:R.clues[i],v:i===0?R.opts[S.k[0]]:""};
   return {lab:String(i+1),t:R.clues[i],v:R.opts[S.k[i]]};
 }
 function chead(R,right){
@@ -2713,13 +2773,14 @@ function landing(){
   const rules=[["var(--coral)","1","Aciertos","1 punto por cada elemento bien colocado."],["var(--mint)","+2","Pleno","Toda la tarjeta bien: 2 puntos extra."],
     ["var(--sun)","⚡","Rayo","Envía la tarjeta completa en menos de 20 s: +1."],["var(--sky)","🔥","Rachas","2 plenos seguidos +1; 3 o más seguidos +2 cada vez."],
     ["var(--pink)","×2","Doble o nada","Una vez por partida: si haces pleno, la ronda vale el doble; si no, −2."],["var(--grape)","×3","Gran Reto","La última tarjeta vale el triple."],
-    ["var(--coral)","🎁","Tarjeta sorpresa","Una tarjeta al azar tiene la mitad de tiempo y vale el doble."]];
+    ["var(--coral)","🎁","Tarjeta sorpresa","Una tarjeta al azar tiene la mitad de tiempo y vale el doble."],
+    ["var(--sky)","⚡","Ronda relámpago","En partidas de 6 tarjetas o más, una ronda de 4 preguntas en 10 segundos que vale el doble."]];
   app.innerHTML=`
   <div class="row" style="justify-content:space-between">${logo("clamp(2rem,5vw,3.4rem)")}<span class="live">En vivo</span></div>
   <div class="hero">
     <div class="panel">
-      <h2>La tarjeta sale en la pantalla grande y cada uno la resuelve en su móvil</h2>
-      <div class="mecgrid">${MECS.map(m=>`<div class="mecc m-${m}">${ICON[m]}<b>${m}</b><span>${MECDESC[m]}</span></div>`).join("")}</div>
+      <h2>La tarjeta sale en la pantalla grande y cada uno la resuelve en su móvil. ¡12 tipos de reto!</h2>
+      <div class="mecgrid">${MECS.map(m=>`<div class="mecc m-${mk(m)}">${ICON[m]}<b>${m}</b><span>${MECDESC[m]}</span></div>`).join("")}</div>
       <div style="display:grid;gap:16px;margin-top:20px">
         <div class="field"><label for="ntot">¿Cuántas tarjetas jugamos?</label>
           <div class="numrow"><input type="number" id="ntot" min="1" max="200" value="${cfg.total}" inputmode="numeric">
@@ -2823,9 +2884,9 @@ function pickCards(total,cats){
   let used=new Set(store.get("rp3_usadas",[]));
   if(pool.filter(c=>!used.has(c.n)).length<total){pool.forEach(c=>used.delete(c.n));H.reiniciadas=true}
   const pools={};MECS.forEach(m=>pools[m]=shuffle(pool.filter(c=>c.mec===m&&!used.has(c.n))));
-  const out=[];let k=Math.floor(Math.random()*4);let lastTema="";let guard=0;
+  const out=[];let k=Math.floor(Math.random()*MECS.length);let lastTema="";let guard=0;
   while(out.length<total&&guard++<5000){
-    const m=MECS[k%4];k++;if(!pools[m].length){if(MECS.every(x=>!pools[x].length))break;continue}
+    const m=MECS[k%MECS.length];k++;if(!pools[m].length){if(MECS.every(x=>!pools[x].length))break;continue}
     let i=pools[m].findIndex(c=>c.tema!==lastTema);if(i<0)i=0;
     const c=pools[m].splice(i,1)[0];out.push(c);lastTema=c.tema;
   }
@@ -2862,7 +2923,11 @@ function joinUrl(){
   return u.toString();
 }
 function validAnswer(R,a){
-  if(!Array.isArray(a)||a.length>8)return false;
+  if(!Array.isArray(a)||a.length>8)return false;const kd=kind(R);
+  if(kd==="pis")return a.length===1&&Number.isInteger(a[0])&&a[0]>=-1&&a[0]<R.opts.length;
+  if(kd==="txt")return a.length===size(R)&&a.every(x=>typeof x==="string"&&x.length<=40);
+  if(kd==="num")return a.length===size(R)&&a.every(x=>x===null||(typeof x==="number"&&Number.isFinite(x)&&Math.abs(x)<1e8));
+  if(kd==="opt")return a.length===size(R)&&a.every((x,i)=>Number.isInteger(x)&&x>=-1&&x<R.rows[i].opts.length);
   const max=R.mec==="Ordenar"?size(R):R.mec==="Clasificar"?R.cats.length:R.mec==="Relacionar"?R.right.length:R.opts.length;
   if(R.mec==="Ordenar"&&new Set(a).size!==a.length)return false;
   return a.every(x=>Number.isInteger(x)&&x>=-1&&x<max);
@@ -2892,7 +2957,7 @@ function ranking(){return H.order.map(id=>Object.assign({id},H.players[id])).sor
 function pub(){
   if(!H.c)return;
   const cur=H.cards[H.ri];
-  const s={v:3,g:H.game,phase:H.phase,r:H.ri+1,total:H.cards.length||H.total,dur:H.qDur,gran:H.ri===H.cards.length-1&&H.cards.length>1,sorp:H.ri===H.sorp&&H.phase!=="lobby",
+  const s={v:3,g:H.game,phase:H.phase,r:H.ri+1,total:H.cards.length||H.total,dur:H.qDur,gran:H.ri===H.cards.length-1&&H.cards.length>1,sorp:H.ri===H.sorp&&H.phase!=="lobby",rel:H.ri===H.rel&&H.phase!=="lobby",
     teams:H.teams,players:H.order.map(id=>[id,H.players[id].name,H.players[id].av,H.players[id].dobleUsed?1:0,H.players[id].team||0])};
   if(H.teams&&(H.phase==="reveal"||H.phase==="end"))s.trank=teamRank().map(t=>[t.i,t.avg]);
   if(cur&&H.phase!=="lobby")s.card=cur.R;
@@ -2904,6 +2969,11 @@ function pub(){
 function startGame(){
   H.cards=pickCards(H.total,H.cats).map(prepare);H.ri=-1;H.game++;H.stats=[];H.view="";
   H.sorp=H.cards.length>=4?1+Math.floor(Math.random()*(H.cards.length-2)):-1;
+  H.rel=-1;
+  if(H.cards.length>=6){let ri;do{ri=1+Math.floor(Math.random()*(H.cards.length-2))}while(ri===H.sorp);
+    const usedN=new Set(H.cards.map(c=>c.R.n));let cand=TARJETAS.filter(c=>(c.mec==="Verdadero o falso"||c.mec==="Mayor o menor")&&!usedN.has(c.n));
+    const inCats=cand.filter(c=>cardOk(c,H.cats));if(inCats.length)cand=inCats;
+    if(cand.length){const c=cand[Math.floor(Math.random()*cand.length)];H.cards[ri]=prepare(Object.assign({},c,{rows:c.rows.slice(0,4)}));H.rel=ri}}
   H.order.forEach(id=>Object.assign(H.players[id],{score:0,plenos:0,streak:0,dobleUsed:false}));
   nextCard();
 }
@@ -2911,10 +2981,15 @@ function nextCard(){
   H.ri++;
   if(H.ri>=H.cards.length){finish();return}
   H.phase="q";H.ans={};H.done={};H.res={};H.awards={};H.qStart=Date.now();H.closing=false;MUSICA.empezar();
-  H.qDur=H.ri===H.sorp?Math.max(20,Math.round(H.dur/2)):H.dur;
+  H.qDur=H.ri===H.rel?10:H.ri===H.sorp?Math.max(20,Math.round(H.dur/2)):H.dur;
+  H.stage="";
   clearInterval(H.tick);
   H.lastTic=null;
   H.tick=setInterval(()=>{const left=H.qDur-(Date.now()-H.qStart)/1000;updClock(left);
+    const cr=H.cards[H.ri]&&H.cards[H.ri].R;if(cr&&(cr.mec==="Pistas"||cr.mec==="Memoria relámpago")){
+      const el=hostElapsed();const st=cr.mec==="Pistas"?"p"+pisShown(el*1000,H.qDur):(el<memS(H.qDur)?"m":"a");
+      if(st!==H.stage){H.stage=st;const cb=document.querySelector("#hq .cbody");if(cb)cb.innerHTML=cardBody(cr)}
+      else if(st==="m"){const mc=document.getElementById("memc");if(mc)mc.textContent=Math.ceil(memS(H.qDur)-el)}}
     const sl=Math.ceil(left);if(sl<=10&&sl>0&&sl!==H.lastTic&&H.phase==="q"){H.lastTic=sl;MUSICA.tic(sl%2===0)}
     if(left<=0&&!H.closing){H.closing=true;setTimeout(reveal,GRACIA)}},250);
   pub();renderHost();
@@ -2926,8 +3001,8 @@ function reveal(){
   H.res={};
   H.order.forEach(id=>{
     const p=H.players[id];const an=H.ans[id]||{a:emptyAnswer(R),doble:false};
-    const hits=hitsOf(R,S,an.a);const h=hits.filter(Boolean).length;
-    const sc=score({hits:h,n,ms:H.done[id],complete:filledCount(R,an.a)===n,streakBefore:p.streak,doble:an.doble,gran,sorp:H.ri===H.sorp});
+    const hits=hitsOf(R,S,an.a,{ms:H.done[id],dur:H.qDur});const h=hits.filter(Boolean).length;
+    const sc=score({hits:h,n,ms:H.done[id],complete:filledCount(R,an.a)===n,streakBefore:p.streak,doble:an.doble,gran,sorp:H.ri===H.sorp,rel:H.ri===H.rel});
     p.score+=sc.t;p.streak=sc.streak;if(sc.pleno)p.plenos++;if(an.doble)p.dobleUsed=true;
     H.res[id]={h,t:sc.t,b:hits.map(x=>x?1:0).join(""),pl:sc.pleno?1:0,br:sc.br,st:sc.streak,d:an.doble?1:0};
   });
@@ -2949,20 +3024,35 @@ function updClock(left){
   const l=Math.max(0,left);el.style.setProperty("--p",l/H.qDur);el.classList.toggle("low",l<=10);el.firstElementChild.textContent=mmss(l);
 }
 function plChip(id,cls){const p=H.players[id];return `<span class="pl ${cls||""}" ${H.teams?`style="box-shadow:inset 0 0 0 3px ${TEAMS[p.team][1]}"`:""}><span class="av">${avOk(p.av)}</span>${esc(p.name)}</span>`}
+function hostElapsed(){return (Date.now()-H.qStart)/1000}
 function cardBody(R){
+  const kd=kind(R);
+  if(R.mec==="Memoria relámpago"){const el=H.phase==="q"?hostElapsed():1e9;const ms=memS(H.qDur);
+    if(el<ms)return `<p class="memtit">👀 ¡Memorizad! Desaparece en <b id="memc">${Math.ceil(ms-el)}</b> s</p><div class="memgrid">${R.show.map(t=>`<div class="mem">${esc(t)}</div>`).join("")}</div>`;
+    return `<p class="memtit">🙈 ¿Qué cosas estaban? Respondedlo en el móvil.</p><div class="cols2">${R.rows.map((r,i)=>`<div class="it"><span class="nb">${i+1}</span><span class="t">${esc(r.q)}</span></div>`).join("")}</div>`}
+  if(kd==="opt")return `<div class="cols2 ${R.mec==="Verdadero o falso"?"clues":""}">${R.rows.map((r,i)=>`<div class="it"><span class="nb">${i+1}</span><span class="t">${r.q?esc(r.q):r.opts.map(esc).join(R.mec==="Mayor o menor"?' <b class="vs">o</b> ':' <b class="vs">·</b> ')}</span></div>`).join("")}</div>`;
+  if(kd==="num")return `<div class="cols2 clues">${R.rows.map((r,i)=>`<div class="it"><span class="nb">${i+1}</span><span class="t">${esc(r.q)}</span></div>`).join("")}</div>`;
+  if(kd==="txt")return `<div class="cols2">${R.rows.map((r,i)=>`<div class="it"><span class="nb">${i+1}</span><span class="t">${esc(r.q)}<br><span class="letras">${esc(r.letters)}</span></span></div>`).join("")}</div>`;
+  if(kd==="pis"){const sh=H.phase==="q"?pisShown(Date.now()-H.qStart,H.qDur):6;
+    return `<div class="pclues">${R.clues.slice(0,sh).map((t,i)=>`<div class="it pc"><span class="nb">${i+1}</span><span class="t">${esc(t)}</span><span class="k">${7-i-1+1} pts</span></div>`).join("")}${sh<6?`<div class="it pc wait"><span class="nb">${sh+1}</span><span class="t">Siguiente pista en camino…</span></div>`:""}</div>
+      <div class="cats" style="margin-top:10px">${R.opts.map(o=>`<span class="cat o">${esc(o)}</span>`).join("")}</div>`}
+  if(R.mec==="Emojis")return `<div class="cols2 emo">${R.clues.map((t,i)=>`<div class="it"><span class="nb">${i+1}</span><span class="t">${esc(t)}</span></div>`).join("")}</div><div class="cats" style="margin-top:10px">${R.opts.map(o=>`<span class="cat o">${esc(o)}</span>`).join("")}</div>`;
   if(R.mec==="Ordenar")return `<div class="cols2">${R.items.map((t,i)=>`<div class="it"><span class="let">${L[i]}</span><span class="t">${esc(t)}</span></div>`).join("")}</div>`;
   if(R.mec==="Clasificar")return `<div class="cats">${R.cats.map(c=>`<span class="cat">${esc(c)}</span>`).join("")}</div><div class="cols2">${R.items.map((t,i)=>`<div class="it"><span class="let">${L[i]}</span><span class="t">${esc(t)}</span></div>`).join("")}</div>`;
   if(R.mec==="Relacionar")return `<div class="relgrid"><div>${R.left.map((t,i)=>`<div class="it"><span class="let">${L[i]}</span><span class="t">${esc(t)}</span></div>`).join("")}</div><div>${R.right.map((t,i)=>`<div class="it"><span class="nb">${i+1}</span><span class="t">${esc(t)}</span></div>`).join("")}</div></div>`;
   return `<div class="cols2 clues">${R.clues.map((t,i)=>`<div class="it"><span class="nb">${i+1}</span><span class="t">${esc(t)}</span></div>`).join("")}</div><div class="cats" style="margin-top:10px">${R.opts.map(o=>`<span class="cat o">${esc(o)}</span>`).join("")}</div>`;
 }
 function solBody(R,S,counts,n){
-  return `<div class="cols2 ${R.mec==="Identificar"?"clues":""}">${Array.from({length:size(R)},(_,i)=>{const s=solText(R,S,i);
-    const lab=R.mec==="Ordenar"||R.mec==="Identificar"?`<span class="nb">${esc(s.lab)}</span>`:`<span class="let">${esc(s.lab)}</span>`;
-    const t=R.mec==="Identificar"?`<span style="color:var(--ok)">${esc(s.v)}</span> <span class="muted" style="font-weight:700;font-size:.85em">· ${esc(s.t.length>55?s.t.slice(0,53)+"…":s.t)}</span>`
+  const kd=kind(R);
+  if(kd==="pis")return `<p class="pisans">Era: <b>${esc(R.opts[S.k[0]])}</b></p><div class="pclues">${R.clues.map((t,i)=>`<div class="it pc"><span class="nb">${i+1}</span><span class="t">${esc(t)}</span><span class="k">${counts[6-i-1]}/${n}</span></div>`).join("")}</div>
+    <p class="status" style="color:var(--muted);margin-top:6px">El número de la derecha: cuántos lo acertaron con esa pista o antes.</p>`;
+  return `<div class="cols2 ${kd==="ide"||kd==="opt"||kd==="num"?"clues":""}">${Array.from({length:size(R)},(_,i)=>{const s=solText(R,S,i);
+    const lab=kd!=="cla"&&kd!=="rel"?`<span class="nb">${esc(s.lab)}</span>`:`<span class="let">${esc(s.lab)}</span>`;
+    const t=kd==="ide"?`<span style="color:var(--ok)">${esc(s.v)}</span> <span class="muted" style="font-weight:700;font-size:.85em">· ${esc(s.t.length>55?s.t.slice(0,53)+"…":s.t)}</span>`
       :R.mec==="Ordenar"?`${esc(s.t)} <span style="color:var(--ok)">(${esc(s.v)})</span>`:`${esc(s.t)} → <span style="color:var(--ok)">${esc(s.v)}</span>`;
     return `<div class="it">${lab}<span class="t">${t}</span><span class="k">${counts[i]}/${n}</span></div>`}).join("")}</div>`;
 }
-function rndBox(){const g=H.ri===H.cards.length-1&&H.cards.length>1;return `<div class="rnd">${g?'<span class="gran">GRAN RETO ×3</span>':H.ri===H.sorp?`<span class="gran sorp">🎁 SORPRESA ×2 · mitad de tiempo</span>`:`<small>Tarjeta</small>${H.ri+1} / ${H.cards.length}`}</div>`}
+function rndBox(){const g=H.ri===H.cards.length-1&&H.cards.length>1;return `<div class="rnd">${g?'<span class="gran">GRAN RETO ×3</span>':H.ri===H.rel?`<span class="gran rel">⚡ RONDA RELÁMPAGO ×2 · 10 segundos</span>`:H.ri===H.sorp?`<span class="gran sorp">🎁 SORPRESA ×2 · mitad de tiempo</span>`:`<small>Tarjeta</small>${H.ri+1} / ${H.cards.length}`}</div>`}
 function packName(cats){const p=PACKS.find(x=>samePack(cats,x[2]));if(p)return p[1].replace(/^\S+\s/,"");return cats.length===1?CATS.find(c=>c[0]===cats[0])[2]:cats.length+" categorías"}
 function teamBox(){const tr=teamRank();if(!tr.length)return"";
   return `<div class="glass"><p class="kicker" style="margin-bottom:8px">Equipos (media de puntos)</p><ol class="rank">${tr.map((t,i)=>`<li><span class="p">${i+1}</span><span class="av" style="color:${t.col}">●</span><span class="n">Equipo ${t.name}<small>${t.m.map(id=>avOk(H.players[id].av)).join(" ")}</small></span><span class="s">${fmt1(t.avg)}</span></li>`).join("")}</ol></div>`}
@@ -2998,7 +3088,7 @@ function renderHost(){
     if(document.getElementById("hq")&&H.renderedR===H.ri){
       document.getElementById("ansn").textContent=`${doneN} de ${n} han terminado`;document.getElementById("who").innerHTML=chips;return}
     H.renderedR=H.ri;
-    app.innerHTML=`<div class="card m-${cur.R.mec}" id="hq">${chead(cur.R,rndBox())}
+    app.innerHTML=`<div class="card m-${mk(cur.R.mec)}" id="hq">${chead(cur.R,rndBox())}
       <p class="ins">${esc(cur.R.ins)}</p>
       <div class="cbody">${cardBody(cur.R)}</div>
       <div class="cfoot">
@@ -3019,7 +3109,7 @@ function renderHost(){
     if(A.cere&&A.cere.length)aw.push(`<div class="award aw-cere"><span class="ic">🧠</span><span><b>El Cerebrito</b>${A.cere.map(nm).join(", ")} · ${A.best}/${size(R)}</span></div>`);
     if(A.casi&&A.casi.length)aw.push(`<div class="award aw-casi"><span class="ic">😩</span><span><b>Casi casi</b>${A.casi.map(nm).join(", ")}: ¡a uno del pleno!</span></div>`);
     app.innerHTML=`<div class="split">
-      <div class="card m-${R.mec}">${chead(R,`<div class="rnd"><small>Solución</small>${H.ri+1} / ${H.cards.length}</div>`)}
+      <div class="card m-${mk(R.mec)}">${chead(R,`<div class="rnd"><small>Solución</small>${H.ri+1} / ${H.cards.length}</div>`)}
         <p class="ins" style="font-size:clamp(1rem,1.7vw,1.4rem)">${esc(R.ins)}</p>
         <div class="cbody" style="font-size:clamp(.92rem,1.3vw,1.25rem)">${solBody(R,S,counts,n)}</div></div>
       <div class="side">
@@ -3037,7 +3127,7 @@ function renderHost(){
     const worst=H.stats.slice().sort((a,b)=>a.rate-b.rate).slice(0,3);
     app.innerHTML=`<div class="row" style="justify-content:space-between">${logo("clamp(1.4rem,3vw,2.2rem)")}<span class="live">Repaso</span></div>
       <h1 class="center" style="font-size:clamp(1.6rem,3.4vw,2.6rem)">📚 Las tarjetas que más os han costado</h1>
-      <div class="repaso">${worst.map(w=>{const {R,S}=H.cards[w.ri];return `<div class="card m-${R.mec}">${chead(R,`<div class="rnd"><small>Aciertos</small>${Math.round(w.rate*100)} %</div>`)}
+      <div class="repaso">${worst.map(w=>{const {R,S}=H.cards[w.ri];return `<div class="card m-${mk(R.mec)}">${chead(R,`<div class="rnd"><small>Aciertos</small>${Math.round(w.rate*100)} %</div>`)}
         <p class="ins" style="font-size:clamp(.95rem,1.4vw,1.2rem)">${esc(R.ins)}</p><div class="cbody" style="font-size:clamp(.85rem,1.1vw,1.05rem)">${solBody(R,S,w.counts,w.np)}</div></div>`}).join("")}</div>
       <div class="row" style="justify-content:center"><button class="btn" data-next id="back">Volver al podio</button></div>`;
     document.getElementById("back").onclick=()=>{H.view="";renderHost()};return;
@@ -3155,9 +3245,9 @@ function playerRender(){
 }
 function renderChallenge(s){
   const R=s.card;const d=draft();
-  const head=chead(R,s.gran?'<span class="gran">GRAN RETO ×3</span>':s.sorp?'<span class="gran sorp">🎁 SORPRESA ×2</span>':`<div class="rnd"><small>Tarjeta</small>${s.r}/${s.total}</div>`);
+  const head=chead(R,s.gran?'<span class="gran">GRAN RETO ×3</span>':s.rel?'<span class="gran rel">⚡ RELÁMPAGO ×2</span>':s.sorp?'<span class="gran sorp">🎁 SORPRESA ×2</span>':`<div class="rnd"><small>Tarjeta</small>${s.r}/${s.total}</div>`);
   if(d.fin){
-    app.innerHTML=`<div class="ph">${phead()}<div class="pcard m-${R.mec}">${head}<div class="pin"><p class="big">¡Enviado!</p>${d.doble?'<p class="pill" style="background:var(--pink);color:#fff;justify-self:start">×2 Doble o nada activado</p>':""}<p>Mira la pantalla grande: se corrige cuando acabe el tiempo o cuando terminéis todos.</p></div></div></div>`;return}
+    app.innerHTML=`<div class="ph">${phead()}<div class="pcard m-${mk(R.mec)}">${head}<div class="pin"><p class="big">¡Enviado!</p>${kind(R)==="pis"&&d.pis?`<p style="font-weight:900">Has respondido con ${d.pis} ${d.pis===1?"pista":"pistas"}.</p>`:""}${d.doble?'<p class="pill" style="background:var(--pink);color:#fff;justify-self:start">×2 Doble o nada activado</p>':""}<p>Mira la pantalla grande: se corrige cuando acabe el tiempo o cuando terminéis todos.</p></div></div></div>`;return}
   let body="";
   if(R.mec==="Ordenar"){
     body=`<p class="muted" style="margin:0;font-weight:700">Toca los elementos en orden: primero el que va el 1.º. Tócalo otra vez para quitarlo.</p><div class="tap">${R.items.map((t,i)=>{const p=d.a.indexOf(i);return `<button type="button" class="tbtn ${p>=0?"sel":""}" data-i="${i}"><span class="ord">${p>=0?p+1:""}</span><span class="t">${esc(t)}</span></button>`}).join("")}</div>`;
@@ -3165,12 +3255,25 @@ function renderChallenge(s){
     body=R.items.map((t,i)=>`<div class="prow"><div class="q"><span class="let">${L[i]}</span><span class="t">${esc(t)}</span></div><div class="copts">${R.cats.map((c,k)=>`<button type="button" class="copt" data-i="${i}" data-k="${k}" aria-pressed="${d.a[i]===k}">${esc(c)}</button>`).join("")}</div></div>`).join("");
   }else if(R.mec==="Relacionar"){
     body=R.left.map((t,i)=>`<div class="prow"><label class="q" for="s${i}"><span class="let">${L[i]}</span><span class="t">${esc(t)}</span></label><select id="s${i}" data-i="${i}" class="${d.a[i]>=0?"set":""}"><option value="-1">Elige su pareja…</option>${R.right.map((o,k)=>`<option value="${k}" ${d.a[i]===k?"selected":""}>${k+1}. ${esc(o)}</option>`).join("")}</select></div>`).join("");
+  }else if(kind(R)==="opt"){
+    const el=s.dur-Math.max(0,(J.qEnd-Date.now())/1000);
+    if(R.mec==="Memoria relámpago"&&el<memS(s.dur)){J.memWait=true;
+      body=`<p class="big" style="text-align:center">👀</p><p style="text-align:center;font-weight:900;font-size:1.2em">¡Mira la pantalla grande y memoriza!</p><p class="muted" style="text-align:center">Las preguntas salen aquí en <b id="memp">${Math.ceil(memS(s.dur)-el)}</b> s</p>`}
+    else{J.memWait=false;
+    body=R.rows.map((r,i)=>`<div class="prow"><div class="q"><span class="nb">${i+1}</span><span class="t">${r.q?esc(r.q):(R.mec==="¿Cuál sobra?"?"¿Cuál sobra?":"Elige uno")}</span></div><div class="copts ${R.mec==="Mayor o menor"?"vs2":""}">${r.opts.map((c,k)=>`<button type="button" class="copt" data-i="${i}" data-k="${k}" aria-pressed="${d.a[i]===k}">${esc(c)}</button>`).join("")}</div></div>`).join("")}
+  }else if(kind(R)==="num"){
+    body=R.rows.map((r,i)=>`<div class="prow"><label class="q" for="n${i}"><span class="nb">${i+1}</span><span class="t">${esc(r.q)}</span></label><div class="row" style="flex-wrap:nowrap"><input class="ain" id="n${i}" data-i="${i}" type="text" inputmode="numeric" autocomplete="off" placeholder="Tu cifra" value="${d.a[i]==null?"":esc(d.a[i])}">${r.unit?`<b>${esc(r.unit)}</b>`:""}</div></div>`).join("");
+  }else if(kind(R)==="txt"){
+    body=R.rows.map((r,i)=>`<div class="prow"><label class="q" for="w${i}"><span class="nb">${i+1}</span><span class="t">${esc(r.q)}</span></label><div class="letras">${esc(r.letters)}</div><input class="ain" id="w${i}" data-i="${i}" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="Escribe la palabra" value="${esc(d.a[i]||"")}"></div>`).join("");
+  }else if(kind(R)==="pis"){
+    body=`<div id="pcl" class="pclues"></div><p class="muted" style="margin:0;font-weight:800">Toca la respuesta cuando lo sepas. ¡Solo puedes elegir una vez!</p><div class="copts">${R.opts.map((c,k)=>`<button type="button" class="copt" data-i="0" data-k="${k}">${esc(c)}</button>`).join("")}</div>`;
   }else{
     body=R.clues.map((t,i)=>`<div class="prow"><label class="q" for="s${i}"><span class="nb">${i+1}</span><span class="t">${esc(t)}</span></label><select id="s${i}" data-i="${i}" class="${d.a[i]>=0?"set":""}"><option value="-1">Elige la respuesta…</option>${R.opts.map((o,k)=>`<option value="${k}" ${d.a[i]===k?"selected":""}>${esc(o)}</option>`).join("")}</select></div>`).join("");
   }
   const canDoble=!dobleUsed(s);
-  app.innerHTML=`<div class="ph">${phead()}<div class="pcard m-${R.mec}">${head}<div class="pin">
+  app.innerHTML=`<div class="ph">${phead()}<div class="pcard m-${mk(R.mec)}">${head}<div class="pin">
     ${s.sorp?'<p class="pill" style="background:var(--coral);color:#fff;justify-self:start">🎁 ¡Tarjeta sorpresa! Mitad de tiempo y puntos dobles</p>':""}
+    ${s.rel?'<p class="pill" style="background:var(--sky);color:var(--night);justify-self:start">⚡ ¡Ronda relámpago! 10 segundos y puntos dobles</p>':""}
     <p class="pins">${esc(R.ins)}</p>
     <div class="timer"><div class="row" style="justify-content:space-between"><span class="kicker muted">Tiempo</span><b id="pl"></b></div><div class="pbar" id="pb"><i id="pbi"></i></div></div>
     <div id="body" style="display:grid;gap:8px">${body}</div>
@@ -3184,21 +3287,29 @@ function renderChallenge(s){
     const b=e.target.closest("button");if(!b)return;const i=+b.dataset.i;
     if(R.mec==="Ordenar"){const p=d.a.indexOf(i);if(p>=0)d.a.splice(p,1);else d.a.push(i);
       bodyEl.querySelectorAll(".tbtn").forEach(x=>{const j=+x.dataset.i;const q=d.a.indexOf(j);x.classList.toggle("sel",q>=0);x.querySelector(".ord").textContent=q>=0?q+1:""});changed()}
-    else if(R.mec==="Clasificar"){const k=+b.dataset.k;d.a[i]=d.a[i]===k?-1:k;b.parentNode.querySelectorAll(".copt").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.k===d.a[i]));changed()}
+    else if(kind(R)==="pis"){d.a=[+b.dataset.k];d.fin=true;d.pis=J.pisN||1;saveDrafts();sendAns(true);J.view="";playerRender()}
+    else if(R.mec==="Clasificar"||kind(R)==="opt"){const k=+b.dataset.k;d.a[i]=d.a[i]===k?-1:k;b.parentNode.querySelectorAll(".copt").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.k===d.a[i]));changed()}
   });
+  bodyEl.addEventListener("input",e=>{const el=e.target;if(el.tagName!=="INPUT")return;const i=+el.dataset.i;
+    if(kind(R)==="num"){const v=el.value.replace(/[^0-9]/g,"");if(v!==el.value)el.value=v;d.a[i]=v===""?null:Math.min(99999999,+v)}else d.a[i]=el.value.slice(0,40);changed()});
   bodyEl.addEventListener("change",e=>{const el=e.target;if(el.tagName!=="SELECT")return;d.a[+el.dataset.i]=+el.value;el.classList.toggle("set",+el.value>=0);changed()});
   const dob=document.getElementById("dob");if(dob)dob.onclick=()=>{d.doble=!d.doble;dob.setAttribute("aria-pressed",d.doble);changed()};
   document.getElementById("send").onclick=()=>{d.fin=true;saveDrafts();sendAns(true);if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}J.view="";playerRender()};
   const upd=()=>{const l=Math.max(0,(J.qEnd-Date.now())/1000);const a=document.getElementById("pl"),b=document.getElementById("pbi");if(!a)return;
     a.textContent=l>0?mmss(l)+(l>=60?" min":" s"):"¡Tiempo!";b.style.width=(l/s.dur*100)+"%";document.getElementById("pb").classList.toggle("low",l<=10);
-    if(l<=0&&!J.sentAuto){J.sentAuto=true;d.fin=true;saveDrafts();sendAns(true)}};
-  upd();J.tick=setInterval(upd,250);
+    if(l<=0&&!J.sentAuto){J.sentAuto=true;d.fin=true;saveDrafts();sendAns(true)}
+    const el=s.dur-l;
+    if(R.mec==="Memoria relámpago"&&J.memWait){const mp=document.getElementById("memp");if(el>=memS(s.dur)){clearInterval(J.tick);renderChallenge(s);return}if(mp)mp.textContent=Math.ceil(memS(s.dur)-el)}
+    if(kind(R)==="pis"){const sh=pisShown(el*1000,s.dur);if(sh!==J.pisN){J.pisN=sh;const pc=document.getElementById("pcl");
+      if(pc)pc.innerHTML=R.clues.slice(0,sh).map((t,i)=>`<div class="it pc"><span class="nb">${i+1}</span><span class="t">${esc(t)}</span></div>`).join("")+`<p class="muted" style="margin:0;font-weight:800">Si aciertas ahora: ${7-sh} ${7-sh===1?"punto":"puntos"}</p>`}}};
+  J.pisN=0;upd();J.tick=setInterval(upd,250);
 }
 function renderCorrection(s){
   const R=s.card,S=s.sol;const r=(s.res||{})[J.pid];const rk=myRank(s);const n=size(R);
   let head;
   if(!r)head=`<p class="big res-bad">Sin respuesta</p>`;
   else if(r.pl)head=`<p class="big res-ok">¡PLENO! 🎉</p>`;
+  else if(kind(R)==="pis")head=`<p class="big ${r.h>0?"res-ok":"res-bad"}">${r.h>0?"¡Acertaste!":"No era esa…"}</p>`;
   else head=`<p class="big ${r.h>=n/2?"res-ok":"res-bad"}">${r.h}/${n} aciertos</p>`;
   const brk=r?`<div class="brk">${r.br.map(([k,v])=>`<div><span>${esc(k)}</span><span>${sg(v)}</span></div>`).join("")}<div class="tot"><span>Total de la tarjeta</span><span>${sg(r.t)}</span></div></div>`:"";
   const aw=s.aw||{};const mine=[];
@@ -3206,9 +3317,10 @@ function renderCorrection(s){
   if(aw.cere&&aw.cere.includes(J.pid))mine.push("🧠 ¡Eres El Cerebrito de esta ronda!");
   if(aw.casi&&aw.casi.includes(J.pid))mine.push("😩 Casi casi… ¡a uno del pleno!");
   const lines=S?Array.from({length:n},(_,i)=>{const so=solText(R,S,i);const ok=r&&r.b[i]==="1";
-    const txt=R.mec==="Identificar"?`${i+1}. <b>${esc(so.v)}</b>`:R.mec==="Ordenar"?`${esc(so.lab)} <b>${esc(so.t)}</b> (${esc(so.v)})`:`${esc(so.t)} → <b>${esc(so.v)}</b>`;
+    if(kind(R)==="pis")return i>0?"":`<div><span class="mark ${r&&r.h>0?"y":"n"}">${r&&r.h>0?"✓":"✗"}</span><span class="t">Era <b>${esc(so.v)}</b>${r&&r.h>0?` · acertaste con ${7-r.h} ${7-r.h===1?"pista":"pistas"}`:""}</span></div>`;
+    const txt=kind(R)==="ide"?`${i+1}. <b>${esc(so.v)}</b>`:R.mec==="Ordenar"?`${esc(so.lab)} <b>${esc(so.t)}</b> (${esc(so.v)})`:`${esc(so.t)} → <b>${esc(so.v)}</b>`;
     return `<div><span class="mark ${ok?"y":"n"}">${ok?"✓":"✗"}</span><span class="t">${txt}</span></div>`}).join(""):"";
-  app.innerHTML=`<div class="ph">${phead()}<div class="pcard m-${R.mec}">${chead(R,`<div class="rnd"><small>Tarjeta</small>${s.r}/${s.total}</div>`)}<div class="pin">
+  app.innerHTML=`<div class="ph">${phead()}<div class="pcard m-${mk(R.mec)}">${chead(R,`<div class="rnd"><small>Tarjeta</small>${s.r}/${s.total}</div>`)}<div class="pin">
     ${head}${mine.map(t=>`<p class="pill" style="background:var(--sun);color:var(--night);justify-self:start">${t}</p>`).join("")}${brk}
     ${rk?`<p style="font-weight:800;margin:0">Vas <b>${ord(rk.pos)}</b> de ${rk.of} con ${fmt(rk.score)} puntos</p>`:""}
     ${(()=>{const tr=myTeamRank(s);return tr?`<p style="font-weight:800;margin:0">Tu equipo ${TEAMS[myTeam(s)][0]} va <b>${ord(tr.pos)}</b> (${fmt1(tr.avg)} de media)</p>`:""})()}
