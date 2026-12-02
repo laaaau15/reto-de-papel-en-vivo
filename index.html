@@ -2591,11 +2591,11 @@ const CATS=[["geo","🌍","Geografía"],["historia","🏛️","Historia"],["espa
  ["inventos","💡","Inventos"],["naturaleza","🐾","Naturaleza y animales"],["comida","🍲","Gastronomía"],["arte","🎨","Arte y literatura"],["mito","🐉","Mitología y cuentos"],
  ["cine","🎬","Cine"],["series","📺","Series"],["musica","🎵","Música"],["kpop","💜","K-pop"],["futbol","⚽","Fútbol"],["deportes","🏅","Deportes y récords"],
  ["cotilleos","💅","Cotilleos y famosos"],["videojuegos","🎮","Videojuegos"],["redes","📱","Internet y redes"],["marcas","🏷️","Marcas y logos"],
- ["lenguaje","🔤","Palabras y lenguaje"],["curiosos","🤓","Datos curiosos"],["variado","🎲","Retos variados"],["fam","👨‍👩‍👧","Familiar (fácil)"]];
+ ["lenguaje","🔤","Palabras y lenguaje"],["curiosos","🤓","Datos curiosos"],["disney","🏰","Disney y animación"],["sagas","⚡","Harry Potter y sagas"],["anime","🍥","Anime y manga"],["tiktok","🤳","TikTok y memes"],["noventas","📼","Años 90 y 2000"],["moda","👗","Moda y belleza"],["bebidas","🍹","Bebidas y cócteles"],["tecno","💻","Tecnología"],["viajes","✈️","Viajes y monumentos"],["oficios","👷","Trabajo y profesiones"],["mascotas","🐶","Mascotas"],["dichos","💬","Dichos y expresiones"],["variado","🎲","Retos variados"],["fam","👨‍👩‍👧","Familiar (fácil)"]];
 const PACKS=[["todo","🌈 Todas",CATS.filter(c=>c[0]!=="fam").map(c=>c[0])],
- ["friki","🤩 Friki y ocio",["cine","series","musica","kpop","futbol","deportes","cotilleos","videojuegos","redes"]],
- ["cultura","🎓 Cultura general",["geo","historia","espana","ciencia","inventos","naturaleza","comida","arte","mito","variado"]],
- ["palabras","🔤 Palabras y curiosidades",["lenguaje","curiosos","marcas","variado"]],
+ ["friki","🤩 Friki y ocio",["cine","series","musica","kpop","futbol","deportes","cotilleos","videojuegos","redes","disney","sagas","anime","tiktok","noventas","moda","bebidas"]],
+ ["cultura","🎓 Cultura general",["geo","historia","espana","ciencia","inventos","naturaleza","comida","arte","mito","tecno","viajes","oficios","mascotas","variado"]],
+ ["palabras","🔤 Palabras y curiosidades",["lenguaje","curiosos","marcas","dichos","variado"]],
  ["fam","👨‍👩‍👧 Modo familiar",["fam"]]];
 const TEAMS=[["Coral","var(--coral)"],["Sol","var(--sun)"],["Menta","var(--mint)"],["Uva","var(--grape)"]];
 const cardOk=(c,cats)=>cats.includes(c.cat)||(cats.includes("fam")&&c.fam===1);
