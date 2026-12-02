@@ -5,7 +5,7 @@ Juego de retos para grupos: cada ronda es una tarjeta de uno de los 12 tipos de 
 Web: https://laaaau15.github.io/reto-de-papel-en-vivo/
 
 - `index.html`: el juego completo.
-- `tarjetas.json`: la base de datos de tarjetas (979, en 34 categorías). El ordenador no repite tarjetas hasta haberlas jugado todas.
+- `tarjetas.json`: la base de datos de tarjetas (1054, en 34 categorías). El ordenador no repite tarjetas hasta haberlas jugado todas.
 
 Puntuación: 1 punto por acierto, +2 por pleno, +1 «Rayo» si envías la tarjeta completa en menos de 20 s y aciertas algo, rachas de plenos (+1 / +2), «Doble o nada» una vez por partida, la última tarjeta (Gran Reto) vale ×3 y una tarjeta sorpresa vale ×2 con la mitad de tiempo. En partidas de 6 tarjetas o más hay una ronda relámpago: 4 preguntas en 10 segundos que valen el doble.
 
