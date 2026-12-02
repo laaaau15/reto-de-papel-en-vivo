@@ -1,4 +1,4 @@
-# El reto de papel · En vivo
+# Cerebritos en vivo
 
 Juego de retos para grupos: cada ronda es una tarjeta (ordenar, clasificar, relacionar, identificar) que sale en el ordenador o la tele, y cada jugador la resuelve desde su móvil con su avatar y su mote.
 

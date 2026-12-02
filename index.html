@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>El reto de papel · En vivo</title>
+<title>Cerebritos en vivo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800;900&display=swap">
 <style>
@@ -34,7 +34,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .logo{font-family:var(--display);font-weight:800;line-height:.95;letter-spacing:-.5px}
 .logo b{display:inline-block;padding:0 .12em;border-radius:.18em;color:var(--night)}
 .logo b:nth-child(1){background:var(--coral);transform:rotate(-3deg)} .logo b:nth-child(2){background:var(--sun);transform:rotate(2deg)}
-.logo b:nth-child(3){background:var(--mint);transform:rotate(-2deg)} .logo b:nth-child(4){background:var(--grape);transform:rotate(3deg)}
+.logo b:nth-child(3){background:var(--grape);transform:rotate(-2deg)} .logo b:nth-child(4){background:var(--grape);transform:rotate(3deg)}
 .live{display:inline-flex;align-items:center;gap:6px;background:var(--pink);color:#fff;font-weight:900;font-size:.72em;letter-spacing:1.5px;padding:3px 10px;border-radius:99px;text-transform:uppercase}
 .live::before{content:"";width:8px;height:8px;border-radius:50%;background:#fff;animation:blink 1.2s infinite}
 @keyframes blink{50%{opacity:.25}}
@@ -2586,7 +2586,7 @@ const mmss=s=>{s=Math.max(0,Math.ceil(s));return s>=60?Math.floor(s/60)+":"+Stri
 const avOk=a=>AVATARES.includes(a)?a:"🙂";
 function keepAwake(){try{navigator.wakeLock&&navigator.wakeLock.request("screen").catch(()=>{})}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")keepAwake()});
-function logo(size){return `<div class="logo" style="font-size:${size}"><b>El</b> <b>reto</b> <b>de</b> <b>papel</b></div>`}
+function logo(size){return `<div class="logo" style="font-size:${size}"><b>Cerebritos</b> <b>en</b> <b>vivo</b></div>`}
 
 function connect(url,opts){
   return new Promise((res,rej)=>{
