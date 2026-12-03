@@ -409,7 +409,7 @@ body{background:#0d0a2b}
 .cat.o{background:rgba(14,11,40,.8);border:2px solid rgba(255,255,255,.3);color:#fff}
 .mem,.letras{background:rgba(14,11,40,.8);color:#fff;border:2px solid color-mix(in srgb,var(--mc) 70%,transparent);box-shadow:0 0 14px color-mix(in srgb,var(--mc) 35%,transparent)}
 .imgc{background:rgba(255,255,255,.06);border:2px solid rgba(178,107,255,.45);box-shadow:0 0 12px rgba(178,107,255,.25)}
-.imgc svg,.thumb svg,.pimg svg{fill:#c7a2ff;filter:drop-shadow(0 0 6px rgba(178,107,255,.5))}
+.imgc svg,.thumb svg,.pimg svg{fill:#c7a2ff;color:#c7a2ff;filter:drop-shadow(0 0 6px rgba(178,107,255,.5))}
 .mapw svg{box-shadow:0 0 18px rgba(70,227,255,.35);border:2px solid rgba(70,227,255,.6)}
 .mapw svg .lab{fill:#221f3d}
 /* pie de la carta */
@@ -489,6 +489,11 @@ input::placeholder{color:rgba(255,255,255,.45)}
 .sent{animation:sentpop .6s cubic-bezier(.3,1.6,.5,1) both;color:var(--ok);text-shadow:0 0 18px rgba(46,229,157,.7)}
 @keyframes sentpop{0%{transform:scale(.4);opacity:0}100%{transform:none;opacity:1}}
 .mark.y{background:var(--ok);color:#0b2a1f;box-shadow:0 0 10px var(--ok)} .mark.n{background:var(--bad);box-shadow:0 0 8px rgba(255,107,107,.6)}
+
+.profav{font-size:64px;line-height:1;width:112px;height:112px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.08);border:3px solid var(--vi);box-shadow:0 0 24px rgba(178,107,255,.6);animation:popin .55s cubic-bezier(.3,1.6,.5,1) both}
+.m-Trivial{--mc:#ff9f43}
+.tq b{display:block;font-size:1.08em}.tq small{display:block;font-weight:700;color:#d9d3ff;font-size:.88em;margin-top:4px;line-height:1.35}
+.emo .t{font-size:1.6em}
 
 @media (max-width:860px){
   .hero,.lobby,.split{grid-template-columns:1fr}
@@ -2820,24 +2825,24 @@ const P=new URLSearchParams(location.search);
 const CUSTOM=P.get("broker");
 const L="ABCDEFGH";
 const CODECHARS="BCDFGHJKLMNPQRSTVWXZ";
-const MECS=["Ordenar","Clasificar","Relacionar","Identificar","¿Cuál sobra?","Verdadero o falso","Mayor o menor","Acércate","Emojis","Letras desordenadas","Pistas","Memoria relámpago"];
-const MK={"Ordenar":"Ordenar","Clasificar":"Clasificar","Relacionar":"Relacionar","Identificar":"Identificar","¿Cuál sobra?":"Intruso","Verdadero o falso":"VF","Mayor o menor":"MM","Acércate":"Acercate","Emojis":"Emojis","Letras desordenadas":"Letras","Pistas":"Pistas","Memoria relámpago":"Memoria"};
+const MECS=["Ordenar","Clasificar","Relacionar","Identificar","¿Cuál sobra?","Verdadero o falso","Mayor o menor","Acércate","Emojis","Letras desordenadas","Pistas","Trivial"];
+const MK={"Trivial":"Trivial","Ordenar":"Ordenar","Clasificar":"Clasificar","Relacionar":"Relacionar","Identificar":"Identificar","¿Cuál sobra?":"Intruso","Verdadero o falso":"VF","Mayor o menor":"MM","Acércate":"Acercate","Emojis":"Emojis","Letras desordenadas":"Letras","Pistas":"Pistas","Memoria relámpago":"Memoria"};
 const mk=m=>MK[m]||"Identificar";
-const KIND={"Ordenar":"ord","Clasificar":"cla","Relacionar":"rel","Identificar":"ide","Emojis":"ide","¿Cuál sobra?":"opt","Verdadero o falso":"opt","Mayor o menor":"opt","Memoria relámpago":"opt","Acércate":"num","Letras desordenadas":"txt","Pistas":"pis"};
+const KIND={"Trivial":"opt","Ordenar":"ord","Clasificar":"cla","Relacionar":"rel","Identificar":"ide","Emojis":"ide","¿Cuál sobra?":"opt","Verdadero o falso":"opt","Mayor o menor":"opt","Memoria relámpago":"opt","Acércate":"num","Letras desordenadas":"txt","Pistas":"pis"};
 const kind=R=>KIND[R.mec]||"ide";
 const memS=d=>Math.min(15,Math.round(d/3));
 const norm=x=>String(x==null?"":x).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9]/g,"");
 const AVATARES=["🦊","🐼","🐸","🦁","🐯","🐨","🐙","🦄","🐵","🐧","🦉","🐢","🐝","🦖","🐳","🦩","🐶","🐱"];
 const REGLAS={PLENO:2,RAYO_S:20,RAYO:1,RACHA2:1,RACHA3:2,DOBLE_FALLO:-2,GRAN:3};
 const GRACIA=2500;
-const CATS=[["geo","🌍","Geografía"],["mapas","🗺️","Mapas y banderas"],["historia","🏛️","Historia"],["espana","🇪🇸","Historia de España"],["ciencia","🔬","Ciencia y cuerpo humano"],
+const CATS=[["geo","🌍","Geografía"],["mapas","🗺️","Mapas y banderas"],["imagen","🖼️","Adivina la imagen"],["historia","🏛️","Historia"],["espana","🇪🇸","Historia de España"],["ciencia","🔬","Ciencia y cuerpo humano"],
  ["inventos","💡","Inventos"],["naturaleza","🐾","Naturaleza y animales"],["comida","🍲","Gastronomía"],["arte","🎨","Arte y literatura"],["mito","🐉","Mitología y cuentos"],
  ["cine","🎬","Cine"],["series","📺","Series"],["musica","🎵","Música"],["kpop","💜","K-pop"],["futbol","⚽","Fútbol"],["deportes","🏅","Deportes y récords"],
  ["cotilleos","💅","Cotilleos y famosos"],["videojuegos","🎮","Videojuegos"],["redes","📱","Internet y redes"],["marcas","🏷️","Marcas y logos"],
  ["lenguaje","🔤","Palabras y lenguaje"],["curiosos","🤓","Datos curiosos"],["disney","🏰","Disney y animación"],["sagas","⚡","Harry Potter y sagas"],["anime","🍥","Anime y manga"],["tiktok","🤳","TikTok y memes"],["noventas","📼","Años 90 y 2000"],["moda","👗","Moda y belleza"],["bebidas","🍹","Bebidas y cócteles"],["tecno","💻","Tecnología"],["viajes","✈️","Viajes y monumentos"],["oficios","👷","Trabajo y profesiones"],["mascotas","🐶","Mascotas"],["dichos","💬","Dichos y expresiones"],["variado","🎲","Retos variados"],["fam","👨‍👩‍👧","Familiar (fácil)"]];
 const PACKS=[["todo","🌈 Todas",CATS.filter(c=>c[0]!=="fam").map(c=>c[0])],
  ["friki","🤩 Friki y ocio",["cine","series","musica","kpop","futbol","deportes","cotilleos","videojuegos","redes","disney","sagas","anime","tiktok","noventas","moda","bebidas"]],
- ["cultura","🎓 Cultura general",["geo","mapas","historia","espana","ciencia","inventos","naturaleza","comida","arte","mito","tecno","viajes","oficios","mascotas","variado"]],
+ ["cultura","🎓 Cultura general",["geo","mapas","imagen","historia","espana","ciencia","inventos","naturaleza","comida","arte","mito","tecno","viajes","oficios","mascotas","variado"]],
  ["palabras","🔤 Palabras y curiosidades",["lenguaje","curiosos","marcas","dichos","variado"]],
  ["fam","👨‍👩‍👧 Modo familiar",["fam"]]];
 const TEAMS=[["Coral","var(--coral)"],["Sol","var(--sun)"],["Menta","var(--mint)"],["Uva","var(--grape)"]];
@@ -2850,9 +2855,9 @@ const ICON={
  Identificar:'<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="none" stroke="currentColor" stroke-width="5"/><path d="M30 30 L43 43" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><text x="20" y="26" text-anchor="middle" font-size="16" font-weight="900" fill="currentColor" font-family="sans-serif">?</text></svg>'
 };
 const MECDESC={Ordenar:"Por año, de norte a sur, por tamaño…",Clasificar:"Cada cosa en su grupo",Relacionar:"Une las dos columnas",Identificar:"Adivina por las pistas",
- "¿Cuál sobra?":"Encuentra al intruso","Verdadero o falso":"Frases rápidas","Mayor o menor":"¿Cuál de los dos?","Acércate":"Escribe la cifra",
+ "Trivial":"Pregunta con 4 opciones","¿Cuál sobra?":"Encuentra al intruso","Verdadero o falso":"Frases rápidas","Mayor o menor":"¿Cuál de los dos?","Acércate":"Escribe la cifra",
  "Emojis":"Adivina por los emojis","Letras desordenadas":"Ordena las letras","Pistas":"Cuantas menos pistas, más puntos","Memoria relámpago":"Memoriza y recuerda"};
-const EICON={"¿Cuál sobra?":"🙅","Verdadero o falso":"✅","Mayor o menor":"⚖️","Acércate":"🎯","Emojis":"😜","Letras desordenadas":"🔤","Pistas":"🕵️","Memoria relámpago":"🧠"};
+const EICON={"Trivial":"❓","¿Cuál sobra?":"🙅","Verdadero o falso":"✅","Mayor o menor":"⚖️","Acércate":"🎯","Emojis":"😜","Letras desordenadas":"🔤","Pistas":"🕵️","Memoria relámpago":"🧠"};
 for(const m in EICON)ICON[m]=`<span class="eic" aria-hidden="true">${EICON[m]}</span>`;
 const app=document.getElementById("app");
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
@@ -2957,6 +2962,8 @@ function prepare(card){
     if(card.map){R.map=card.map;R.dots=idx.map(i=>card.pts[i])}
   }else if(card.mec==="¿Cuál sobra?"){
     R.rows=[];S={k:[],why:[]};card.rows.forEach(([items,ix,why])=>{const idx=shuffle(items.map((_,i)=>i));R.rows.push({q:"",opts:idx.map(i=>items[i])});S.k.push(idx.indexOf(ix));S.why.push(why||"")});
+  }else if(card.mec==="Trivial"){
+    R.rows=[];S={k:[],why:[]};card.rows.forEach(([q,items,ix,why])=>{const idx=shuffle(items.map((_,i)=>i));R.rows.push({q,opts:idx.map(i=>items[i])});S.k.push(idx.indexOf(ix));S.why.push(why||"")});
   }else if(card.mec==="Verdadero o falso"){
     R.rows=card.rows.map(r=>({q:r[0],opts:["Verdadero","Falso"]}));S={k:card.rows.map(r=>r[1]?0:1),why:card.rows.map(r=>r[2]||"")};
   }else if(card.mec==="Mayor o menor"){
@@ -3094,6 +3101,7 @@ function landing(){
 </div></details>${fameList().length?'<button type="button" class="linkbtn" id="fameclr">Borrar récords</button>':""}</div>
     </section>
     <p class="foot" id="ncards">Cargando tarjetas…</p>
+    <p class="foot" style="font-size:.68em;opacity:.45">Siluetas: game-icons.net (CC BY 3.0) · Logos: Simple Icons (CC0). Las marcas pertenecen a sus dueños.</p>
   </div>`;
   document.getElementById("rulesok").onclick=()=>{document.getElementById("rulesd").open=false};
   const ntot=document.getElementById("ntot");
@@ -3386,6 +3394,7 @@ function cardBody(R){
   if(R.mec==="Memoria relámpago"){const el=H.phase==="q"?hostElapsed():1e9;const ms=memS(H.qDur);
     if(el<ms)return `<p class="memtit">👀 ¡Memorizad! Desaparece en <b id="memc">${Math.ceil(ms-el)}</b> s</p><div class="memgrid">${R.show.map(t=>`<div class="mem">${esc(t)}</div>`).join("")}</div>`;
     return `<p class="memtit">🙈 ¿Qué cosas estaban? Respondedlo en el móvil.</p><div class="cols2">${R.rows.map((r,i)=>`<div class="it"><span class="nb">${i+1}</span><span class="t">${esc(r.q)}</span></div>`).join("")}</div>`}
+  if(R.mec==="Trivial")return `<div class="cols2 clues">${R.rows.map((r,i)=>`<div class="it"><span class="nb">${i+1}</span><span class="t tq"><b>${esc(r.q)}</b><small>${r.opts.map((o,k)=>`${"ABCD"[k]}) ${esc(o)}`).join(" · ")}</small></span></div>`).join("")}</div>`;
   if(kd==="opt")return `<div class="cols2 ${R.mec==="Verdadero o falso"?"clues":""}">${R.rows.map((r,i)=>`<div class="it"><span class="nb">${i+1}</span><span class="t">${r.q?esc(r.q):r.opts.map(esc).join(R.mec==="Mayor o menor"?' <b class="vs">o</b> ':' <b class="vs">·</b> ')}</span></div>`).join("")}</div>`;
   if(kd==="num")return `<div class="cols2 clues">${R.rows.map((r,i)=>`<div class="it"><span class="nb">${i+1}</span><span class="t">${esc(r.q)}</span></div>`).join("")}</div>`;
   if(kd==="txt")return `<div class="cols2">${R.rows.map((r,i)=>`<div class="it"><span class="nb">${i+1}</span><span class="t">${esc(r.q)}<br><span class="letras">${esc(r.letters)}</span></span></div>`).join("")}</div>`;
@@ -3546,10 +3555,23 @@ function playerStart(code){
   J.name=store.get("rp_nombre","");J.av=store.get("rp_av",AVATARES[Math.floor(Math.random()*AVATARES.length)]);
   J.drafts=store.get("rp3_ans_"+code,{});
   if(J.name&&store.get("rp_in_"+code,false))return playerConnect();
+  if(J.name&&!J.editProfile){
+    app.innerHTML=`<div class="ph">${logo("1.6rem")}
+    <div class="panel prof" style="display:grid;gap:14px;justify-items:center;text-align:center">
+      <p class="kicker muted">Partida ${esc(code)}</p>
+      <span class="profav">${avOk(J.av)}</span>
+      <h2>¡Hola, ${esc(J.name)}!</h2>
+      <p class="status">Tu perfil está guardado en este móvil.</p>
+      <button class="btn pink" id="pgo" style="width:100%">¡Jugar como ${esc(J.name)}!</button>
+      <button type="button" class="linkbtn" id="pedit">Cambiar avatar o mote</button>
+    </div></div>`;
+    document.getElementById("pgo").onclick=()=>{store.set("rp_in_"+code,true);playerConnect()};
+    document.getElementById("pedit").onclick=()=>{J.editProfile=true;playerStart(code)};return}
   app.innerHTML=`<div class="ph">${logo("1.6rem")}
     <div class="panel" style="display:grid;gap:14px">
       <p class="kicker muted">Partida ${esc(code)}</p>
       <h2>Elige tu avatar y tu mote</h2>
+      <p class="status">Se guardan en este móvil para las próximas partidas.</p>
       <div class="avs" id="avs">${AVATARES.map(a=>`<button type="button" aria-pressed="${a===J.av}" aria-label="Avatar ${a}">${a}</button>`).join("")}</div>
       <form id="fn" class="field">
         <label for="pname">Tu mote (lo verá todo el mundo)</label>
@@ -3660,7 +3682,7 @@ function renderChallenge(s){
     if(R.mec==="Memoria relámpago"&&el<memS(s.dur)){J.memWait=true;
       body=`<p class="big" style="text-align:center">👀</p><p style="text-align:center;font-weight:900;font-size:1.2em">¡Mira la pantalla grande y memoriza!</p><p class="muted" style="text-align:center">Las preguntas salen aquí en <b id="memp">${Math.ceil(memS(s.dur)-el)}</b> s</p>`}
     else{J.memWait=false;
-    body=R.rows.map((r,i)=>`<div class="prow"><div class="q"><span class="nb">${i+1}</span><span class="t">${r.q?esc(r.q):(R.mec==="¿Cuál sobra?"?"¿Cuál sobra?":"Elige uno")}</span></div><div class="copts ${R.mec==="Mayor o menor"?"vs2":""}">${r.opts.map((c,k)=>`<button type="button" class="copt" data-i="${i}" data-k="${k}" aria-pressed="${d.a[i]===k}">${esc(c)}</button>`).join("")}</div></div>`).join("")}
+    body=R.rows.map((r,i)=>`<div class="prow"><div class="q"><span class="nb">${i+1}</span><span class="t">${r.q?esc(r.q):(R.mec==="¿Cuál sobra?"?"¿Cuál sobra?":"Elige uno")}</span></div><div class="copts ${R.mec==="Mayor o menor"||R.mec==="Trivial"?"vs2":""}">${r.opts.map((c,k)=>`<button type="button" class="copt" data-i="${i}" data-k="${k}" aria-pressed="${d.a[i]===k}">${esc(c)}</button>`).join("")}</div></div>`).join("")}
   }else if(kind(R)==="num"){
     body=R.rows.map((r,i)=>`<div class="prow"><label class="q" for="n${i}"><span class="nb">${i+1}</span><span class="t">${esc(r.q)}</span></label><div class="row" style="flex-wrap:nowrap"><input class="ain" id="n${i}" data-i="${i}" type="text" inputmode="numeric" autocomplete="off" placeholder="Tu cifra" value="${d.a[i]==null?"":esc(d.a[i])}">${r.unit?`<b>${esc(r.unit)}</b>`:""}</div></div>`).join("");
   }else if(kind(R)==="txt"){
