@@ -494,6 +494,8 @@ input::placeholder{color:rgba(255,255,255,.45)}
 .m-Trivial{--mc:#ff9f43}
 .tq b{display:block;font-size:1.08em}.tq small{display:block;font-weight:700;color:#d9d3ff;font-size:.88em;margin-top:4px;line-height:1.35}
 .emo .t{font-size:1.6em}
+.triv{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px;font-size:1.5em}.triv .it{min-height:3.2em;padding:.5em .8em}.triv .let{width:1.9em;height:1.9em}
+.m-Trivial .ins{font-size:clamp(1.6rem,3vw,2.6rem)}
 
 @media (max-width:860px){
   .hero,.lobby,.split{grid-template-columns:1fr}
@@ -3394,6 +3396,7 @@ function cardBody(R){
   if(R.mec==="Memoria relámpago"){const el=H.phase==="q"?hostElapsed():1e9;const ms=memS(H.qDur);
     if(el<ms)return `<p class="memtit">👀 ¡Memorizad! Desaparece en <b id="memc">${Math.ceil(ms-el)}</b> s</p><div class="memgrid">${R.show.map(t=>`<div class="mem">${esc(t)}</div>`).join("")}</div>`;
     return `<p class="memtit">🙈 ¿Qué cosas estaban? Respondedlo en el móvil.</p><div class="cols2">${R.rows.map((r,i)=>`<div class="it"><span class="nb">${i+1}</span><span class="t">${esc(r.q)}</span></div>`).join("")}</div>`}
+  if(R.mec==="Trivial"&&R.rows.length===1)return `<div class="triv">${R.rows[0].opts.map((o,k)=>`<div class="it"><span class="let">${"ABCD"[k]}</span><span class="t">${esc(o)}</span></div>`).join("")}</div>`;
   if(R.mec==="Trivial")return `<div class="cols2 clues">${R.rows.map((r,i)=>`<div class="it"><span class="nb">${i+1}</span><span class="t tq"><b>${esc(r.q)}</b><small>${r.opts.map((o,k)=>`${"ABCD"[k]}) ${esc(o)}`).join(" · ")}</small></span></div>`).join("")}</div>`;
   if(kd==="opt")return `<div class="cols2 ${R.mec==="Verdadero o falso"?"clues":""}">${R.rows.map((r,i)=>`<div class="it"><span class="nb">${i+1}</span><span class="t">${r.q?esc(r.q):r.opts.map(esc).join(R.mec==="Mayor o menor"?' <b class="vs">o</b> ':' <b class="vs">·</b> ')}</span></div>`).join("")}</div>`;
   if(kd==="num")return `<div class="cols2 clues">${R.rows.map((r,i)=>`<div class="it"><span class="nb">${i+1}</span><span class="t">${esc(r.q)}</span></div>`).join("")}</div>`;
@@ -3413,6 +3416,8 @@ function solBody(R,S,counts,n){
   const kd=kind(R);
   if(kd==="pis")return `<p class="pisans">Era: <b>${esc(R.opts[S.k[0]])}</b></p><div class="pclues">${R.clues.map((t,i)=>`<div class="it pc"><span class="nb">${i+1}</span><span class="t">${esc(t)}</span><span class="k">${counts[6-i-1]}/${n}</span></div>`).join("")}</div>
     <p class="status" style="color:var(--muted);margin-top:6px">El número de la derecha: cuántos lo acertaron con esa pista o antes.</p>`;
+  if(R.mec==="Trivial"&&R.rows.length===1){const r=R.rows[0];const w=S.why&&S.why[0]?S.why[0]:"";
+    return `<div class="sol triv">${r.opts.map((o,k)=>k===S.k[0]?`<div class="it ok"><span class="let">${"ABCD"[k]}</span><span class="t">${esc(o)}</span><span class="chk">✓</span><span class="k ok">${counts[0]}/${n}</span></div>`:`<div class="it" style="opacity:.4"><span class="let">${"ABCD"[k]}</span><span class="t">${esc(o)}</span></div>`).join("")}</div>${w?`<p class="status" style="margin-top:8px">${esc(w)}</p>`:""}`}
   const mp=R.map?`<div class="mapw" style="margin-bottom:10px">${mapSVG(R.map,R.dots,R.dots.map((_,j)=>R.left[S.k.indexOf(j)]))}</div>`:"";
   return mp+`<div class="sol cols2 ${kd==="ide"||kd==="opt"||kd==="num"?"clues":""}">${Array.from({length:size(R)},(_,i)=>{const s=solText(R,S,i);
     const lab=kd!=="cla"&&kd!=="rel"?`<span class="nb">${esc(s.lab)}</span>`:`<span class="let">${esc(s.lab)}</span>`;
@@ -3682,7 +3687,7 @@ function renderChallenge(s){
     if(R.mec==="Memoria relámpago"&&el<memS(s.dur)){J.memWait=true;
       body=`<p class="big" style="text-align:center">👀</p><p style="text-align:center;font-weight:900;font-size:1.2em">¡Mira la pantalla grande y memoriza!</p><p class="muted" style="text-align:center">Las preguntas salen aquí en <b id="memp">${Math.ceil(memS(s.dur)-el)}</b> s</p>`}
     else{J.memWait=false;
-    body=R.rows.map((r,i)=>`<div class="prow"><div class="q"><span class="nb">${i+1}</span><span class="t">${r.q?esc(r.q):(R.mec==="¿Cuál sobra?"?"¿Cuál sobra?":"Elige uno")}</span></div><div class="copts ${R.mec==="Mayor o menor"||R.mec==="Trivial"?"vs2":""}">${r.opts.map((c,k)=>`<button type="button" class="copt" data-i="${i}" data-k="${k}" aria-pressed="${d.a[i]===k}">${esc(c)}</button>`).join("")}</div></div>`).join("")}
+    body=R.rows.map((r,i)=>`<div class="prow"><div class="q"><span class="nb">${i+1}</span><span class="t">${r.q&&!(R.mec==="Trivial"&&R.rows.length===1)?esc(r.q):(R.mec==="¿Cuál sobra?"?"¿Cuál sobra?":"Elige una respuesta")}</span></div><div class="copts ${R.mec==="Mayor o menor"||R.mec==="Trivial"?"vs2":""}">${r.opts.map((c,k)=>`<button type="button" class="copt" data-i="${i}" data-k="${k}" aria-pressed="${d.a[i]===k}">${esc(c)}</button>`).join("")}</div></div>`).join("")}
   }else if(kind(R)==="num"){
     body=R.rows.map((r,i)=>`<div class="prow"><label class="q" for="n${i}"><span class="nb">${i+1}</span><span class="t">${esc(r.q)}</span></label><div class="row" style="flex-wrap:nowrap"><input class="ain" id="n${i}" data-i="${i}" type="text" inputmode="numeric" autocomplete="off" placeholder="Tu cifra" value="${d.a[i]==null?"":esc(d.a[i])}">${r.unit?`<b>${esc(r.unit)}</b>`:""}</div></div>`).join("");
   }else if(kind(R)==="txt"){
