@@ -3099,9 +3099,9 @@ function landing(){
         <ul class="rules" style="margin-top:10px">${rules.map(([c,i,t,d])=>`<li><span class="ic" style="background:${c}">${i}</span><span><b>${t}.</b> ${d}</span></li>`).join("")}</ul>
         <p class="status" style="margin-top:10px">Entre ronda y ronda se reparten premios: <b>El Rayo</b>, <b>El Cerebrito</b> y <b>Casi casi</b>. Al final, repaso de las tarjetas más falladas.</p>
 </div></details>${fameList().length?'<button type="button" class="linkbtn" id="fameclr">Borrar récords</button>':""}</div>
+      <p style="font-size:.62rem;opacity:.45;margin:6px 0 0">Siluetas: game-icons.net (CC BY 3.0) · Logos: Simple Icons (CC0). Las marcas pertenecen a sus dueños.</p>
     </section>
     <p class="foot" id="ncards">Cargando tarjetas…</p>
-    <p class="foot" style="font-size:.68em;opacity:.45">Siluetas: game-icons.net (CC BY 3.0) · Logos: Simple Icons (CC0). Las marcas pertenecen a sus dueños.</p>
   </div>`;
   document.getElementById("rulesok").onclick=()=>{document.getElementById("rulesd").open=false};
   const ntot=document.getElementById("ntot");
