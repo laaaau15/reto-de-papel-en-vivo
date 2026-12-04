@@ -1,17 +1,19 @@
 # Cerebritos en vivo
 
-Juego de retos para grupos: cada ronda es una tarjeta de uno de los 12 tipos de reto (ordenar, clasificar, relacionar, identificar, ¿cuál sobra?, verdadero o falso, mayor o menor, acércate, emojis, letras desordenadas, pistas y memoria relámpago) que sale en el ordenador o la tele, y cada jugador la resuelve desde su móvil con su avatar y su mote.
+Juego de retos para grupos: cada ronda es una tarjeta de uno de los 12 tipos de reto (ordenar, clasificar, relacionar, identificar, ¿cuál sobra?, verdadero o falso, mayor o menor, acércate, emojis, letras desordenadas, pistas y trivial) que sale en el ordenador o la tele, y cada jugador la resuelve desde su móvil con su avatar y su mote.
 
 Web: https://laaaau15.github.io/reto-de-papel-en-vivo/
 
 - `index.html`: el juego completo.
-- `tarjetas.json`: la base de datos de tarjetas (2034, en 34 categorías). El ordenador no repite tarjetas hasta haberlas jugado todas.
+- `tarjetas.json`: la base de datos de tarjetas (2043, en 37 categorías), cada una con un nivel de dificultad: Familiar, Normal o Experto. El ordenador no repite tarjetas hasta haberlas jugado todas.
 
-Puntuación: 1 punto por acierto, +2 por pleno, +1 «Rayo» si envías la tarjeta completa en menos de 20 s y aciertas algo, rachas de plenos (+1 / +2), «Doble o nada» una vez por partida, la última tarjeta (Gran Reto) vale ×3 y una tarjeta sorpresa vale ×2 con la mitad de tiempo. En partidas de 6 tarjetas o más hay una ronda relámpago: 4 preguntas en 10 segundos que valen el doble.
+Puntuación: 1 punto por acierto, +2 por pleno, +1 «Rayo» si envías la tarjeta completa en menos de 20 s y aciertas algo, rachas de plenos (+1 / +2), «Doble o nada» una vez por partida, la última tarjeta (Gran Reto) vale ×3 y una tarjeta sorpresa vale ×2 con la mitad de tiempo. En partidas de 6 tarjetas o más hay una ronda relámpago: 4 preguntas rápidas que valen el doble.
 
 Trucos (una vez por partida cada uno): 💡 Pista, ⏭️ Saltar y 👥 Comodín del público. Además: duelo entre el primero y el último (el que más acierte roba 3 puntos), apuesta final en el Gran Reto y penaltis si hay empate al final.
 
 Modos: todas las categorías, packs (Friki y ocio, Cultura general, Palabras y curiosidades, Familiar) o elegidas a mano; individual o por equipos (2 a 4); modo normal o supervivencia (3 vidas, gana el último en pie). Al final, repaso de las tarjetas más falladas y salón de la fama guardado en el ordenador.
+
+Estilo concurso de televisión: presentación de concursantes, rótulo inferior con comentarios automáticos, focos, confeti, música de tensión y efectos de plató generados en el navegador (Sin sonido / Solo efectos TV / Show TV completo), redoble antes del podio, más de 90 avatares con color de fondo y reacciones en vivo desde el móvil (👏 😂 😱 🔥 🍅) que aparecen flotando en la tele.
 
 Los móviles y la pantalla se sincronizan a través de servidores MQTT públicos y gratuitos; no hace falta instalar nada.
 
@@ -19,4 +21,5 @@ Los móviles y la pantalla se sincronizan a través de servidores MQTT públicos
 
 - Siluetas de animales y monumentos: [game-icons.net](https://game-icons.net) (CC BY 3.0), más algunos dibujos propios.
 - Logos: [Simple Icons](https://simpleicons.org) (CC0). Las marcas pertenecen a sus dueños.
+- Avatares de comida, robots y monstruos: dibujos vectoriales propios.
 - Mapas: Natural Earth vía world-atlas y es-atlas. Banderas: flag-icons (MIT).
