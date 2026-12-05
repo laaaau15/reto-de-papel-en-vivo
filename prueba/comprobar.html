@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comprobar canciones y escenas · Cerebritos en vivo</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#14102b;color:#fff6e0;max-width:900px;margin:0 auto;padding:20px}
+h1{font-size:1.5rem}button{font:inherit;font-weight:800;padding:10px 18px;border-radius:12px;border:0;background:#ffc23d;color:#14102b;cursor:pointer;margin:4px 6px 4px 0}
+button:disabled{opacity:.5}.bar{height:14px;background:#2a2463;border-radius:8px;overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;background:#20cfa0;width:0}
+.ko{color:#ff6b5b}.ok{color:#20cfa0}textarea{width:100%;height:160px;background:#0b0820;color:#fff;border-radius:10px;padding:8px;font-family:monospace}
+li{margin:2px 0}small{opacity:.7}
+</style></head><body>
+<h1>🔎 Comprobar canciones y escenas</h1>
+<p>Esta página busca cada canción en Deezer (y en iTunes si no la encuentra) y cada escena en TMDB, igual que hace el juego. Tarda unos minutos. Al acabar, pulsa «Copiar resultado» y pégamelo en el chat.</p>
+<p><button id="bs">🎵 Comprobar canciones</button><button id="be">🎬 Comprobar escenas</button><button id="bc" disabled>📋 Copiar resultado</button></p>
+<div class="bar"><i id="pb"></i></div><p id="st">Listo para empezar.</p>
+<ul id="ko"></ul><textarea id="out" readonly placeholder="Aquí saldrá el resultado"></textarea>
+<script>
+const TMDB_KEY="1530cf7dec96aed0e817bd1c225e1457";
+const norm=x=>String(x==null?"":x).normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+const same=(a,b)=>{a=norm(a);b=norm(b);return !!a&&!!b&&(a.includes(b)||b.includes(a))};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function jsonp(url,ms){return new Promise((ok,ko)=>{const cb="_jp"+Math.random().toString(36).slice(2,10);const sc=document.createElement("script");
+  const fin=()=>{clearTimeout(t);delete window[cb];sc.remove()};const t=setTimeout(()=>{fin();ko(new Error("tiempo"))},ms||8000);
+  window[cb]=d=>{fin();ok(d)};sc.onerror=()=>{fin();ko(new Error("red"))};sc.src=url+(url.includes("?")?"&":"?")+"callback="+cb;document.head.appendChild(sc)})}
+async function deezer(s){const q=encodeURIComponent(`artist:"${s.a}" track:"${s.t}"`);
+  for(const u of [`https://api.deezer.com/search?q=${q}&output=jsonp`,`https://api.deezer.com/search?q=${encodeURIComponent(s.a+" "+s.t)}&output=jsonp`]){
+    const d=await jsonp(u);const l=(d&&d.data)||[];
+    const x=l.find(x=>x.preview&&x.artist&&same(x.artist.name,s.a)&&same(x.title_short||x.title,s.t))||l.find(x=>x.preview&&x.artist&&same(x.artist.name,s.a));
+    if(x)return (same(x.title_short||x.title,s.t)?"":"⚠️ otra canción del artista: "+(x.title_short||x.title))||"ok"}
+  return null}
+async function itunes(s){const d=await jsonp(`https://itunes.apple.com/search?term=${encodeURIComponent(s.a+" "+s.t)}&entity=song&limit=15&country=ES`);
+  const l=(d&&d.results)||[];const x=l.find(x=>x.previewUrl&&same(x.artistName,s.a)&&same(x.trackName,s.t))||l.find(x=>x.previewUrl&&same(x.artistName,s.a));
+  return x?(same(x.trackName,s.t)?"ok":"⚠️ otra canción del artista: "+x.trackName):null}
+async function tmdb(sc){const B="https://api.themoviedb.org/3/",K="api_key="+encodeURIComponent(TMDB_KEY);const yq=sc.t==="tv"?"first_air_date_year":"primary_release_year";
+  let d=await fetch(`${B}search/${sc.t}?${K}&query=${encodeURIComponent(sc.q)}&${yq}=${sc.y}`).then(r=>r.json());let r=d&&d.results&&d.results[0];
+  if(!r){d=await fetch(`${B}search/${sc.t}?${K}&query=${encodeURIComponent(sc.q)}`).then(r=>r.json());r=d&&d.results&&d.results[0]}
+  if(!r)return null;const im=await fetch(`${B}${sc.t}/${r.id}/images?${K}&include_image_language=null`).then(r=>r.json()).catch(()=>null);
+  const b=((im&&im.backdrops)||[]).filter(x=>!x.iso_639_1);if(!b.length&&!r.backdrop_path)return null;
+  return "ok · "+(r.title||r.name)+(b.length?"":" (solo imagen principal)")}
+let RES=[];
+async function run(kind){const T=await fetch("tarjetas.json",{cache:"no-cache"}).then(r=>r.json());
+  const L=T.filter(c=>kind==="s"?c.song:c.scene);RES=[];document.getElementById("ko").innerHTML="";
+  if(kind==="e"&&!TMDB_KEY){document.getElementById("st").textContent="Falta la clave de TMDB: todavía no se pueden comprobar las escenas.";return}
+  document.querySelectorAll("button").forEach(b=>b.disabled=true);let bad=0,warn=0;
+  for(let i=0;i<L.length;i++){const c=L[i];let r=null;
+    try{if(kind==="s"){r=await deezer(c.song).catch(()=>null);if(!r){await sleep(3200);r=await itunes(c.song).catch(()=>null);if(r)r="iTunes "+r}}else r=await tmdb(c.scene)}catch(e){r=null}
+    const name=kind==="s"?`${c.song.a} – ${c.song.t}`:`${c.scene.q} (${c.scene.y})`;
+    if(!r||/⚠️/.test(r)){if(!r)bad++;else warn++;RES.push(`${c.n} | ${name} | ${r||"NO ENCONTRADA"}`);
+      const li=document.createElement("li");li.className=r?"":"ko";li.textContent=`${name}: ${r||"no encontrada"}`;document.getElementById("ko").appendChild(li)}
+    document.getElementById("pb").style.width=((i+1)*100/L.length)+"%";
+    document.getElementById("st").textContent=`${i+1} de ${L.length} · ${bad} sin encontrar · ${warn} dudosas`;
+    await sleep(kind==="s"?180:120)}
+  document.getElementById("out").value=`${kind==="s"?"CANCIONES":"ESCENAS"}: ${L.length} revisadas, ${bad} sin encontrar, ${warn} dudosas\n`+RES.join("\n");
+  document.querySelectorAll("button").forEach(b=>b.disabled=false)}
+document.getElementById("bs").onclick=()=>run("s");document.getElementById("be").onclick=()=>run("e");
+document.getElementById("bc").onclick=()=>{const t=document.getElementById("out");t.select();navigator.clipboard&&navigator.clipboard.writeText(t.value);document.getElementById("bc").textContent="✓ Copiado"};
+</script></body></html>

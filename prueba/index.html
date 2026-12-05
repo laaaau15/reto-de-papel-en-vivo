@@ -3742,7 +3742,7 @@ function startGame(){
 // ================= Canciones y escenas (servicios externos, solo en el anfitrión) =================
 // Música: fragmento de 30 s de Deezer (JSONP, sin clave); si falla, iTunes (JSONP). Escenas: fondo sin texto de TMDB (necesita clave gratuita).
 // Nada se guarda: se busca al jugar. Si un servicio falla, la tarjeta se cambia por otra normal y la partida sigue.
-const TMDB_KEY="";
+const TMDB_KEY="1530cf7dec96aed0e817bd1c225e1457";
 const medCard=n=>{if(!TARJETAS)return null;if(!medCard.m||medCard.l!==TARJETAS){medCard.m=new Map(TARJETAS.map(c=>[c.n,c]));medCard.l=TARJETAS}return medCard.m.get(n)||null};
 const isMedC=c=>!!(c&&(c.song||c.scene));
 const isMed=R=>!!R&&(R.mec==="Adivina la canción"||R.mec==="Adivina la escena");
