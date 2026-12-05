@@ -69,6 +69,7 @@ input[type=text],input[type=number]{font:inherit;font-weight:800;font-size:1.15e
 .lgrid .chipbtn{padding:.32em .75em;font-size:.95rem}
 .lgrid .numrow input{width:4.2em;padding:.35em .4em}
 .lgrid .catbox{margin-top:0}.lgrid .catbox summary{padding:.32em .75em}
+.pkg{margin:4px 0 6px}.pkg>small{display:block;font-size:.72rem;letter-spacing:1px;text-transform:uppercase;opacity:.7;margin:4px 0 4px;font-weight:800}
 .catpop{position:fixed;z-index:60;left:50%;top:50%;transform:translate(-50%,-50%);width:min(900px,94vw);max-height:92vh;overflow:auto;background:var(--paper);color:var(--ink);border-radius:22px;padding:20px;box-shadow:0 0 0 100vmax rgba(10,8,30,.6),0 20px 60px rgba(0,0,0,.5)}
 .lgrid .full{margin-top:4px}
 @media (max-width:600px){.lrow{grid-template-columns:1fr;gap:6px}}
@@ -3089,7 +3090,17 @@ const PACKS=[["todo","🌈 Todas",CATS.filter(c=>c[0]!=="fam").map(c=>c[0])],
  ["friki","🤩 Friki y ocio",["cine","series","musica","kpop","futbol","deportes","cotilleos","videojuegos","redes","disney","sagas","anime","tiktok","noventas","moda","bebidas"]],
  ["cultura","🎓 Cultura general",["geo","mapas","imagen","historia","espana","ciencia","inventos","naturaleza","comida","arte","mito","tecno","viajes","oficios","mascotas","variado"]],
  ["palabras","🔤 Palabras y curiosidades",["lenguaje","curiosos","marcas","dichos","variado"]],
- ["fam","👨‍👩‍👧 Modo familiar",["fam"]]];
+ ["fam","👨‍👩‍👧 Modo familiar",["fam"]],
+ ["pantallas","🎬 Cine y series",["cine","series","disney","sagas","anime"]],
+ ["musica","🎤 Música y famosos",["musica","kpop","cotilleos","tiktok","redes"]],
+ ["deporte","⚽ Deportes",["futbol","deportes"]],
+ ["mundo","🌍 Viajar por el mundo",["geo","mapas","viajes","comida","bebidas"]],
+ ["pasado","🏛️ Historia y arte",["historia","espana","arte","mito"]],
+ ["ciencia","🔬 Ciencia y naturaleza",["ciencia","inventos","naturaleza","tecno","mascotas"]],
+ ["nostalgia","📼 Nostalgia y ocio",["noventas","videojuegos","moda","marcas","imagen"]],
+ ["aqui","🇪🇸 Muy de aquí",["espana","dichos","lenguaje","comida"]],
+ ["fiesta","🎉 Fiesta con amigos",["tiktok","cotilleos","bebidas","noventas","musica","curiosos","variado"]]];
+const PACKG=[["Grandes grupos",["friki","cultura","palabras","fam"]],["Por temas",["pantallas","musica","deporte","mundo","pasado","ciencia","nostalgia","aqui","fiesta"]]];
 const DIFS=[["fam","👨‍👩‍👧","Familiar","para todos"],["normal","⚖️","Normal","equilibrado"],["exp","🧠","Experto","más exigente"]];
 const difName=d=>(DIFS.find(x=>x[0]===d)||DIFS[1])[2];
 const difOk=(c,d)=>d==="fam"?c.d===1:d==="exp"?c.d===3:true;
@@ -3381,8 +3392,9 @@ function landing(){
           <div class="numrow"><button type="button" class="chipbtn" id="todas">🌈 Todas</button>
           <details class="catbox" id="catdet"><summary>🎯 Elegir</summary><div class="catpop">
           <div class="row" style="justify-content:space-between"><b style="font-family:var(--display);font-size:1.3em">🎯 Elige las categorías</b><span class="ncount" id="popn"></span><button type="button" class="btn" id="catok" style="padding:.4em 1.1em">Listo ✓</button></div>
-          <p class="status muted" style="margin:10px 0 6px">Atajos rápidos:</p>
-          <div class="numrow" id="packs">${PACKS.slice(1).map(([k,t])=>`<button type="button" class="chipbtn" data-p="${k}">${t}</button>`).join("")}</div>
+          <div class="numrow" style="margin-top:10px"><button type="button" class="chipbtn" id="catall">🌈 Marcar todas</button><button type="button" class="chipbtn" id="catnone">🧹 Desmarcar todas</button></div>
+          <p class="status muted" style="margin:10px 0 4px">Atajos (se suman: pulsa varios para combinarlos; púlsalo otra vez para quitarlo):</p>
+          <div id="packs">${PACKG.map(([g,ks])=>`<div class="pkg"><small>${g}</small><div class="numrow">${ks.map(k=>{const t=PACKS.find(x=>x[0]===k)[1];return `<button type="button" class="chipbtn" data-p="${k}">${t}</button>`}).join("")}</div></div>`).join("")}</div>
           <p class="status muted" style="margin:10px 0 0">O marca y desmarca las que quieras:</p>
           <div class="catgrid" id="catsg">${CATS.map(([k,e,t])=>`<button type="button" class="catb" data-c="${k}" aria-pressed="${cfg.cats.includes(k)}"><span>${e}</span>${esc(t)}<small data-cn="${k}"></small></button>`).join("")}</div></div></details>
           <span class="status muted" id="catinfo"></span></div></div>
@@ -3431,7 +3443,8 @@ function landing(){
   const cupd=()=>{store.set("rp3_cfg",cfg);sumUpd();
     document.querySelectorAll("#catsg .catb").forEach(b=>b.setAttribute("aria-pressed",cfg.cats.includes(b.dataset.c)));
     document.getElementById("todas").setAttribute("aria-pressed",samePack(cfg.cats,PACKS[0][2]));
-    document.querySelectorAll("#packs [data-p]").forEach(b=>b.setAttribute("aria-pressed",samePack(cfg.cats,PACKS.find(x=>x[0]===b.dataset.p)[2])));
+    document.querySelectorAll("#packs [data-p]").forEach(b=>{const pk=PACKS.find(x=>x[0]===b.dataset.p)[2];b.setAttribute("aria-pressed",pk.every(k=>cfg.cats.includes(k)))});
+    document.getElementById("catall").setAttribute("aria-pressed",samePack(cfg.cats,PACKS[0][2]));document.getElementById("catnone").setAttribute("aria-pressed",!cfg.cats.length);
     const info=document.getElementById("catinfo");const cr=document.getElementById("crear");
     if(!TARJETAS){info.textContent="";return}
     CATS.forEach(([k])=>{const el=document.querySelector(`[data-cn="${k}"]`);if(el)el.textContent=TARJETAS.filter(c=>poolOk(c,[k],cfg.dif)).length});
@@ -3445,7 +3458,12 @@ function landing(){
     info.innerHTML=`<span class="ncount">${cnt}</span>`+(n<cfg.total?` (la partida tendrá ${n})`:"")};
   document.getElementById("catok").onclick=()=>{document.getElementById("catdet").open=false};
   document.getElementById("todas").onclick=()=>{cfg.cats=PACKS[0][2].slice();document.getElementById("catdet").open=false;cupd()};
-  document.getElementById("packs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cfg.cats=PACKS.find(x=>x[0]===b.dataset.p)[2].slice();
+  document.getElementById("catall").onclick=()=>{cfg.cats=PACKS[0][2].slice();cupd()};
+  document.getElementById("catnone").onclick=()=>{cfg.cats=[];cupd()};
+  document.getElementById("packs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const pk=PACKS.find(x=>x[0]===b.dataset.p)[2];
+    if(samePack(cfg.cats,PACKS[0][2]))cfg.cats=pk.slice();
+    else if(pk.every(k=>cfg.cats.includes(k)))cfg.cats=cfg.cats.filter(k=>!pk.includes(k));
+    else cfg.cats=cfg.cats.concat(pk.filter(k=>!cfg.cats.includes(k)));
     if(b.dataset.p==="fam"&&cfg.dur<90){cfg.dur=90;document.querySelectorAll("#segD button").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.v===90));upd()}cupd()});
   document.getElementById("catsg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.c;
     cfg.cats=cfg.cats.includes(k)?cfg.cats.filter(x=>x!==k):cfg.cats.concat(k);cupd()});
