@@ -3247,14 +3247,17 @@ function hitsOf(R,S,a,ex){
   return hits;
 }
 // Puntuación de una ronda con las reglas aprobadas
-function score(o){ // o: {hits,n,ms,complete,streakBefore,doble,gran}
-  const h=o.hits,pleno=h===o.n;const br=[];let t=h;br.push(["Aciertos",h]);
+// Cada tarjeta vale hasta 8 puntos por aciertos (en proporción a sus filas). Trivial de una pregunta: 4 puntos, sin pleno ni racha.
+function basePts(h,n,R){const k=R?kind(R):"";if(R&&R.mec==="Trivial"&&n===1)return h?4:0;if(k==="pis"||n<5||n===8)return h;return Math.round(h*8/n)}
+function score(o){ // o: {hits,n,ms,complete,streakBefore,doble,gran,R}
+  const h=o.hits,triv=!!(o.R&&o.R.mec==="Trivial"&&o.n===1),pleno=!triv&&h===o.n;const br=[];let t=basePts(h,o.n,o.R);
+  br.push([triv?(h?"Pregunta rápida acertada":"Pregunta rápida fallada"):t!==h?`Aciertos: ${h} de ${o.n} (sobre 8)`:"Aciertos",t]);
   if(pleno){t+=REGLAS.PLENO;br.push(["¡Pleno!",REGLAS.PLENO])}
   if(o.complete&&h>0&&o.ms!=null&&o.ms<=REGLAS.RAYO_S*1000){t+=REGLAS.RAYO;br.push(["Rayo (en menos de 20 s)",REGLAS.RAYO])}
-  const streak=pleno?o.streakBefore+1:0;
-  if(streak===2){t+=REGLAS.RACHA2;br.push(["Racha de 2 plenos",REGLAS.RACHA2])}
-  if(streak>=3){t+=REGLAS.RACHA3;br.push([`Racha de ${streak} plenos`,REGLAS.RACHA3])}
-  if(o.doble){if(pleno){br.push(["Doble o nada ×2",t]);t*=2}else{br.push(["Doble o nada: fallaste",REGLAS.DOBLE_FALLO-t]);t=REGLAS.DOBLE_FALLO}}
+  const streak=triv?o.streakBefore:pleno?o.streakBefore+1:0;const win=triv?h===o.n:pleno;
+  if(!triv&&streak===2){t+=REGLAS.RACHA2;br.push(["Racha de 2 plenos",REGLAS.RACHA2])}
+  if(!triv&&streak>=3){t+=REGLAS.RACHA3;br.push([`Racha de ${streak} plenos`,REGLAS.RACHA3])}
+  if(o.doble){if(win){br.push(["Doble o nada ×2",t]);t*=2}else{br.push(["Doble o nada: fallaste",REGLAS.DOBLE_FALLO-t]);t=REGLAS.DOBLE_FALLO}}
   if(o.sorp&&t>0){br.push(["Tarjeta sorpresa ×2",t]);t*=2}
   if(o.rel&&t>0){br.push(["Ronda relámpago ×2",t]);t*=2}
   if(o.gran){br.push(["Gran Reto ×3",t*2]);t*=3}
@@ -3287,7 +3290,7 @@ function landing(){
   const cfg=Object.assign({total:10,dur:60,cats:PACKS[0][2].slice(),teams:0},store.get("rp3_cfg",{}));
   cfg.cats=PACKS[0][2].slice();
   if(![0,2,3,4].includes(cfg.teams))cfg.teams=0;if(!["normal","super"].includes(cfg.modo))cfg.modo="normal";if(cfg.modo==="super")cfg.teams=0;if(!DIFS.some(x=>x[0]===cfg.dif))cfg.dif="normal";{const sv=store.get("rp3_sonido",null);SND.modo=[0,1,2].includes(sv)?sv:(store.get("rp3_musica",1)===0?0:2)}
-  const rules=[["var(--coral)","1","Aciertos","1 punto por cada elemento bien colocado."],["var(--mint)","+2","Pleno","Toda la tarjeta bien: 2 puntos extra."],
+  const rules=[["var(--coral)","8","Aciertos","Cada tarjeta da hasta 8 puntos según lo que aciertes (5 de 6 bien = 7 puntos). Las de Trivial, de una sola pregunta, dan 4."],["var(--mint)","+2","Pleno","Toda la tarjeta bien: 2 puntos extra."],
     ["var(--sun)","⚡","Rayo","Envía la tarjeta completa en menos de 20 s: +1."],["var(--sky)","🔥","Rachas","2 plenos seguidos +1; 3 o más seguidos +2 cada vez."],
     ["var(--pink)","×2","Doble o nada","Una vez por partida: si haces pleno, la ronda vale el doble; si no, −2."],["var(--grape)","×3","Gran Reto","La última tarjeta vale el triple."],
     ["var(--coral)","🎁","Tarjeta sorpresa","Una tarjeta al azar tiene la mitad de tiempo y vale el doble."],
@@ -3353,7 +3356,7 @@ function landing(){
         <div class="row" style="justify-content:space-between"><b style="font-family:var(--display);font-size:1.3em">📖 Cómo se puntúa</b><button type="button" class="btn" id="rulesok" style="padding:.4em 1.1em">Cerrar</button></div>
         <ul class="rules" style="margin-top:10px">${rules.map(([c,i,t,d])=>`<li><span class="ic" style="background:${c}">${i}</span><span><b>${t}.</b> ${d}</span></li>`).join("")}</ul>
         <p class="status" style="margin-top:10px">Entre ronda y ronda se reparten premios: <b>El Rayo</b>, <b>El Cerebrito</b> y <b>Casi casi</b>. Al final, repaso de las tarjetas más falladas.</p>
-</div></details>${fameList().length?'<button type="button" class="linkbtn" id="fameclr">Borrar récords</button>':""}</div>
+</div></details>${fameList().length?'<button type="button" class="linkbtn" id="fameclr">Borrar récords</button>':""}${Object.keys(store.get("rp3_acierto",{})).length?'<button type="button" class="linkbtn" id="accexp" title="Descarga el porcentaje de acierto de cada tarjeta jugada en este ordenador">📊 Exportar aciertos</button>':""}</div>
       <p style="font-size:.62rem;opacity:.45;margin:6px 0 0">Siluetas: game-icons.net (CC BY 3.0) · Logos: Simple Icons (CC0) · Fotos y cuadros: Wikimedia Commons (<a href="img/creditos.html" target="_blank" rel="noopener" style="color:inherit">créditos</a>). Las marcas pertenecen a sus dueños.</p>
     </section>
     <p class="foot" id="ncards">Cargando tarjetas…</p>
@@ -3398,6 +3401,9 @@ function landing(){
   document.getElementById("segS").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cfg.modo=b.dataset.s;if(cfg.modo==="super")cfg.teams=0;supd()});
   ntot.addEventListener("input",cupd);
   cupd();fameBind();
+  {const ax=document.getElementById("accexp");if(ax)ax.onclick=()=>{const A=store.get("rp3_acierto",{});
+    const out={generado:new Date().toISOString(),tarjetas:Object.entries(A).map(([n,[s,k]])=>({n:+n,partidas:k,acierto:Math.round(s/k*100)}))};
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:"application/json"}));a.download="cerebritos-aciertos.json";document.body.appendChild(a);a.click();a.remove()}}
   document.getElementById("segDif").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cfg.dif=b.dataset.dif;
     [...e.currentTarget.children].forEach(x=>x.setAttribute("aria-pressed",x===b));cupd()});
   document.getElementById("segM").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;SND.setModo(+b.dataset.m);SND.unlock();if(SND.modo)SND.ding();sumUpd();
@@ -3661,7 +3667,7 @@ function reveal(){
     const p=H.players[id];if(!act.includes(id))return;const an=H.ans[id]||{a:emptyAnswer(R),doble:false};
     if(an.skip){p.saltoUsed=true;H.res[id]={h:0,t:0,b:"0".repeat(n),pl:0,br:[["⏭️ Te saltaste esta tarjeta",0]],st:p.streak,d:0,sk:1};return}
     const hits=hitsOf(R,S,an.a,{ms:H.done[id],dur:H.qDur});const h=hits.filter(Boolean).length;
-    const sc=score({hits:h,n,ms:H.done[id],complete:filledCount(R,an.a)===n,streakBefore:p.streak,doble:an.doble,gran,sorp:H.ri===H.sorp,rel:H.ri===H.rel});
+    const sc=score({hits:h,n,ms:H.done[id],complete:filledCount(R,an.a)===n,streakBefore:p.streak,doble:an.doble,gran,sorp:H.ri===H.sorp,rel:H.ri===H.rel,R});
     const half=kind(R)==="pis"?h>0:h>=n/2;
     if(an.bet){sc.br.push([half?"💰 Apuesta ganada":"💰 Apuesta perdida",half?an.bet:-an.bet]);sc.t+=half?an.bet:-an.bet}
     p.score+=sc.t;p.streak=sc.streak;if(sc.pleno)p.plenos++;if(an.doble)p.dobleUsed=true;
@@ -3685,6 +3691,7 @@ function reveal(){
     cere:best>0?H.order.filter(id=>H.res[id]&&H.res[id].h===best):[],best,
     casi:n>1?H.order.filter(id=>H.res[id]&&H.res[id].h===n-1):[]};
   const tot=act.reduce((a,id)=>a+(H.res[id].h||0),0);
+  if(act.length&&H.ri!==H.pen){const A=store.get("rp3_acierto",{});const x=A[R.n]||[0,0];x[0]=Math.round((x[0]+tot/(n*act.length))*1000)/1000;x[1]++;A[R.n]=x;store.set("rp3_acierto",A)}
   H.stats.push({ri:H.ri,rate:act.length?tot/(n*act.length):1,counts:Array.from({length:n},(_,i)=>act.filter(id=>H.res[id].b[i]==="1").length),np:act.length});
   H.phase="reveal";H.last=H.ri+1>=H.cards.length;
   if(H.modo==="super"&&H.order.length>=2&&H.order.filter(alive).length<=1)H.last=true;
