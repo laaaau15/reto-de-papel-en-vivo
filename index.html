@@ -2972,7 +2972,9 @@ var qrcode = function() {
 <script>const URL_PUBLICA="https://laaaau15.github.io/reto-de-papel-en-vivo/";</script>
 <script>
 "use strict";
-const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt","wss://test.mosquitto.org:8081"];
+// Servidor propio (EMQX Serverless, usuario solo para jugar) y servidor público de reserva
+const EMQX_HOST="o1d15bd2.aka.eu-central-1.emqxsl.com";
+const BROKERS=[...(EMQX_HOST?[{url:"wss://"+EMQX_HOST+":8084/mqtt",username:"cerebritos",password:"hFSE0O40cS2Ott"}]:[]),{url:"wss://broker.hivemq.com:8884/mqtt"}];
 const P=new URLSearchParams(location.search);
 const CUSTOM=P.get("broker");
 const L="ABCDEFGH";
@@ -3127,18 +3129,34 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()
 const ord=n=>n+".º";
 const fmt=n=>Number(n).toLocaleString("es-ES");
 const sg=n=>(n>0?"+":"")+n;
-const base=c=>"retodepapel/v4/"+c;
-const brokerList=()=>CUSTOM?[CUSTOM]:BROKERS;
+// ---- Sala cifrada: el canal es una huella del código y los mensajes van cifrados con una clave que sale del código ----
+const ROOM={};const TE=new TextEncoder(),TD=new TextDecoder();
+const hex=a=>Array.from(a,x=>x.toString(16).padStart(2,"0")).join("");
+async function roomInit(code){if(ROOM[code])return ROOM[code];
+  const km=await crypto.subtle.importKey("raw",TE.encode(code),"PBKDF2",false,["deriveBits"]);
+  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",salt:TE.encode("cerebritos-v5"),iterations:100000,hash:"SHA-256"},km,384));
+  const r={tp:"cerebritos/v5/"+hex(bits.slice(32,44)),key:await crypto.subtle.importKey("raw",bits.slice(0,32),"AES-GCM",false,["encrypt","decrypt"]),q:Promise.resolve()};
+  r.off=await encB(r,'{"off":1}');ROOM[code]=r;return r}
+async function encB(r,str){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},r.key,TE.encode(str)));
+  const o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);return o}
+async function decB(r,buf){if(!buf||buf.length<29)return null;try{const b=new Uint8Array(buf);return TD.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12)},r.key,b.slice(12)))}catch(e){return null}}
+const base=c=>ROOM[c].tp;
+// publica cifrado, en orden
+function pubE(client,code,suf,str,opts,cb){const r=ROOM[code];r.q=r.q.then(()=>encB(r,str)).then(b=>{try{client.publish(r.tp+suf,b,opts,cb)}catch(e){}}).catch(()=>{});return r.q}
+// recibe y descifra, en orden ("" = sala cerrada)
+function onE(client,code,fn){const r=ROOM[code];let q=Promise.resolve();
+  client.on("message",(t,msg)=>{q=q.then(async()=>{if(!msg||!msg.length){fn(t,"");return}const x=await decB(r,msg);if(x!=null)fn(t,x)}).catch(()=>{})})}
+const brokerList=()=>CUSTOM?[{url:CUSTOM}]:BROKERS;
 const brokerFor=code=>{let s=0;for(const ch of code)s+=ch.charCodeAt(0);return s%brokerList().length};
 const mmss=s=>{s=Math.max(0,Math.ceil(s));return s>=60?Math.floor(s/60)+":"+String(s%60).padStart(2,"0"):String(s)};
 function keepAwake(){try{navigator.wakeLock&&navigator.wakeLock.request("screen").catch(()=>{})}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")keepAwake()});
 function logo(size){return `<div class="logo" style="font-size:${size}"><b>Cerebritos</b> <b>en</b> <b>vivo</b></div>`}
 
-function connect(url,opts){
+function connect(b,opts){
   return new Promise((res,rej)=>{
-    let done=false;
-    const c=mqtt.connect(url,Object.assign({clientId:"rp_"+Math.random().toString(16).slice(2,12),clean:true,reconnectPeriod:2000,connectTimeout:7000,keepalive:30},opts||{}));
+    let done=false;if(typeof b==="string")b={url:b};
+    const c=mqtt.connect(b.url,Object.assign({clientId:"rp_"+Math.random().toString(16).slice(2,12),clean:true,reconnectPeriod:2000,connectTimeout:7000,keepalive:30},b.username?{username:b.username,password:b.password}:{},opts||{}));
     const t=setTimeout(()=>{if(!done){done=true;try{c.end(true)}catch(e){}rej(new Error("timeout"))}},8000);
     c.on("connect",()=>{if(!done){done=true;clearTimeout(t);res(c)}});
     c.on("error",()=>{});
@@ -3438,7 +3456,7 @@ async function startHost(cfg){
   const list=brokerList();let client=null;
   for(let bi=0;bi<list.length&&!client;bi++){
     let code="";do{code=Array.from({length:5},()=>CODECHARS[Math.floor(Math.random()*CODECHARS.length)]).join("")}while(brokerFor(code)!==bi);
-    try{client=await connect(list[bi],{will:{topic:base(code)+"/estado",payload:OFF,retain:true,qos:1}});H.code=code;H.burl=list[bi]}catch(e){}
+    try{const r=await roomInit(code);client=await connect(list[bi],{will:{topic:r.tp+"/estado",payload:r.off,retain:true,qos:1}});H.code=code;H.burl=list[bi];H.bkp=list.length>1&&bi>0}catch(e){}
   }
   if(!client){st.innerHTML='<span class="err">No he podido conectar. Comprueba que el ordenador tiene internet y vuelve a pulsar el botón.</span>';document.getElementById("crear").disabled=false;return}
   Object.assign(H,{c:client,total:Math.min(cfg.total,TARJETAS.filter(c=>poolOk(c,cfg.cats,cfg.dif)).length)||1,dif:cfg.dif||"normal",dur:cfg.dur,qDur:cfg.dur,cats:cfg.cats.slice(),teams:cfg.teams,modo:cfg.modo||"normal",maxp:MAXPS.includes(cfg.maxp)?cfg.maxp:16,banned:[],pen:-1,penIds:[],duel:-1,duelIds:[],granI:-1,nBase:0,stats:[],view:"",players:{},order:[],cards:[],ri:-1,phase:"lobby",ans:{},done:{},res:{},game:0,awards:{}});
@@ -3446,8 +3464,8 @@ async function startHost(cfg){
   renderHost();pub();
 }
 // ---- Guardar y recuperar la partida del anfitrión (si se recarga la pantalla) ----
-const OFF='{"off":1}';const SAVEK="rp3_partida";const SAVEV=1;const MAXPS=[8,12,16,24];
-const HKEYS=["code","burl","total","dif","dur","qDur","cats","teams","modo","maxp","banned","pen","penIds","duel","duelIds","granI","nBase","stats","players","order","cards","ri","phase","ans","done","res","awards","game","sorp","rel","reiniciadas","last","duelRes","died","histSaved"];
+const SAVEK="rp3_partida";const SAVEV=2;const MAXPS=[8,12,16,24];
+const HKEYS=["code","burl","bkp","total","dif","dur","qDur","cats","teams","modo","maxp","banned","pen","penIds","duel","duelIds","granI","nBase","stats","players","order","cards","ri","phase","ans","done","res","awards","game","sorp","rel","reiniciadas","last","duelRes","died","histSaved"];
 function hostSave(){if(!H.code)return;const h={};HKEYS.forEach(k=>{if(H[k]!==undefined)h[k]=H[k]});
   store.set(SAVEK,{v:SAVEV,t:Date.now(),h})}
 function hostSaved(){const x=store.get(SAVEK,null);if(!x||x.v!==SAVEV||!x.h||!x.h.code||!x.h.burl||Date.now()-x.t>6*3600e3)return null;
@@ -3456,12 +3474,12 @@ function hostSaved(){const x=store.get(SAVEK,null);if(!x||x.v!==SAVEV||!x.h||!x.
 function hostClear(){try{localStorage.removeItem(SAVEK)}catch(e){}}
 // descarta la partida guardada y cierra su sala en el servidor (los móviles dejan de esperar)
 function dropSaved(){const sv=hostSaved();hostClear();if(!sv)return;
-  try{const c=mqtt.connect(sv.h.burl,{clientId:"rp_"+Math.random().toString(16).slice(2,12),connectTimeout:5000,reconnectPeriod:0});c.on("error",()=>{});
-    c.on("connect",()=>c.publish(base(sv.h.code)+"/estado","",{retain:true,qos:1},()=>c.end()));setTimeout(()=>{try{c.end(true)}catch(e){}},8000)}catch(e){}}
+  roomInit(sv.h.code).then(r=>{const b=sv.h.burl;const c=mqtt.connect(b.url,Object.assign({clientId:"rp_"+Math.random().toString(16).slice(2,12),connectTimeout:5000,reconnectPeriod:0},b.username?{username:b.username,password:b.password}:{}));c.on("error",()=>{});
+    c.on("connect",()=>c.publish(r.tp+"/estado","",{retain:true,qos:1},()=>c.end()));setTimeout(()=>{try{c.end(true)}catch(e){}},8000)}).catch(()=>{})}
 function hostWire(client){
   client.subscribe(base(H.code)+"/j/+",{qos:1});
-  client.on("message",(topic,msg)=>{
-    const pid=topic.split("/").pop();let m;try{m=JSON.parse(msg.toString())}catch(e){return}
+  onE(client,H.code,(topic,txt)=>{
+    const pid=topic.split("/").pop();let m;try{m=JSON.parse(txt)}catch(e){return}
     if(!m||typeof m!=="object"||!/^[a-z0-9]{6,20}$/.test(pid))return;
     hostMsg(pid,m);
   });
@@ -3469,7 +3487,7 @@ function hostWire(client){
   keepAwake();
   if(!H.wired){H.wired=true;
     document.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;if(e.key===" "||e.key==="Enter"){const b=document.querySelector("[data-next]");if(b&&!b.disabled){e.preventDefault();b.click()}}});
-    window.addEventListener("beforeunload",()=>{try{if(!H.leaving)H.c.publish(base(H.code)+"/estado",OFF,{retain:true,qos:1})}catch(e){}});
+    window.addEventListener("beforeunload",()=>{try{if(!H.leaving)H.c.publish(base(H.code)+"/estado",ROOM[H.code].off,{retain:true,qos:1})}catch(e){}});
     clearInterval(H.hbT);H.hbT=setInterval(hostSeen,5000)}
 }
 function hostSeen(){if(!H.order)return;const now=Date.now();let ch=false;
@@ -3478,7 +3496,8 @@ function hostSeen(){if(!H.order)return;const now=Date.now();let ch=false;
 async function resumeHost(x){
   const st=document.getElementById("st");if(st)st.textContent="Recuperando la partida…";
   try{await loadCards()}catch(e){if(st)st.innerHTML='<span class="err">No se han podido cargar las tarjetas.</span>';return}
-  let client=null;for(let i=0;i<3&&!client;i++){try{client=await connect(x.h.burl,{will:{topic:base(x.h.code)+"/estado",payload:OFF,retain:true,qos:1}})}catch(e){}}
+  const rr=await roomInit(x.h.code);
+  let client=null;for(let i=0;i<3&&!client;i++){try{client=await connect(x.h.burl,{will:{topic:rr.tp+"/estado",payload:rr.off,retain:true,qos:1}})}catch(e){}}
   if(!client){if(st)st.innerHTML='<span class="err">No he podido conectar. Comprueba internet y vuelve a pulsar «Continuar».</span>';return}
   Object.assign(H,{view:"",ans:{},done:{},res:{},awards:{}},x.h,{c:client});H.banned=H.banned||[];H.maxp=H.maxp||16;
   const now=Date.now();H.order.forEach(id=>{const p=H.players[id];p.seen=now;p.off=false;delete p.lastRx});
@@ -3508,7 +3527,7 @@ const NEWP=()=>({score:0,plenos:0,streak:0,dobleUsed:false,pistaUsed:false,salto
 function isGran(){return H.ri===H.granI&&H.granI>0}
 function alive(id){return H.modo!=="super"||H.players[id].lives>0}
 function activeIds(){if(H.ri===H.pen&&H.pen>=0)return H.penIds.filter(id=>H.players[id]);return H.order.filter(alive)}
-function priv(pid,o){const p=H.players[pid];const k=p&&p.tok||o.tok;if(!k)return;delete o.tok;try{H.c.publish(base(H.code)+"/p/"+k,JSON.stringify(o),{qos:1})}catch(e){}}
+function priv(pid,o){const p=H.players[pid];const k=p&&p.tok||o.tok;if(!k)return;delete o.tok;pubE(H.c,H.code,"/p/"+k,JSON.stringify(o),{qos:1})}
 const TOKRE=/^[a-z0-9]{12,32}$/;
 const BETS=[0,5,10,20];
 function trucoMsg(pid,m){
@@ -3586,13 +3605,13 @@ function ranking(){return H.order.map(id=>Object.assign({id},H.players[id])).sor
 function pub(){
   if(!H.c)return;
   const cur=H.cards[H.ri];
-  const s={v:4,g:H.game,phase:H.phase,r:H.ri+1,total:H.nBase||H.total,dur:H.qDur,gran:isGran(),pen:H.ri===H.pen&&H.ri>=0&&H.phase!=="lobby"?H.penIds:null,duel:H.ri===H.duel&&H.phase!=="lobby"&&H.duelIds.length?H.duelIds:null,modo:H.modo,sorp:H.ri===H.sorp&&H.phase!=="lobby",rel:H.ri===H.rel&&H.phase!=="lobby",
+  const s={v:5,g:H.game,phase:H.phase,r:H.ri+1,total:H.nBase||H.total,dur:H.qDur,gran:isGran(),pen:H.ri===H.pen&&H.ri>=0&&H.phase!=="lobby"?H.penIds:null,duel:H.ri===H.duel&&H.phase!=="lobby"&&H.duelIds.length?H.duelIds:null,modo:H.modo,sorp:H.ri===H.sorp&&H.phase!=="lobby",rel:H.ri===H.rel&&H.phase!=="lobby",
     teams:H.teams,players:H.order.map(id=>[id,H.players[id].name,H.players[id].av,H.players[id].dobleUsed?1:0,H.players[id].team||0,H.players[id].score,H.modo==="super"?H.players[id].lives:-1,(H.players[id].pistaUsed?1:0)|(H.players[id].saltoUsed?2:0)|(H.players[id].pubUsed?4:0),H.players[id].bg||0])};
   if(H.teams&&(H.phase==="reveal"||H.phase==="end"))s.trank=teamRank().map(t=>[t.i,t.avg]);
   if(cur&&H.phase!=="lobby")s.card=cur.R;H.lastPub=Date.now();
   if(H.phase==="q")s.left=Math.max(0,H.qDur-(Date.now()-H.qStart)/1000);
   if(H.phase==="reveal"||H.phase==="end"){if(cur&&H.phase==="reveal"){s.sol=cur.S;s.aw=H.awards}s.res=H.res;s.rank=ranking().map(r=>[r.id,r.name,r.score,r.av])}
-  H.c.publish(base(H.code)+"/estado",JSON.stringify(s),{retain:true,qos:1});
+  pubE(H.c,H.code,"/estado",JSON.stringify(s),{retain:true,qos:1});
   hostSave();
 }
 
@@ -3821,7 +3840,7 @@ function renderHost0(){
           <h2>${n?`${n} ${n===1?"jugador":"jugadores"} en la sala`:"Esperando jugadores…"}</h2>
           ${H.teams?`<div class="teams">${TEAMS.slice(0,H.teams).map((t,i)=>`<div class="team" style="--tc:${t[1]}"><b>Equipo ${t[0]}</b><div class="players">${H.order.filter(id=>H.players[id].team===i).map(id=>`<span class="plw"><button type="button" class="plb" data-mv="${id}" title="Cambiar de equipo">${plChip(id)}</button>${kickBtn(id)}</span>`).join("")||'<span class="status">Nadie todavía</span>'}</div></div>`).join("")}</div>
           <p class="status" style="margin-top:6px">Toca a un jugador para cambiarlo de equipo.</p>`:`<div class="players">${H.order.map(id=>`<span class="plw">${plChip(id)}${kickBtn(id)}</span>`).join("")}</div>`}
-          <p class="status" style="margin-top:6px">Máximo ${H.maxp||16} jugadores · ✕ para expulsar a alguien.</p>
+          <p class="status" style="margin-top:6px">Máximo ${H.maxp||16} jugadores · ✕ para expulsar a alguien.${H.bkp?' · <b style="color:var(--sun)">⚠️ Usando el servidor de reserva: el principal no responde.</b>':""}</p>
           </div>
           <div class="row" style="margin-top:4px">
             <button class="btn" data-next id="go" ${n?"":"disabled"}>¡Empezar!</button>
@@ -3929,7 +3948,7 @@ function endBind(){
 const J={};
 function rxBar(){return `<div class="rxbar"><p>📣 Reacciona en la pantalla grande:</p>${REACS.map(([e,t],i)=>`<button type="button" class="rxb" data-rx="${i}" aria-label="${t}">${e}<small>${t}</small></button>`).join("")}</div>`}
 document.addEventListener("click",e=>{const b=e.target.closest(".rxb");if(!b||!J.c)return;const now=Date.now();if(now-(J.lastRx||0)<700)return;J.lastRx=now;
-  try{J.c.publish(base(J.code)+"/j/"+J.pid,JSON.stringify({t:"rx",e:+b.dataset.rx,tok:J.tok}),{qos:0})}catch(x){}b.classList.add("hit");setTimeout(()=>b.classList.remove("hit"),250);vib(15)});
+  try{pubE(J.c,J.code,"/j/"+J.pid,JSON.stringify({t:"rx",e:+b.dataset.rx,tok:J.tok}),{qos:0})}catch(x){}b.classList.add("hit");setTimeout(()=>b.classList.remove("hit"),250);vib(15)});
 function playerStart(code){
   J.code=code;
   J.pid=store.get("rp_pid_"+code,null)||Math.random().toString(36).slice(2,12).replace(/[^a-z0-9]/g,"x").padEnd(10,"x");
@@ -3989,23 +4008,24 @@ async function playerConnect(){
   keepAwake();
   pmsg(`<p class="big">Conectando…</p>`);
   const url=brokerList()[brokerFor(J.code)];
+  try{await roomInit(J.code)}catch(e){pmsg(`<h2>Este navegador no es compatible</h2><p>Abre el enlace del juego en Chrome o Safari actualizados.</p>`);return}
   let c=null;for(let i=0;i<3&&!c;i++){try{c=await connect(url)}catch(e){}}
   if(!c){pmsg(`<h2>No hay conexión</h2><p>Comprueba que el móvil tiene internet.</p><button class="btn" id="re">Reintentar</button>`);document.getElementById("re").onclick=playerConnect;return}
   J.c=c;J.state=null;J.conn=true;J.off=false;
   c.subscribe(base(J.code)+"/estado",{qos:1});
   c.subscribe(base(J.code)+"/p/"+J.tok,{qos:1});
-  c.on("message",(t,msg)=>{const txt=msg.toString();if(t.endsWith("/p/"+J.tok)){try{onPriv(JSON.parse(txt))}catch(e){}return}if(J.kicked)return;
+  onE(c,J.code,(t,txt)=>{if(t.endsWith("/p/"+J.tok)){try{onPriv(JSON.parse(txt))}catch(e){}return}if(J.kicked)return;
     if(!txt){J.state=null;J.off=false;J.view="";playerRender();return}let s;try{s=JSON.parse(txt)}catch(e){return}
     if(s&&s.off){if(!J.off){J.off=true;J.view="";playerRender()}return}J.off=false;J.state=s;onState()});
   const cdot=()=>{const d=document.getElementById("cdot");if(d){d.classList.toggle("off",!J.conn);d.title=J.conn?"Conectado":"Sin conexión: reconectando…";d.setAttribute("aria-label",J.conn?"Conectado":"Sin conexión")}};
   c.on("close",()=>{J.conn=false;cdot()});c.on("offline",()=>{J.conn=false;cdot()});
   c.on("connect",()=>{J.conn=true;cdot();c.subscribe(base(J.code)+"/estado",{qos:1});c.subscribe(base(J.code)+"/p/"+J.tok,{qos:1});sendJoin();if(J.state&&J.state.phase==="q")sendAns(false)});
-  clearInterval(J.hb);J.hb=setInterval(()=>{if(J.c&&J.conn&&!J.kicked)try{J.c.publish(base(J.code)+"/j/"+J.pid,JSON.stringify({t:"hb",tok:J.tok}),{qos:0})}catch(e){}},10000);
+  clearInterval(J.hb);J.hb=setInterval(()=>{if(J.c&&J.conn&&!J.kicked)try{pubE(J.c,J.code,"/j/"+J.pid,JSON.stringify({t:"hb",tok:J.tok}),{qos:0})}catch(e){}},10000);
   sendJoin();
   setTimeout(()=>{if(!J.state)playerRender()},6000);
   playerRender();
 }
-function sendJoin(){if(J.kicked)return;try{J.c.publish(base(J.code)+"/j/"+J.pid,JSON.stringify({t:"join",name:J.name,av:J.av,bg:J.bg,tok:J.tok}),{qos:1})}catch(e){}J.lastJoin=Date.now()}
+function sendJoin(){if(J.kicked)return;try{pubE(J.c,J.code,"/j/"+J.pid,JSON.stringify({t:"join",name:J.name,av:J.av,bg:J.bg,tok:J.tok}),{qos:1})}catch(e){}J.lastJoin=Date.now()}
 function roundKey(s){return s.g+"|"+s.r+"|"+s.card.n}
 function draft(){const s=J.state;const k=roundKey(s);if(!J.drafts[k])J.drafts[k]={a:emptyAnswer(s.card),fin:false,doble:false};return J.drafts[k]}
 function saveDrafts(){const ks=Object.keys(J.drafts);if(ks.length>40)ks.slice(0,ks.length-40).forEach(k=>delete J.drafts[k]);store.set("rp3_ans_"+J.code,J.drafts)}
@@ -4013,11 +4033,11 @@ function dobleUsed(s){const me=s.players.find(p=>p[0]===J.pid);return me?me[3]==
 function sendAns(fin){
   const s=J.state;if(!s||s.phase!=="q")return;const d=draft();
   const o={t:"ans",g:s.g,r:s.r,a:d.a,fin:!!fin,doble:!!d.doble,skip:!!d.skip,bet:d.bet||0,tok:J.tok};if(fin&&J.seenAt&&J.seenK===roundKey(s))o.ms=Date.now()-J.seenAt;
-  try{J.c.publish(base(J.code)+"/j/"+J.pid,JSON.stringify(o),{qos:1})}catch(e){}
+  try{pubE(J.c,J.code,"/j/"+J.pid,JSON.stringify(o),{qos:1})}catch(e){}
 }
 function meP(s){return s.players.find(p=>p[0]===J.pid)||[]}
 function sendTruco(k){const s=J.state;if(!s||s.phase!=="q")return;const d=draft();
-  try{J.c.publish(base(J.code)+"/j/"+J.pid,JSON.stringify({t:"truco",k,g:s.g,r:s.r,a:d.a,tok:J.tok}),{qos:1})}catch(e){}}
+  try{pubE(J.c,J.code,"/j/"+J.pid,JSON.stringify({t:"truco",k,g:s.g,r:s.r,a:d.a,tok:J.tok}),{qos:1})}catch(e){}}
 function itemLabel(R,i,v){const k=kind(R);
   if(k==="ord")return R.items[v];if(k==="num")return fmt(v)+(R.rows[i].unit?" "+R.rows[i].unit:"");if(k==="txt")return String(v).toUpperCase();
   if(k==="opt")return R.rows[i].opts[v];if(R.mec==="Clasificar")return R.cats[v];if(R.mec==="Relacionar")return R.right[v];return R.opts[v]}
