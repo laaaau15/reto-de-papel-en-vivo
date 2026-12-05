@@ -574,6 +574,61 @@ body.tv .glass{padding:clamp(10px,1.4vw,18px)}
 body.tv .split>.side{max-height:calc(100vh - 66px);overflow:auto;scrollbar-width:thin;padding-bottom:2px}
 body.tv .split>.side>#nx{position:sticky;bottom:0;z-index:2}
 body.tv.chyoff{padding-bottom:12px} body.tv.chyoff #chy{transform:translateY(100%)}
+/* fase 4: solución estilo Kahoot */
+body.rv #app{max-width:min(2300px,100%)}
+body.rv .split{grid-template-columns:minmax(0,2.3fr) minmax(300px,1fr)}
+body.rv .side{font-size:clamp(1rem,1.05vw,1.45rem)}
+.rvl{display:flex;flex-direction:column;gap:12px;min-width:0}
+.sol .it{position:relative;overflow:hidden}
+.sol .it[style*="--pc"]::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:var(--pc);background:var(--ok);box-shadow:0 0 8px var(--ok);border-radius:0 4px 4px 0;transition:width 1s}
+.sol .it.ko[style*="--pc"]::after{background:var(--bad);box-shadow:0 0 8px var(--bad)}
+.who{display:flex;align-items:center;flex:none;margin-left:auto}
+.who .av.wav{width:1.5em;height:1.5em;font-size:.85em;margin-left:-.35em;border:2px solid var(--ok);box-shadow:0 0 6px rgba(46,229,157,.6)}
+.who .av.wav:first-child{margin-left:0}
+.who b{font-size:.75em;margin-left:4px;color:var(--ok)}
+.who+.chk{margin-left:8px}
+.resg{padding:clamp(10px,1.2vw,18px)}
+.resg .kicker{margin-bottom:10px;font-size:clamp(.8rem,1vw,1.15rem)}
+.rts{display:grid;gap:clamp(8px,.9vw,14px);grid-template-columns:repeat(auto-fill,minmax(var(--rw),1fr))}
+.rts.g1{--rw:clamp(170px,15vw,340px);font-size:clamp(1rem,1.85vw,2.5rem)}
+.rts.g2{--rw:clamp(140px,11.5vw,280px);font-size:clamp(.9rem,1.35vw,1.9rem)}
+.rts.g3{--rw:clamp(130px,9.5vw,200px);font-size:clamp(.85rem,1vw,1.3rem)}
+.rts.g4{--rw:clamp(110px,7.5vw,170px);font-size:clamp(.78rem,.85vw,1.1rem)}
+.rt{position:relative;display:grid;justify-items:center;text-align:center;gap:.2em;padding:.7em .5em .6em;border-radius:18px;font-weight:900;border:3px solid transparent;animation:rtin .55s cubic-bezier(.2,1.3,.4,1) both;overflow:hidden}
+@keyframes rtin{from{transform:scale(.6) translateY(20px);opacity:0}to{transform:none;opacity:1}}
+.rt.pl,.rt.ok{background:linear-gradient(160deg,#17c784,#0d8f5e);border-color:#5cffc0;box-shadow:0 0 22px rgba(46,229,157,.55)}
+.rt.pl{background:linear-gradient(160deg,#ffd23f,#f39c12);border-color:#fff1a8;box-shadow:0 0 26px rgba(255,207,63,.7);color:#2b1a00}
+.rt.mid{background:linear-gradient(160deg,#f0a035,#c46a12);border-color:#ffc477;box-shadow:0 0 18px rgba(240,160,53,.45)}
+.rt.ko{background:linear-gradient(160deg,#ef3b5a,#a51634);border-color:#ff8fa3;box-shadow:0 0 20px rgba(239,59,90,.5)}
+.rt.sk,.rt.nr{background:linear-gradient(160deg,#4b4870,#2d2a4d);border-color:rgba(255,255,255,.25)}
+.rt.tm::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:var(--tc)}
+.rt .rb{position:absolute;top:.25em;right:.35em;font-size:1.5em;line-height:1;text-shadow:0 2px 6px rgba(0,0,0,.35)}
+.rt .av.rav{width:2.6em;height:2.6em;font-size:1.25em;border:3px solid rgba(255,255,255,.85)}
+.rt .rn{font-size:1.05em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rt .rl{font-size:.85em;opacity:.95}
+.rt .rp{font-family:var(--display);font-size:1.6em;line-height:1.05;background:rgba(0,0,0,.25);border-radius:12px;padding:.05em .45em;min-width:2.2em}
+.rt.pl .rp{background:rgba(255,255,255,.4)}
+.rt .rg{font-size:.78em}
+.rt .dots{display:flex;gap:3px;flex-wrap:wrap;justify-content:center}
+.rt .dots i{width:.62em;height:.62em;border-radius:50%;border:1.5px solid rgba(255,255,255,.9)}
+.rt .dots i.y{background:#fff} .rt .dots i.n{background:rgba(0,0,0,.35)}
+.rank .mv{font-weight:900;font-size:.8em;padding:0 .3em;white-space:nowrap}
+.rank .mv.up{color:var(--ok)} .rank .mv.dn{color:var(--bad)} .rank .mv.eq{color:var(--muted);opacity:.6}
+.rank li{grid-template-columns:2.2em 2.2em minmax(0,1fr) auto auto}
+.rank small b.pp{color:var(--ok)} .rank small b.pn{color:var(--bad)}
+.rank li.subio{animation:subio 1s .6s both}
+@keyframes subio{0%{transform:translateY(12px)}60%{transform:translateY(-4px)}100%{transform:none}}
+@media (max-width:900px){body.rv .split{grid-template-columns:1fr}}
+.rts.sm{font-size:clamp(.8rem,1.1vw,1.5rem)} .rts.sm .rt{padding:.45em .45em .4em;gap:.1em} .rts.sm .rt .av.rav{width:2.1em;height:2.1em}
+.rts.cmp{--rw:clamp(150px,13vw,240px);font-size:clamp(.8rem,.95vw,1.15rem)}
+.rts.cmp .rt{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"av rn rp" "av rl rp";justify-items:start;text-align:left;gap:0 .5em;padding:.4em .55em;align-items:center;animation-name:rtin}
+.rts.cmp .rt .av.rav{grid-area:av;width:2.1em;height:2.1em;font-size:1em;border-width:2px}
+.rts.cmp .rt .rn{grid-area:rn} .rts.cmp .rt .rl{grid-area:rl;font-size:.8em}
+.rts.cmp .rt .rp{grid-area:rp;font-size:1.3em;justify-self:end}
+.rts.cmp .rt .dots,.rts.cmp .rt .rg{display:none}
+.rts.cmp .rt .rb{position:static;grid-area:rp;align-self:start;justify-self:end;font-size:.8em;display:none}
+.rts.cmp2{--rw:clamp(130px,11vw,200px);font-size:clamp(.72rem,.82vw,1rem)}
+.rts.cmp2 .rt{padding:.25em .45em;border-width:2px}
 /* transiciones de tarjeta */
 .card.enter{animation:cardin .7s cubic-bezier(.2,1.1,.3,1) both}
 @keyframes cardin{0%{transform:perspective(1200px) rotateX(16deg) translateY(40px) scale(.9);opacity:0;filter:blur(6px)}100%{transform:none;opacity:1;filter:none}}
@@ -3471,7 +3526,7 @@ async function startHost(cfg){
 }
 // ---- Guardar y recuperar la partida del anfitrión (si se recarga la pantalla) ----
 const SAVEK="rp3_partida";const SAVEV=2;const MAXPS=[8,12,16,24];
-const HKEYS=["code","burl","bkp","total","dif","dur","qDur","cats","teams","modo","maxp","banned","pen","penIds","duel","duelIds","granI","nBase","stats","players","order","cards","ri","phase","ans","done","res","awards","game","sorp","rel","reiniciadas","last","duelRes","died","histSaved"];
+const HKEYS=["code","burl","bkp","total","dif","dur","qDur","cats","teams","modo","maxp","banned","pen","penIds","duel","duelIds","granI","nBase","stats","players","order","cards","ri","phase","ans","done","res","awards","game","sorp","rel","reiniciadas","last","duelRes","died","histSaved","prevRk"];
 function hostSave(){if(!H.code)return;const h={};HKEYS.forEach(k=>{if(H[k]!==undefined)h[k]=H[k]});
   store.set(SAVEK,{v:SAVEV,t:Date.now(),h})}
 function hostSaved(){const x=store.get(SAVEK,null);if(!x||x.v!==SAVEV||!x.h||!x.h.code||!x.h.burl||Date.now()-x.t>6*3600e3)return null;
@@ -3637,7 +3692,7 @@ function startGame(){
 function nextCard(){
   H.ri++;
   if(H.ri>=H.cards.length){finish();return}
-  H.phase="q";H.ans={};H.done={};H.res={};H.awards={};H.qStart=Date.now();H.closing=false;SND.musicStart();SND.whoosh();
+  H.phase="q";H.prevRk=null;H.ans={};H.done={};H.res={};H.awards={};H.qStart=Date.now();H.closing=false;SND.musicStart();SND.whoosh();
   H.qDur=H.ri===H.pen?30:H.ri===H.sorp?Math.max(30,Math.round(H.dur/2)):H.dur;
   if(H.ri===H.duel){const rk=ranking().filter(r=>alive(r.id));H.duelIds=rk.length>=2?[rk[0].id,rk[rk.length-1].id]:[]}
   H.stage="";
@@ -3693,7 +3748,7 @@ function reveal(){
   const tot=act.reduce((a,id)=>a+(H.res[id].h||0),0);
   if(act.length&&H.ri!==H.pen){const A=store.get("rp3_acierto",{});const x=A[R.n]||[0,0];x[0]=Math.round((x[0]+tot/(n*act.length))*1000)/1000;x[1]++;A[R.n]=x;store.set("rp3_acierto",A)}
   H.stats.push({ri:H.ri,rate:act.length?tot/(n*act.length):1,counts:Array.from({length:n},(_,i)=>act.filter(id=>H.res[id].b[i]==="1").length),np:act.length});
-  H.phase="reveal";H.last=H.ri+1>=H.cards.length;
+  H.prevRk=before;H.phase="reveal";H.last=H.ri+1>=H.cards.length;
   if(H.modo==="super"&&H.order.length>=2&&H.order.filter(alive).length<=1)H.last=true;
   if(H.last&&!H.teams&&H.pen<0){const rk=ranking().filter(r=>alive(r.id));
     if(rk.length>=2&&rk[0].score===rk[1].score&&rk[0].score>0){const top=rk.filter(r=>r.score===rk[0].score).map(r=>r.id);
@@ -3800,27 +3855,45 @@ function cardBody(R){
   if(R.mec==="Relacionar")return `<div class="relgrid"><div>${R.left.map((t,i)=>`<div class="it"><span class="let">${L[i]}</span><span class="t">${esc(t)}</span></div>`).join("")}</div><div>${R.right.map((t,i)=>`<div class="it"><span class="nb">${i+1}</span><span class="t">${esc(t)}</span></div>`).join("")}</div></div>`;
   return `<div class="cols2 clues">${R.clues.map((t,i)=>`<div class="it"><span class="nb">${i+1}</span><span class="t">${esc(t)}</span></div>`).join("")}</div><div class="cats" style="margin-top:10px">${R.opts.map(o=>`<span class="cat o">${esc(o)}</span>`).join("")}</div>`;
 }
-function solBody(R,S,counts,n){
+function whoH(ids){if(!ids)return"";const m=ids.slice(0,6).map(id=>{const p=H.players[id];return p?avc(p.av,p.bg,"wav"):""}).join("");return `<span class="who">${m}${ids.length>6?`<b>+${ids.length-6}</b>`:""}</span>`}
+function solBody(R,S,counts,n,who){
   const kd=kind(R);
   if(kd==="pis")return `<p class="pisans">Era: <b>${esc(R.opts[S.k[0]])}</b></p><div class="pclues">${R.clues.map((t,i)=>`<div class="it pc"><span class="nb">${i+1}</span><span class="t">${esc(t)}</span><span class="k">${counts[6-i-1]}/${n}</span></div>`).join("")}</div>
     <p class="status" style="color:var(--muted);margin-top:6px">El número de la derecha: cuántos lo acertaron con esa pista o antes.</p>`;
   if(R.mec==="Trivial"&&R.rows.length===1){const r=R.rows[0];const w=S.why&&S.why[0]?S.why[0]:"";
-    return `<div class="sol triv">${r.opts.map((o,k)=>k===S.k[0]?`<div class="it ok"><span class="let">${"ABCD"[k]}</span><span class="t">${esc(o)}</span><span class="chk">✓</span><span class="k ok">${counts[0]}/${n}</span></div>`:`<div class="it" style="opacity:.4"><span class="let">${"ABCD"[k]}</span><span class="t">${esc(o)}</span></div>`).join("")}</div>${w?`<p class="status" style="margin-top:8px">${esc(w)}</p>`:""}`}
+    return `<div class="sol triv">${r.opts.map((o,k)=>k===S.k[0]?`<div class="it ok"${n?` style="--pc:${Math.round(counts[0]*100/n)}%"`:""}><span class="let">${"ABCD"[k]}</span><span class="t">${esc(o)}</span>${who?whoH(who[0]):""}<span class="chk">✓</span><span class="k ok">${counts[0]}/${n}</span></div>`:`<div class="it" style="opacity:.4"><span class="let">${"ABCD"[k]}</span><span class="t">${esc(o)}</span></div>`).join("")}</div>${w?`<p class="status" style="margin-top:8px">${esc(w)}</p>`:""}`}
   const mp=R.map?`<div class="mapw" style="margin-bottom:10px">${mapSVG(R.map,R.dots,R.dots.map((_,j)=>R.left[S.k.indexOf(j)]))}</div>`:"";
   return mp+`<div class="sol cols2 ${kd==="ide"||kd==="opt"||kd==="num"?"clues":""}">${Array.from({length:size(R)},(_,i)=>{const s=solText(R,S,i);
     const lab=kd!=="cla"&&kd!=="rel"?`<span class="nb">${esc(s.lab)}</span>`:`<span class="let">${esc(s.lab)}</span>`;
     const t=kd==="ide"&&R.imgs?`<span class="thumb">${imgH(R.imgs[i])}</span> <span style="color:var(--ok)">${esc(s.v)}</span>`:kd==="ide"?`<span style="color:var(--ok)">${esc(s.v)}</span> <span class="muted" style="font-weight:700;font-size:.85em">· ${esc(s.t.length>55?s.t.slice(0,53)+"…":s.t)}</span>`
       :R.mec==="Ordenar"?`${esc(s.t)} <span style="color:var(--ok)">(${esc(s.v)})</span>`:`${esc(s.t)} → <span style="color:var(--ok)">${esc(s.v)}</span>`;
     const ok=n>0&&counts[i]*2>=n;
-    return `<div class="it ${n?ok?"ok":"ko":""}">${lab}<span class="t">${t}</span>${n?`<span class="chk">${ok?"✓":"✗"}</span>`:""}<span class="k ${n?ok?"ok":"ko":""}">${counts[i]}/${n}</span></div>`}).join("")}</div>`;
+    return `<div class="it ${n?ok?"ok":"ko":""}"${n?` style="--pc:${Math.round(counts[i]*100/n)}%"`:""}>${lab}<span class="t">${t}</span>${who?whoH(who[i]):""}${n?`<span class="chk">${ok?"✓":"✗"}</span>`:""}<span class="k ${n?ok?"ok":"ko":""}">${counts[i]}/${n}</span></div>`}).join("")}</div>`;
 }
+function resGrid(R){
+  const n=size(R);const tri=n===1;const pis=kind(R)==="pis";
+  const ids=H.order.filter(id=>H.res[id]).sort((a,b)=>(H.res[b].t-H.res[a].t)||(H.res[b].h-H.res[a].h));
+  if(!ids.length)return"";
+  const sz=ids.length<=4?"g1":ids.length<=8?"g2":ids.length<=14?"g3":"g4";
+  const nOk=ids.filter(id=>{const x=H.res[id];return !x.sk&&(pis||tri?x.h>0:x.h*2>=n)}).length;
+  const tiles=ids.map((id,i)=>{const p=H.players[id];const x=H.res[id];const an=H.ans[id];const none=!x.sk&&(!an||!filledCount(R,an.a));
+    const cl=x.sk?"sk":none&&!x.h?"nr":x.pl&&!tri?"pl":(pis?x.h>0:x.h*2>=n)?"ok":x.h>0?"mid":"ko";
+    const big=x.sk?"⏭️":cl==="nr"?"⌛":cl==="pl"?"★":cl==="ok"?"✔":cl==="mid"?"½":"✖";
+    const lab=x.sk?"Se ha saltado":x.pen!=null?`Dijo ${fmt(x.pen)}`:cl==="nr"?"Sin respuesta":tri||pis?(x.h?"¡Acierto!":"Fallo"):cl==="pl"?"¡Pleno!":`${x.h}/${n} aciertos`;
+    const dots=!tri&&!pis&&!x.sk&&n<=10?`<span class="dots">${[...x.b].map(c=>`<i class="${c==="1"?"y":"n"}"></i>`).join("")}</span>`:"";
+    const tags=[x.st>=2?`🔥${x.st}`:"",x.d?(x.pl?"×2 ✔":"×2 ✘"):"",x.lv!=null?(x.lv>0?"❤️".repeat(x.lv):"💀"):""].filter(Boolean).join(" ");
+    const tc=H.teams&&p.team!=null&&TEAMS[p.team]?` style="--tc:${TEAMS[p.team][1]};animation-delay:${.15+i*.06}s"`:` style="animation-delay:${.15+i*.06}s"`;
+    return `<div class="rt ${cl}${H.teams?" tm":""}"${tc}><span class="rb">${big}</span>${avc(p.av,p.bg,"rav")}<b class="rn">${esc(p.name)}</b><span class="rl">${lab}</span>${dots}<span class="rp">${sg(x.t)}</span>${tags?`<span class="rg">${tags}</span>`:""}</div>`}).join("");
+  return `<div class="resg glass"><p class="kicker">Así ha ido · <b style="color:var(--ok)">${nOk} de ${ids.length}</b> ${tri||pis?"aciertan":"aprueban (la mitad o más)"}</p><div class="rts ${sz}">${tiles}</div></div>`}
+function rvFit(){const g=document.querySelector(".rts");if(!g)return;const over=()=>{const r=document.querySelector(".resg");return r&&r.getBoundingClientRect().bottom+scrollY>innerHeight-(document.body.classList.contains("chyoff")?10:48)};
+  for(const c of ["sm","cmp","cmp2"]){if(!over())break;g.classList.add(c)}}
 function rndBox(){const g=isGran();return `<div class="rnd">${H.ri===H.pen?'<span class="gran rel">⚽ PENALTIS · desempate</span>':g?'<span class="gran">GRAN RETO ×3 · con apuesta</span>':H.ri===H.rel?`<span class="gran rel">⚡ RONDA RELÁMPAGO ×2 · 4 preguntas</span>`:H.ri===H.sorp?`<span class="gran sorp">🎁 SORPRESA ×2 · mitad de tiempo</span>`:`<small>Tarjeta</small>${H.ri+1} / ${H.cards.length}`}</div>`}
 function packName(cats){const p=PACKS.find(x=>samePack(cats,x[2]));if(p)return p[1].replace(/^\S+\s/,"");return cats.length===1?CATS.find(c=>c[0]===cats[0])[2]:cats.length+" categorías"}
 function teamBox(){const tr=teamRank();if(!tr.length)return"";
   return `<div class="glass"><p class="kicker" style="margin-bottom:8px">Equipos (media de puntos)</p><ol class="rank">${tr.map((t,i)=>`<li><span class="p">${i+1}</span><span class="av" style="color:${t.col}">●</span><span class="n">Equipo ${t.name}<small>${t.m.map(id=>avOk(H.players[id].av)).join(" ")}</small></span><span class="s">${fmt1(t.avg)}</span></li>`).join("")}</ol></div>`}
-function renderHost(){renderHost0();chyFit()}
+function renderHost(){renderHost0();rvFit();chyFit()}
 function renderHost0(){
-  const n=H.order.length;document.body.classList.toggle("tv",H.phase!=="lobby");if(H.phase==="lobby")clearInterval(CHY.timer);
+  const n=H.order.length;document.body.classList.toggle("tv",H.phase!=="lobby");document.body.classList.toggle("rv",H.phase==="reveal");if(H.phase==="lobby")clearInterval(CHY.timer);
   if(H.phase==="intro"){
     const con=(id,i)=>{const p=H.players[id];return `<div class="con" style="--i:${i}">${avc(p.av,p.bg)}<b>${esc(p.name)}</b></div>`};let k=0;
     const body=H.teams?`<div class="cteams">${TEAMS.slice(0,H.teams).map((t,ti)=>{const m=H.order.filter(id=>H.players[id].team===ti);return m.length?`<div class="cteam" style="--tc:${t[1]}"><b>Equipo ${t[0]}</b><div class="cons">${m.map(id=>con(id,k++)).join("")}</div></div>`:""}).join("")}</div>`
@@ -3882,6 +3955,8 @@ function renderHost0(){
   if(H.phase==="reveal"){
     const {R,S}=cur;
     const counts=Array.from({length:size(R)},(_,i)=>H.order.filter(id=>H.res[id]&&H.res[id].b[i]==="1").length);
+    const rids=H.order.filter(id=>H.res[id]);const nr=rids.length;
+    const who=nr&&nr<=8&&kind(R)!=="pis"?Array.from({length:size(R)},(_,i)=>rids.filter(id=>H.res[id].b[i]==="1")):null;
     const rk=ranking();const A=H.awards;const nm=id=>`${avOk(H.players[id].av)} ${esc(H.players[id].name)}`;
     const aw=[];
     if(A.rayo)aw.push(`<div class="award aw-rayo"><span class="ic">⚡</span><span><b>El Rayo</b>${nm(A.rayo[0])}, en ${String(A.rayo[1]).replace(".",",")} s</span></div>`);
@@ -3892,16 +3967,18 @@ function renderHost0(){
     else if(H.ri===H.pen)aw.push(`<div class="award aw-casi"><span class="ic">⚽</span><span><b>Penaltis</b>Seguís empatados: ¡compartís la victoria!</span></div>`);
     if(H.died&&H.died.length)aw.push(`<div class="award aw-casi"><span class="ic">💀</span><span><b>Eliminados</b>${H.died.map(nm).join(", ")}</span></div>`);
     if(A.casi&&A.casi.length)aw.push(`<div class="award aw-casi"><span class="ic">😩</span><span><b>Casi casi</b>${A.casi.map(nm).join(", ")}: ¡a uno del pleno!</span></div>`);
-    app.innerHTML=`<div class="split${H.revAnim===H.ri?"":" enter"}">
+    app.innerHTML=`<div class="split${H.revAnim===H.ri?"":" enter"}"><div class="rvl">
       <div class="card m-${mk(R.mec)}">${chead(R,`<div class="rnd"><small>${H.ri===H.pen?"Penaltis":"Solución"}</small>${H.ri===H.pen?"⚽":`${H.ri+1} / ${H.nBase}`}</div>`)}
         <p class="ins" style="font-size:clamp(1rem,1.7vw,1.4rem)">${esc(R.ins)}</p>
-        <div class="cbody" style="font-size:clamp(.92rem,1.3vw,1.25rem)">${solBody(R,S,counts,n)}</div></div>
+        <div class="cbody" style="font-size:clamp(.95rem,1.25vw,1.7rem)">${solBody(R,S,counts,nr,who)}</div></div>
+      ${resGrid(R)}</div>
       <div class="side">
         ${aw.length?`<div class="awards">${aw.join("")}</div>`:""}
         ${teamBox()}
         <div class="glass"><p class="kicker" style="margin-bottom:8px">Clasificación</p>
         <ol class="rank">${rk.slice(0,H.teams?6:10).map((r,i)=>{const x=H.res[r.id]||{};const tags=[x.sk?"⏭️ saltó":"",x.pen!=null?`dijo ${fmt(x.pen)}`:"",x.pl?"¡pleno!":"",x.st>=2?`🔥×${x.st}`:"",x.d?(x.pl?"doble ✔":"doble ✘"):"",H.modo==="super"?(H.players[r.id].lives>0?"❤️".repeat(H.players[r.id].lives):"💀"):""].filter(Boolean).join(" · ");
-          return `<li><span class="p">${i+1}</span>${avc(r.av,r.bg)}<span class="n">${esc(r.name)}<small>${x.t!=null?sg(x.t)+" pts":""}${tags?" · "+tags:""}</small></span><span class="s">${fmt(r.score)}</span></li>`}).join("")}</ol>
+          const pi=H.prevRk?H.prevRk.indexOf(r.id):-1;const dl=pi<0?0:pi-i;const mv=dl>0?`<span class="mv up">▲${dl}</span>`:dl<0?`<span class="mv dn">▼${-dl}</span>`:`<span class="mv eq">=</span>`;
+          return `<li${dl>0?' class="subio"':""}><span class="p">${i+1}</span>${avc(r.av,r.bg)}<span class="n">${esc(r.name)}<small>${x.t!=null?`<b class="${x.t>0?"pp":x.t<0?"pn":""}">${sg(x.t)} pts</b>`:""}${tags?" · "+tags:""}</small></span>${H.prevRk?mv:""}<span class="s">${fmt(r.score)}</span></li>`}).join("")}</ol>
         ${rk.length>(H.teams?6:10)?`<p class="status" style="margin-top:6px">y ${rk.length-(H.teams?6:10)} más</p>`:""}</div>
         <details class="gest" id="gest" ${H.gestOpen?"open":""}><summary>👥 Gestionar jugadores</summary><div class="players">${H.order.map(id=>`<span class="plw">${plChip(id)}${kickBtn(id)}</span>`).join("")}</div></details>
         <button class="btn" data-next id="nx">${H.last?"🏆 Ver el podio":H.pen===H.ri+1?"⚽ ¡A los penaltis!":H.ri+1===H.granI?"¡Al Gran Reto!":"Siguiente tarjeta"}</button>
