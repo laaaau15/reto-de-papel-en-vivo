@@ -15,6 +15,8 @@ Modos: todas las categorías, packs (Friki y ocio, Cultura general, Palabras y c
 
 Estilo concurso de televisión: presentación de concursantes, rótulo inferior con comentarios automáticos, focos, confeti, música de tensión y efectos de plató generados en el navegador (Sin sonido / Solo efectos TV / Show TV completo), redoble antes del podio, más de 90 avatares con color de fondo y reacciones en vivo desde el móvil (👏 😂 😱 🔥 🍅) que aparecen flotando en la tele.
 
+Ayudas: la primera vez que sale cada tipo de tarjeta (y la sorpresa, el relámpago, el duelo, el Gran Reto y los penaltis) la tele explica cómo se juega con un ejemplo; el móvil enseña las tarjetas largas de una en una y avisa de quién falta por contestar. Menú del presentador (⚙️ o tecla M): pausa (P), pantalla completa (F), cambiar la tarjeta, dar o quitar puntos, cambiar motes, expulsar y dar un 50 % más de tiempo a quien lo necesite. Opciones de texto grande y menos movimiento.
+
 Los móviles y la pantalla se sincronizan a través de servidores MQTT públicos y gratuitos; no hace falta instalar nada.
 
 ## Créditos
