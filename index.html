@@ -5794,12 +5794,12 @@ renderCorrection=function(s){const r=renderCorrection0_pal.apply(this,arguments)
 const howDemo0_pal=howDemo;
 howDemo=function(m){if(m!==PALM)return howDemo0_pal.apply(this,arguments);
   return `<div class="hx" aria-hidden="true"><div class="let"><i>C</i><i>A</i><i>M</i><i>I</i><i>O</i><i>N</i><i>E</i><i>S</i><i>T</i></div><div class="typ">CAMIONES</div><div class="cap">Ejemplo en el móvil: 8 letras = 6 puntos</div><span class="fin" aria-hidden="true">👆</span></div>`};
-// ---- cuándo sale: una por partida (de 6 tarjetas o más); dos si la partida es larga y hay «Palabras y lenguaje» ----
+// ---- cuándo sale: una por partida (de 6 a 9 tarjetas); dos si la partida tiene 10 o más ----
 function palSpecial(i){return i===H.sorp||i===H.rel||i===H.duel||i===H.granI||i===H.pen||i===H.medley}
 const startGame0_pal=startGame;
 startGame=function(){startGame0_pal.apply(this,arguments);try{
   if(!H.cards||H.phase!=="intro"||H.cards.length<6||H.palOff)return;
-  const want=H.cards.length>=14&&(H.cats||[]).includes("lenguaje")?2:1;const L=H.cards.length;let put=0;
+  const want=H.cards.length>=10?2:1;const L=H.cards.length;let put=0;
   for(let k=0;k<want;k++){const c=[];for(let i=1;i<L-1;i++){if(palSpecial(i)||H.cards[i].R.pal)continue;const nb=[H.cards[i-1],H.cards[i+1]].filter(Boolean);
       if(nb.some(x=>x.R.pal||x.R.mec==="Letras desordenadas"))continue;{const x=H.cards[i].R;if(isMed(x)||x.yr||x.pin||x.map||x.medley||x.prog)continue}
       const lo=Math.floor(L*k/want),hi=Math.floor(L*(k+1)/want);if(i<lo||i>=hi)continue;c.push(i)}
