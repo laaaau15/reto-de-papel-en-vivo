@@ -4,8 +4,128 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cerebritos en vivo</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800;900&display=swap">
+<meta name="description" content="Concurso de preguntas en directo: la pantalla grande pone las tarjetas y cada jugador responde desde su móvil, esté donde esté.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Cerebritos en vivo · ¡Únete a la partida!">
+<meta property="og:description" content="Concurso de preguntas en directo: entra con el código de la sala y juega desde tu móvil o tu ordenador.">
+<meta property="og:image" content="https://laaaau15.github.io/reto-de-papel-en-vivo/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#140a35">
+<style>/*T3*/
+@font-face {
+  font-family: 'Baloo 2';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/Baloo2-latin-ext-0.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Baloo 2';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/Baloo2-latin-1.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Baloo 2';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/Baloo2-latin-ext-0.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Baloo 2';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/Baloo2-latin-1.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Baloo 2';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url(fonts/Baloo2-latin-ext-0.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Baloo 2';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url(fonts/Baloo2-latin-1.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(fonts/Nunito-latin-ext-2.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(fonts/Nunito-latin-3.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/Nunito-latin-ext-2.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/Nunito-latin-3.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url(fonts/Nunito-latin-ext-2.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url(fonts/Nunito-latin-3.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url(fonts/Nunito-latin-ext-2.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url(fonts/Nunito-latin-3.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+</style>
 <style>
 /* Noche de juegos: fondo índigo con confeti, cartas blancas y un color vivo por mecánica */
 :root{
@@ -816,6 +936,7 @@ body.paused .pauseo{display:grid}
 .pauseo span{font-weight:800;font-size:clamp(1rem,2vw,1.6rem);opacity:.85}
 .ppause{font-weight:900;color:var(--sun,#ffc23d)}
 /*T1*/
+.verb{position:fixed;top:0;left:0;right:0;z-index:99;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px 12px;background:var(--sun,#ffc23d);color:#140a35;font-weight:800;text-align:center}.verb .btn{padding:6px 12px}
 #ppo{display:none;position:fixed;inset:0;z-index:90;background:rgba(10,6,30,.86);align-items:center;justify-content:center;text-align:center;padding:24px;color:#fff}
 body.ppaused #ppo{display:flex}body.hasctl{padding-bottom:140px}#ppo b{display:block;font-size:2.4rem;margin-bottom:8px}
 .ctlbar{position:fixed;left:50%;transform:translateX(-50%);bottom:10px;width:min(560px,calc(100% - 20px));z-index:95;display:grid;gap:8px;padding:10px;border-radius:16px;background:rgba(20,12,48,.94);border:1px solid var(--sun,#ffc23d);box-shadow:0 -6px 24px rgba(0,0,0,.35)}
@@ -3419,6 +3540,9 @@ function cifraOpts(v,t,mx,q){ // 3 cifras falsas, separadas más que la toleranc
     if(fits(s2,p)){st=s2;okp=true}}
   if(!okp){st=mn;const f=[0,1,2,3].filter(q=>fits(st,q));if(f.length)p=f[Math.floor(Math.random()*f.length)];else{st=t+1;for(let i=0;i<4&&!fits(st,p);i++)p=(p+1)%4}}
   return [0,1,2,3].map(j=>+(v+(j-p)*st).toFixed(6))}
+// tanda 2: las letras se desordenan de nuevo en cada partida (nunca quedan en el orden de la palabra)
+function mixL(l,w){const t=String(l).split(/\s+/).filter(Boolean);if(t.length<3)return l;const tgt=norm(w);
+  for(let k=0;k<12;k++){const x=shuffle(t.slice());if(norm(x.join(""))!==tgt)return x.join(" ")}return l}
 function prepare(card){
   const R={n:card.n,tema:card.tema,mec:card.mec,ins:card.ins,cat:card.cat};let S;
   if(card.mec==="Ordenar"){
@@ -3446,7 +3570,7 @@ function prepare(card){
     else{R.ch=1;R.ins="Elige la cifra correcta entre las 4 opciones.";R.rows=[];S={k:[],why:[]};
       card.rows.forEach(([q,v,t,u])=>{u=u||"";const isU=u.length<=6&&!/[ .]/.test(u);const o=cifraOpts(v,t||0,/%/.test(u)?100:/al día/i.test(q)&&/^(h|horas)$/i.test(u)?24:0,q);const un=isU&&u?" "+u:"";R.rows.push({q,opts:o.map(x=>fmt(x)+un)});S.k.push(o.indexOf(v));S.why.push(isU?"":u)})}
   }else if(card.mec==="Letras desordenadas"){
-    R.rows=card.rows.map(r=>({q:r[0],letters:r[2]}));S={w:card.rows.map(r=>r[1])};
+    /*T2*/R.rows=card.rows.map(r=>({q:r[0],letters:mixL(r[2],r[1])}));S={w:card.rows.map(r=>r[1])};
   }else if(card.mec==="Pistas"){
     R.clues=card.clues.slice();R.opts=card.opts.slice();S={k:[R.opts.indexOf(card.ans)]};
   }else{
@@ -3618,7 +3742,8 @@ function landing(){
     const n=TARJETAS.filter(c=>poolOk(c,cfg.cats,cfg.dif)).length;
     const cnt=`🃏 <b>${fmt(n)}</b> ${n===1?"tarjeta disponible":"tarjetas disponibles"}`;
     document.getElementById("popn").innerHTML=cnt;
-    document.getElementById("ncards").innerHTML=`<span class="ncount">${cnt}</span> con esta selección (${difName(cfg.dif)}) · ${fmt(TARJETAS.length)} en el juego · No se repiten hasta que las hayáis jugado todas.`;
+    document.getElementById("ncards").innerHTML=`<span class="ncount">${cnt}</span> con esta selección (${difName(cfg.dif)}) · ${fmt(TARJETAS.length)} en el juego · ${(()=>{const u=new Set(store.get("rp3_usadas",[]));const left=TARJETAS.filter(c=>poolOk(c,cfg.cats,cfg.dif)&&medAvail(c)&&!u.has(c.n)).length;const pg=Math.floor(left/Math.max(1,cfg.total));
+      return pg>=1?`Os quedan <b>${pg}</b> ${pg===1?"partida":"partidas"} de ${cfg.total} tarjetas sin repetir${pg<3?' <b style="color:var(--sun)">⚠️ Pocas: añade categorías o cambia de nivel</b>':""}.`:'<b style="color:var(--sun)">⚠️ Ya habéis jugado casi todas: si empezáis, vuelven a salir desde el principio.</b>'})()}`;
     if(!cfg.cats.length){info.innerHTML='<span class="err">Elige al menos una categoría.</span>';cr.disabled=true;return}
     if(!n){info.innerHTML='<span class="err">No hay tarjetas de este nivel en esas categorías.</span>';cr.disabled=true;return}
     cr.disabled=false;
@@ -3886,7 +4011,7 @@ function ranking(){return H.order.map(id=>Object.assign({id},H.players[id])).sor
 function pub(){
   if(!H.c)return;
   const cur=H.cards[H.ri];
-  const s={v:5,g:H.game,phase:H.phase,r:H.ri+1,total:H.nBase||H.total,dur:H.qDur,gran:isGran(),pen:H.ri===H.pen&&H.ri>=0&&H.phase!=="lobby"?H.penIds:null,duel:H.ri===H.duel&&H.phase!=="lobby"&&H.duelIds.length?H.duelIds:null,modo:H.modo,sorp:H.ri===H.sorp&&H.phase!=="lobby",rel:H.ri===H.rel&&H.phase!=="lobby",
+  const s={v:GAMEV,g:H.game,phase:H.phase,r:H.ri+1,total:H.nBase||H.total,dur:H.qDur,gran:isGran(),pen:H.ri===H.pen&&H.ri>=0&&H.phase!=="lobby"?H.penIds:null,duel:H.ri===H.duel&&H.phase!=="lobby"&&H.duelIds.length?H.duelIds:null,modo:H.modo,sorp:H.ri===H.sorp&&H.phase!=="lobby",rel:H.ri===H.rel&&H.phase!=="lobby",
     teams:H.teams,tsort:H.tsort,players:H.order.map(id=>[id,H.players[id].name,H.players[id].av,H.players[id].dobleUsed?1:0,H.players[id].team||0,H.players[id].score,H.modo==="super"?H.players[id].lives:-1,(H.players[id].pistaUsed?1:0)|(H.players[id].saltoUsed?2:0)|(H.players[id].pubUsed?4:0),H.players[id].bg||0])};
   if(H.teams&&(H.phase==="reveal"||H.phase==="end"))s.trank=teamRank().map(t=>[t.i,t.avg]);
   if(cur&&H.phase!=="lobby")s.card=cur.R;H.lastPub=Date.now();
@@ -4541,6 +4666,7 @@ function endBind(){
 
 /* ================= Jugador (móvil) ================= */
 const J={};
+const GAMEV=6; // tanda 3: súbelo cuando cambie lo que se envían la pantalla y los móviles
 function rxBar(){return `<div class="rxbar"><p>📣 Reacciona en la pantalla grande:</p>${REACS.map(([e,t],i)=>`<button type="button" class="rxb" data-rx="${i}" aria-label="${t}">${e}<small>${t}</small></button>`).join("")}</div>`}
 document.addEventListener("click",e=>{const b=e.target.closest(".rxb");if(!b||!J.c)return;const now=Date.now();if(now-(J.lastRx||0)<700)return;J.lastRx=now;
   try{pubE(J.c,J.code,"/j/"+J.pid,JSON.stringify({t:"rx",e:+b.dataset.rx,tok:J.tok}),{qos:0})}catch(x){}b.classList.add("hit");setTimeout(()=>b.classList.remove("hit"),250);vib(15)});
@@ -4691,8 +4817,11 @@ function onPriv(m){
   }else return;
   saveDrafts();if(!d.fin){clearInterval(J.tick);renderChallenge(s);sendAns(false)}
 }
+function verBanner(s){let b=document.getElementById("verb");const bad=s&&s.v!==GAMEV;
+  if(!bad){if(b)b.remove();return}if(b)return;b=document.createElement("div");b.id="verb";b.className="verb";
+  b.innerHTML=`<span>⚠️ ${s.v<GAMEV?"La pantalla del presentador tiene una versión antigua del juego: que recargue su página.":"Hay una versión nueva del juego."}</span><button type="button" class="btn" onclick="location.reload()">🔄 Recargar</button>`;document.body.appendChild(b)}
 function onState(){
-  const s=J.state;document.body.classList.toggle("ppaused",!!(s.phase==="q"&&s.paused));
+  const s=J.state;verBanner(s);document.body.classList.toggle("ppaused",!!(s.phase==="q"&&s.paused));
   if(!s.players.some(p=>p[0]===J.pid)&&Date.now()-J.lastJoin>2500)sendJoin();
   if(s.phase==="q"){const k=roundKey(s);const end=Date.now()+(s.left!=null?s.left:s.dur)*1000;
     if(J.curKey!==k){J.curKey=k;J.lastTic=null;J.qEnd=end;J.sentAuto=false;if(J.seenK!==k){J.seenK=k;J.seenAt=Date.now()}}

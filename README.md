@@ -1,13 +1,13 @@
 # Cerebritos en vivo
 
-Juego de retos para grupos: cada ronda es una tarjeta de uno de los 12 tipos de reto (ordenar, clasificar, relacionar, identificar, ¿cuál sobra?, verdadero o falso, mayor o menor, acércate, emojis, letras desordenadas, pistas y trivial) que sale en el ordenador o la tele, y cada jugador la resuelve desde su móvil con su avatar y su mote.
+Juego de retos para grupos: cada ronda es una tarjeta de uno de los 14 tipos de reto (ordenar, clasificar, relacionar, identificar, ¿cuál sobra?, verdadero o falso, mayor o menor, acércate, emojis, letras desordenadas, pistas, trivial, adivina la canción y adivina la escena) que sale en el ordenador o la tele, y cada jugador la resuelve desde su móvil con su avatar y su mote.
 
 Web: https://laaaau15.github.io/reto-de-papel-en-vivo/
 
 - `index.html`: el juego completo.
 - `tarjetas.json`: la base de datos de tarjetas (3218, en 39 categorías), cada una con un nivel de dificultad: Familiar, Normal o Experto. El ordenador no repite tarjetas hasta haberlas jugado todas.
 
-Puntuación: 1 punto por acierto, +2 por pleno, +1 «Rayo» si envías la tarjeta completa en menos de 20 s y aciertas algo, rachas de plenos (+1 / +2), «Doble o nada» una vez por partida, la última tarjeta (Gran Reto) vale ×3 y una tarjeta sorpresa vale ×2 con la mitad de tiempo. En partidas de 6 tarjetas o más hay una ronda relámpago: 4 preguntas rápidas que valen el doble.
+Puntuación: 1 punto por acierto, +2 por pleno, +1 «Rayo» si envías la tarjeta completa en el primer tercio del tiempo (5 s en las de una sola pregunta) y aciertas algo. Ordenar puntúa cada pareja seguida bien ordenada y en Acércate la opción de al lado vale medio punto, rachas de plenos (+1 / +2), «Doble o nada» una vez por partida, la última tarjeta (Gran Reto) vale ×3 y una tarjeta sorpresa (el Gran Reto, la sorpresa y el duelo caen siempre en tarjetas largas) vale ×2 con la mitad de tiempo. En partidas de 6 tarjetas o más hay una ronda relámpago: 4 preguntas rápidas que valen el doble.
 
 Trucos (una vez por partida cada uno): 💡 Pista, ⏭️ Saltar y 👥 Comodín del público. Además: duelo entre el primero y el último (el que más acierte roba 3 puntos), apuesta final en el Gran Reto y penaltis si hay empate al final.
 
@@ -17,11 +17,16 @@ Estilo concurso de televisión: presentación de concursantes, rótulo inferior 
 
 Ayudas: la primera vez que sale cada tipo de tarjeta (y la sorpresa, el relámpago, el duelo, el Gran Reto y los penaltis) la tele explica cómo se juega con un ejemplo; el móvil enseña las tarjetas largas de una en una y avisa de quién falta por contestar. Menú del presentador (⚙️ o tecla M): pausa (P), pantalla completa (F), cambiar la tarjeta, dar o quitar puntos, cambiar motes, expulsar y dar un 50 % más de tiempo a quien lo necesite. Opciones de texto grande y menos movimiento.
 
-Los móviles y la pantalla se sincronizan a través de servidores MQTT públicos y gratuitos; no hace falta instalar nada.
+Jugar a distancia: desde la sala de espera se puede invitar a alguien que está lejos (enlace directo o WhatsApp). Funciona desde cualquier red, en móvil u ordenador; quien juega a distancia ve en su pantalla las escenas, la música y la clasificación.
+
+Mando: al empezar se elige quién pasa de pantalla (el ordenador, un jugador desde su móvil o un móvil que solo hace de mando).
+
+Los móviles y la pantalla se sincronizan a través de un servidor MQTT propio (EMQX) con las salas cifradas, y uno público de reserva; no hace falta instalar nada. Las fuentes (Baloo 2 y Nunito, licencia OFL) se sirven desde la propia web.
 
 ## Créditos
 
 - Siluetas de animales y monumentos: [game-icons.net](https://game-icons.net) (CC BY 3.0), más algunos dibujos propios.
 - Logos: [Simple Icons](https://simpleicons.org) (CC0). Las marcas pertenecen a sus dueños.
 - Avatares de comida, robots y monstruos: dibujos vectoriales propios.
+- Canciones: fragmentos de 30 s de Deezer o iTunes. Escenas: imágenes de TMDB (this product uses the TMDB API but is not endorsed or certified by TMDB).
 - Mapas: Natural Earth vía world-atlas y es-atlas. Banderas: flag-icons (MIT).
