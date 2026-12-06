@@ -936,6 +936,11 @@ body.paused .pauseo{display:grid}
 .pauseo span{font-weight:800;font-size:clamp(1rem,2vw,1.6rem);opacity:.85}
 .ppause{font-weight:900;color:var(--sun,#ffc23d)}
 /*T1*/
+select.selhid{display:none!important}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chip{flex:1 1 auto;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.07);color:inherit;font:inherit;font-weight:800;text-align:center;cursor:pointer;touch-action:manipulation}
+.chip[aria-pressed=true]{background:var(--sky,#5fd0ff);border-color:var(--sky,#5fd0ff);color:#140a35}
+.chip.used{opacity:.4}
 .mdrows .it{transition:box-shadow .3s,outline-color .3s;outline:3px solid transparent}.mdrows .it.mdon{outline-color:var(--sun,#ffc23d);box-shadow:0 0 22px rgba(255,194,61,.55)}
 .verb{position:fixed;top:0;left:0;right:0;z-index:99;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px 12px;background:var(--sun,#ffc23d);color:#140a35;font-weight:800;text-align:center}.verb .btn{padding:6px 12px}
 #ppo{display:none;position:fixed;inset:0;z-index:90;background:rgba(10,6,30,.86);align-items:center;justify-content:center;text-align:center;padding:24px;color:#fff}
@@ -5196,6 +5201,28 @@ chyReveal=function(before){chyReveal0_t4.apply(this,arguments);try{const cur=H.c
   let bi=-1,bc=1e9;st.counts.forEach((c,i)=>{const w=S.why[i];if(w&&String(w).length>=15&&c<bc){bc=c;bi=i}});if(bi<0||bc>=st.np)return;
   let w=String(S.why[bi]).trim();if(w.length>160)w=w.slice(0,157)+"…";CHY.list.splice(Math.min(1,CHY.list.length),0,`💡 ¿Sabías que…? ${w}`);chyShow()}catch(e){}};
 /*/T4_JS*/
+/*T5_JS*/
+/* ================= Tanda 5 (6 dic): botones en lugar de desplegables en el móvil =================
+   Relacionar, Identificar, Emojis e imágenes: cada fila enseña sus respuestas como botones (la que ya has usado en otra fila sale atenuada).
+   Por debajo sigue el <select> escondido, así que el resto del código (borradores, «de una en una», pistas…) no cambia. */
+HOWTO["Relacionar"]="Une cada cosa con su pareja: en cada fila, toca su pareja entre los botones. Las que ya has usado salen más apagadas.";
+HOWTO["Identificar"]="Lee cada pista y toca a qué se refiere. Las respuestas que ya has usado salen más apagadas.";
+HOWTO["Emojis"]="Descifra los emojis y toca qué significan. Debajo verás cuántas palabras tiene.";
+function chipsSync(){const b=document.getElementById("body");if(!b)return;const sels=[...b.querySelectorAll("select[data-i]")];
+  const used=new Map();sels.forEach(s=>{const v=+s.value;if(v>=0)used.set(v,(used.get(v)||0)+1)});
+  sels.forEach(s=>{const g=s.nextElementSibling;if(!g||!g.classList.contains("chips"))return;const v=+s.value;
+    g.querySelectorAll("button").forEach(x=>{const k=+x.dataset.v;x.setAttribute("aria-pressed",k===v);x.classList.toggle("used",k!==v&&used.has(k))})})}
+function chipsMake(){const b=document.getElementById("body");if(!b||b.dataset.chips)return;const sels=[...b.querySelectorAll("select[data-i]")];if(!sels.length)return;b.dataset.chips=1;
+  sels.forEach(s=>{const opts=[...s.options].filter(o=>+o.value>=0);const g=document.createElement("div");g.className="chips";g.setAttribute("role","group");
+    g.innerHTML=opts.map(o=>`<button type="button" class="chip" data-v="${o.value}">${esc(o.textContent)}</button>`).join("");
+    s.classList.add("selhid");s.setAttribute("tabindex","-1");s.setAttribute("aria-hidden","true");s.after(g);
+    g.addEventListener("click",e=>{const x=e.target.closest(".chip");if(!x)return;const v=x.dataset.v;s.value=String(+s.value===+v?-1:v);s.dispatchEvent(new Event("change",{bubbles:true}));chipsSync()})});
+  b.addEventListener("change",()=>setTimeout(chipsSync,0));chipsSync()}
+const prepare0_t5=prepare;
+prepare=function(card){const x=prepare0_t5.apply(this,arguments);if(x&&x.R&&x.R.ins)x.R.ins=x.R.ins.replace(/ escribiendo el número correcto en la casilla/,"");return x};
+const renderChallenge0_t5=renderChallenge;
+renderChallenge=function(s){const r=renderChallenge0_t5.apply(this,arguments);try{chipsMake()}catch(e){}return r};
+/*/T5_JS*/
 /* ================= Arranque ================= */
 const SALA=(P.get("sala")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,5);
 if(typeof mqtt==="undefined"){app.innerHTML='<p class="err" style="padding:20px">No se ha podido cargar el juego. Recarga la página.</p>'}
