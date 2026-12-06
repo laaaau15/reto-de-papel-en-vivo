@@ -936,6 +936,8 @@ body.paused .pauseo{display:grid}
 .pauseo span{font-weight:800;font-size:clamp(1rem,2vw,1.6rem);opacity:.85}
 .ppause{font-weight:900;color:var(--sun,#ffc23d)}
 /*T1*/
+.t8back{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;text-align:center;margin:10px auto;max-width:720px;padding:14px 16px;border-radius:18px;background:rgba(255,79,168,.16);border:2px solid var(--pk,#ff4fa8);font-weight:800}
+.t8back .btn{min-height:52px;font-size:1.1rem}
 .invqr{position:fixed;inset:0;z-index:120;background:rgba(10,5,30,.8);display:grid;place-items:center;padding:20px}
 .invqr .box{background:#1c1147;border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:24px;max-width:460px;display:grid;gap:14px;text-align:center;justify-items:center}
 .invqr .qrw{background:#fff;border-radius:14px;padding:10px;width:min(320px,70vw)}
@@ -1763,7 +1765,7 @@ var qrcode = function() {
       for (var row = 0; row < length; row++) {
         for (var col = 0; col < length; col++) {
           context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
-          context.fillRect(row * cellSize, col * cellSize, cellSize, cellSize);
+          context.fillRect(col * cellSize, row * cellSize, cellSize, cellSize);
         }
       }
     }
@@ -3396,14 +3398,14 @@ const REACS=[["👏","Aplausos"],["😂","Risa"],["😱","¡Oooh!"],["🔥","Fue
 const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 const REGLAS={PLENO:2,RAYO_S:20,RAYO:1,RACHA2:1,RACHA3:2,DOBLE_FALLO:-2,GRAN:3};
 const GRACIA=2500;
-const CATS=[["geo","🌍","Geografía"],["mapas","🗺️","Mapas y banderas"],["imagen","🖼️","Adivina la imagen"],["historia","🏛️","Historia"],["espana","🇪🇸","Historia de España"],["ciencia","🔬","Ciencia y cuerpo humano"],
+const CATS=[["geo","🌍","Geografía"],["mapas","🗺️","Mapas y banderas"],["imagen","🖼️","Adivina la imagen"],["historia","🏛️","Historia"],["espana","🇪🇸","Historia de España"],["ciencia","🔬","Ciencia y cuerpo humano"],["mates","🧮","Matemáticas"],
  ["inventos","💡","Inventos"],["naturaleza","🐾","Naturaleza y animales"],["comida","🍲","Gastronomía"],["arte","🎨","Arte y literatura"],["mito","🐉","Mitología y cuentos"],
  ["cine","🎬","Cine"],["series","📺","Series"],["musica","🎵","Música"],["kpop","💜","K-pop"],["futbol","⚽","Fútbol"],["deportes","🏅","Deportes y récords"],
  ["cotilleos","💅","Cotilleos y famosos"],["videojuegos","🎮","Videojuegos"],["redes","📱","Internet y redes"],["marcas","🏷️","Marcas y logos"],
  ["lenguaje","🔤","Palabras y lenguaje"],["curiosos","🤓","Datos curiosos"],["disney","🏰","Disney y animación"],["sagas","⚡","Harry Potter y sagas"],["anime","🍥","Anime y manga"],["tiktok","🤳","TikTok y memes"],["noventas","📼","Años 90 y 2000"],["moda","👗","Moda y belleza"],["bebidas","🍹","Bebidas y cócteles"],["tecno","💻","Tecnología"],["viajes","✈️","Viajes y monumentos"],["oficios","👷","Trabajo y profesiones"],["mascotas","🐶","Mascotas"],["dichos","💬","Dichos y expresiones"],["variado","🎲","Retos variados"],["cancion","🎵","Adivina la canción"],["escena","🎬","Adivina la peli o serie"],["fam","👨‍👩‍👧","Familiar (fácil)"]];
 const PACKS=[["todo","🌈 Todas",CATS.filter(c=>c[0]!=="fam").map(c=>c[0])],
  ["friki","🤩 Friki y ocio",["cine","series","musica","kpop","futbol","deportes","cotilleos","videojuegos","redes","disney","sagas","anime","tiktok","noventas","moda","bebidas","cancion","escena"]],
- ["cultura","🎓 Cultura general",["geo","mapas","imagen","historia","espana","ciencia","inventos","naturaleza","comida","arte","mito","tecno","viajes","oficios","mascotas","variado"]],
+ ["cultura","🎓 Cultura general",["geo","mapas","imagen","historia","espana","ciencia","mates","inventos","naturaleza","comida","arte","mito","tecno","viajes","oficios","mascotas","variado"]],
  ["palabras","🔤 Palabras y curiosidades",["lenguaje","curiosos","marcas","dichos","variado"]],
  ["fam","👨‍👩‍👧 Modo familiar",["fam"]],
  ["pantallas","🎬 Cine y series",["cine","series","disney","sagas","anime","escena"]],
@@ -3412,7 +3414,7 @@ const PACKS=[["todo","🌈 Todas",CATS.filter(c=>c[0]!=="fam").map(c=>c[0])],
  ["deporte","⚽ Deportes",["futbol","deportes"]],
  ["mundo","🌍 Viajar por el mundo",["geo","mapas","viajes","comida","bebidas"]],
  ["pasado","🏛️ Historia y arte",["historia","espana","arte","mito"]],
- ["ciencia","🔬 Ciencia y naturaleza",["ciencia","inventos","naturaleza","tecno","mascotas"]],
+ ["ciencia","🔬 Ciencia y naturaleza",["ciencia","mates","inventos","naturaleza","tecno","mascotas"]],
  ["nostalgia","📼 Nostalgia y ocio",["noventas","videojuegos","moda","marcas","imagen"]],
  ["aqui","🇪🇸 Muy de aquí",["espana","dichos","lenguaje","comida"]],
  ["fiesta","🎉 Fiesta con amigos",["tiktok","cotilleos","bebidas","noventas","musica","curiosos","variado","cancion","escena"]]];
@@ -5556,6 +5558,281 @@ landing=function(){const r=landing_t7.apply(this,arguments);try{const a=document
   document.getElementById("segHX").onclick=e=>{const b=e.target.closest("[data-hx]");if(!b)return;const x=+b.dataset.hx;const c=store.get("rp3_cfg",{});c.howx=x;store.set("rp3_cfg",c);H.howX=x;
     document.querySelectorAll("#segHX [data-hx]").forEach(y=>y.setAttribute("aria-pressed",String(+y.dataset.hx===x)))}}}catch(e){console.error(e)}return r};
 /*/T7_JS*/
+/*T8_JS*/
+/* ================= Tanda 8 (6 dic): volver a la partida si alguien se sale sin querer ================= */
+// Anfitrión: si entra alguien NUEVO (otro navegador, móvil borrado…) con el mismo mote que un jugador que se ha quedado sin conexión,
+// es esa persona que vuelve: se queda con sus puntos, su equipo, su mando… en lugar de crear «Ana 2».
+const T8K=["players","order","ans","done","res","awards","duelIds","penIds","died","photos","stats","ctl"];
+function t8Norm(n){return String(n||"").replace(/\s+/g," ").trim().toLowerCase()}
+function t8Rekey(o,n){T8K.forEach(k=>{if(H[k]==null)return;const j=JSON.stringify(H[k]);if(j.includes('"'+o+'"'))H[k]=JSON.parse(j.split('"'+o+'"').join('"'+n+'"'))})}
+const hostMsg_t8=hostMsg;
+hostMsg=function(pid,m){try{if(m&&m.t==='join'&&H.t8mv&&H.t8mv[pid]&&!H.players[pid]){if(typeof m.tok==='string'&&TOKRE.test(m.tok))priv(pid,{t:'moved',tok:m.tok});return}
+  if(m&&m.t==="join"&&typeof m.tok==="string"&&TOKRE.test(m.tok)&&!H.players[pid]&&!H.banned.includes(pid)&&!/^mando/.test(pid)){
+  const nm=t8Norm(m.name),now=Date.now();
+  const old=H.order.find(id=>{const p=H.players[id];return p&&!p.nm&&t8Norm(p.name)===nm&&(p.off||now-(p.seen||0)>12000)});
+  if(old){H.t8mv=H.t8mv||{};H.t8mv[old]=1;t8Rekey(old,pid);const p=H.players[pid];p.tok=m.tok;p.seen=now;p.off=false;try{chyPush(`👋 ¡${p.name} ha vuelto a la partida!`)}catch(e){}}}}catch(e){console.error(e)}
+  return hostMsg_t8.apply(this,arguments)};
+if(!HKEYS.includes("t8mv"))HKEYS.push("t8mv");
+// Móvil antiguo de alguien que ya ha vuelto desde otro móvil
+const onPriv_t8=onPriv;
+onPriv=function(m){if(m&&m.t==="moved"){J.kicked=true;store.set("rp_in_"+J.code,false);clearInterval(J.tick);clearInterval(J.hb);document.getElementById("ctlbar")?.remove();
+  pmsg(`<h2>Ya estás jugando en otro móvil</h2><p>Has vuelto a entrar en la partida ${esc(J.code)} desde otro sitio, así que sigues allí con tus puntos. Puedes cerrar esta página.</p>`);return}return onPriv_t8.apply(this,arguments)};
+// Móvil: recordar la última partida para ofrecer «Volver a la partida» en la portada
+const onState_t8=onState;
+onState=function(){const r=onState_t8.apply(this,arguments);try{if(J.code&&!J.mkey&&J.state&&J.state.players&&J.state.players.some(p=>p[0]===J.pid)){
+  const l=store.get("rp3_last",null);if(!l||l.code!==J.code||Date.now()-l.t>60000)store.set("rp3_last",{code:J.code,t:Date.now(),name:J.name,lejos:J.lejos?1:0,end:J.state.phase==="end"?1:0})}}catch(e){}return r};
+// al desbloquear el móvil o volver a la pestaña: reconectar en seguida y avisar al anfitrión
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible"||!J.c||J.kicked)return;
+  try{if(!J.conn||!J.c.connected)J.c.reconnect();else{sendJoin();if(J.state&&J.state.phase==="q")sendAns(false)}}catch(e){}});
+addEventListener("online",()=>{try{if(J.c&&!J.c.connected)J.c.reconnect()}catch(e){}});
+// portada: botón grande para volver
+const landing_t8=landing;
+landing=function(){const r=landing_t8.apply(this,arguments);try{const l=store.get("rp3_last",null);
+  if(l&&!l.end&&/^[A-Z]{5}$/.test(l.code||"")&&Date.now()-l.t<6*3600e3&&!document.getElementById("t8back")){
+    const u=new URL(location.href);u.search="";u.searchParams.set("sala",l.code);if(l.lejos)u.searchParams.set("lejos","1");const b=P.get("broker");if(b)u.searchParams.set("broker",b);
+    app.insertAdjacentHTML("afterbegin",`<div class="t8back" id="t8back"><span>🎮 Estabas jugando en la partida <b>${esc(l.code)}</b>${l.name?` como <b>${esc(l.name)}</b>`:""}.</span><a class="btn pink" id="t8go" href="${esc(u.toString())}">Volver a la partida</a><button type="button" class="linkbtn" id="t8no">No, gracias</button></div>`);
+    document.getElementById("t8no").onclick=()=>{store.set("rp3_last",null);document.getElementById("t8back")?.remove()}}}catch(e){console.error(e)}return r};
+/*/T8_JS*/
+/*T9_JS*/
+/* ================= Tanda 9 (6 dic): «Canción a trocitos» por etapas y medley que suena bien =================
+   · Canción a trocitos: 5 s → otra vez desde el principio 10 s → otra vez desde el principio 15 s (para los rezagados).
+     Se mantiene la mecánica (tocar = enviar, fallar no resta) y los puntos van por etapa: 6, 4, 2 y 1 al final.
+     Truco: las etapas usan los «tramos» 1, 3 y 5 de la escalera vieja (progPts da 6, 4 y 2) y el 6 (1 punto);
+     los tramos 2 y 4 no se usan y se ocultan, así el resto del código (móvil, lejos, desglose) sigue igual.
+   · Medley: la canción ya no vuelve a empezar cada vez que alguien responde (era lo que hacía que sonara a trompicones,
+     sobre todo la última, cuando contesta casi todo el mundo), las canciones se precargan antes y entran/salen con un
+     fundido corto en vez de un corte seco.
+   · «¿Qué canción es?»: si Deezer/iTunes no encuentran ESA canción ya no se pone otra del mismo artista (se cambia de tarjeta). */
+const T9={SEG:[5,10,15],GAP:3,FIN:7,ST:[1,3,5]};
+PG.DUR_SONG=T9.SEG.reduce((a,b)=>a+b,0)+T9.GAP*(T9.SEG.length-1)+T9.FIN; // 5+3+10+3+15+7 = 43 s
+PG.HEARD=["5 s","","10 s","","15 s","al final"];
+// t (s desde el inicio de la tarjeta) → {st, play, pos (segundo de la canción que debería sonar)}
+progSong=function(t){let tt=0;
+  for(let k=0;k<T9.SEG.length;k++){const L=T9.SEG[k];
+    if(t<tt+L)return {st:T9.ST[k],play:true,pos:Math.max(0,t-tt),et:k+1};tt+=L;
+    if(k<T9.SEG.length-1){if(t<tt+T9.GAP)return {st:T9.ST[k],play:false,pos:L,et:k+1};tt+=T9.GAP}}
+  return {st:6,play:false,pos:T9.SEG[T9.SEG.length-1],et:4}};
+HOWTO["Canción a trocitos"]="Primero suenan 5 segundos. Luego vuelve a empezar y suenan 10 segundos, y al final 15 segundos para los rezagados. Responde cuando la sepas, pero solo una vez: con 5 s ganas 6 puntos, con 10 s 4, con 15 s 2 y al final 1. Fallar no quita puntos.";
+const t9SongLadder=k=>k===2||k===4;
+const progLadder0_t9=progLadder;
+progLadder=function(R,st,small){const h=progLadder0_t9.apply(this,arguments);if(!R||R.mec!=="Adivina la canción")return h;
+  let k=0;return h.replace(/<i class="/g,m=>{k++;return t9SongLadder(k)?'<i style="display:none" class="':m})};
+const progStatus0_t9=progStatus;
+progStatus=function(R,g){if(!R||R.mec!=="Adivina la canción")return progStatus0_t9.apply(this,arguments);const p=progPts(g.st);
+  if(g.st===6)return `⏰ ¡Responded ya! Ahora vale <b>1 punto</b>`;
+  if(!g.play)return `⏸ ¿La sabéis? Ahora vale <b>${p}</b> puntos`;
+  return g.et===1?`🎵 Escuchad: 5 segundos…`:g.et===2?`🔁 Otra vez desde el principio: 10 segundos…`:`🔁 Última vez: 15 segundos para los rezagados`};
+const prepare0_t9=prepare;
+prepare=function(card){const x=prepare0_t9.apply(this,arguments);
+  if(x&&x.R&&x.R.prog&&card&&card.song)x.R.ins="Suenan 5 s, luego 10 s y luego 15 s (siempre desde el principio). ¡Toca la respuesta en cuanto la sepas! Solo vale una.";
+  return x};
+const howDemo0_t9=howDemo;
+howDemo=function(m){if(m!=="Canción a trocitos")return howDemo0_t9.apply(this,arguments);
+  return `<div class="hx" aria-hidden="true"><div class="hq">🎵 5 s · ⏸ · 🔁 10 s · ⏸ · 🔁 15 s</div><div class="ho">${[["6 puntos","5 s"],["4 puntos","10 s"],["2 puntos","15 s"],["1 punto","al final"]].map((p,i)=>`<div class="o${i===0?" hit":""}">${p[0]} · ${p[1]}</div>`).join("")}</div><div class="cap">Cuanto antes aciertes, más puntos</div></div>`};
+// al volver a empezar cada etapa hay que recolocar la canción al segundo 0 (progAudio ya recoloca si va desfasada > 1,5 s)
+
+// ---------------- Medley ----------------
+const T9M={FIN:.35,FOUT:.7};
+function t9MedUrl(u){return (H.mdBlob&&H.mdBlob[u])||u}
+// precarga: se baja cada canción entera antes de que suene (si el servidor no deja, al menos el navegador la tiene en caché)
+function t9MedPre(R){if(!R||!R.medley)return;H.mdBlob=H.mdBlob||{};H.mdEl=H.mdEl||{};
+  R.med.forEach(n=>{const m=MEDIA.c[n];if(!m||!m.ok||H.mdBlob[m.url]||H.mdEl[m.url])return;const u=m.url;
+    const el=new Audio();el.preload="auto";el.muted=true;el.src=u;try{el.load()}catch(e){}H.mdEl[u]=el;
+    try{fetch(u).then(r=>r.ok?r.blob():null).then(b=>{if(b&&b.size>1000)H.mdBlob[u]=URL.createObjectURL(b)}).catch(()=>{})}catch(e){}})}
+medleyTick=function(){const R=H.cards&&H.cards[H.ri]&&H.cards[H.ri].R;if(!R||!R.medley||H.phase!=="q"){clearInterval(H.mdT);return}
+  if(H.paused)return;const el=hostElapsed();const i=Math.max(0,Math.floor(el/MDS));const n=i<R.med.length?R.med[i]:null;const off=el-i*MDS;
+  if(i!==H.mdI){
+    if(n==null){H.mdI=i;try{AUD.pause()}catch(e){}AUD._n="fin"}
+    else{const m=MEDIA.c[n];
+      if(m&&m.ok){H.mdI=i;AUD._n=n;AUD.loop=false;AUD.volume=0;AUD.src=t9MedUrl(m.url);
+        // si llegamos tarde (p. ej. tras una pausa larga), empieza donde toca y no desde el principio
+        if(off>1){const go=()=>{AUD.removeEventListener("loadedmetadata",go);try{AUD.currentTime=Math.max(0,hostElapsed()-i*MDS)}catch(e){}};AUD.addEventListener("loadedmetadata",go)}
+        medPlay(false);if(SND.mOn)SND.musicStop(.3);t9MedPre(R)}
+      else if(!m)MEDIA.get(n).catch(()=>{})}} // si aún no está, se vuelve a intentar en el siguiente tic
+  // fundido corto de entrada y de salida para que no haya cortes secos entre canciones
+  if(n!=null&&AUD._n===n){const v=Math.max(0,Math.min(1,off/T9M.FIN,(MDS-off)/T9M.FOUT));if(Math.abs(AUD.volume-v)>.02)try{AUD.volume=v}catch(e){}}
+  const ed=document.getElementById("mdi");if(ed){const t=n==null?"🎶 ¡Fin del medley! Terminad de contestar":`🎵 Suena la canción ${i+1} de ${R.med.length}`;if(ed.textContent!==t)ed.textContent=t}
+  document.querySelectorAll("#hq .mdrows .it").forEach((x,j)=>x.classList.toggle("mdon",j===i))};
+// renderHost → mediaSync ya no reinicia la canción del medley: solo quita la música de fondo y actualiza el botón
+const mediaSync0_t9=mediaSync;
+mediaSync=function(){if(SALA||!H.cards)return mediaSync0_t9.apply(this,arguments);const R=H.cards[H.ri]&&H.cards[H.ri].R;
+  if(!R||!R.medley||H.phase!=="q"||H.drum)return mediaSync0_t9.apply(this,arguments);
+  if(SND.mOn&&AUD._n!=null&&AUD._n!=="fin")SND.musicStop(.3);
+  if(H.mdI==null||H.mdI<0)medleyTick();else medUI()};
+const startQ0_t9=startQ;
+startQ=function(){startQ0_t9.apply(this,arguments);const R=H.cards[H.ri]&&H.cards[H.ri].R;
+  if(R&&R.medley){t9MedPre(R);clearInterval(H.mdT);H.mdT=setInterval(medleyTick,80)}};
+const nextCard0_t9=nextCard;
+nextCard=async function(){const r=await nextCard0_t9.apply(this,arguments);try{const c=H.cards&&H.cards[H.ri];if(c&&c.R.medley)t9MedPre(c.R);
+  const c2=H.cards&&H.cards[H.ri+1];if(c2&&c2.R.medley)Promise.all(c2.R.med.map(n=>MEDIA.get(n).catch(()=>null))).then(()=>t9MedPre(c2.R))}catch(e){}return r};
+
+// ---------------- «¿Qué canción es?»: nada de otra canción del mismo artista ----------------
+function t9Strict(s){const c=TARJETAS&&TARJETAS.find(x=>x.song===s);return !(c&&c.rows&&c.rows[0]&&/Quién canta/.test(c.rows[0][0]))}
+for(const f of ["deezer","itunes"]){const f0=MEDIA[f];
+  MEDIA[f]=async function(s){const x=await f0.apply(this,arguments);if(x&&s&&!this.same(x.title,s.t)&&t9Strict(s))return null;return x}}
+/*/T9_JS*/
+/*PAL_JS*/
+/* ================= La palabra más larga (6 dic, estilo «Cifras y letras») =================
+   Salen 9 letras. Cada jugador forma en el móvil, tocando las letras, la palabra más larga que pueda.
+   El ordenador comprueba la palabra con un diccionario español (palabras.txt: ~260.000 formas de 3 a 9 letras,
+   con plurales y verbos conjugados; solo se descarga en el ordenador cuando la partida tiene esta prueba).
+   Las letras salen de una «palabra escondida» conocida de 7 a 9 letras (más otras al azar), así siempre hay una buena.
+   Puntos: palabra válida = letras − 2 (3 letras = 1 … 9 letras = 7); la más larga de la sala +3; igualar o superar la escondida +2.
+   Todo va con envoltorios para no pisar otros cambios. */
+const PALM="Palabra más larga";
+const PAL={dic:null,set:null,p:null,last:null,
+  COMUN:"abajo abeja abejas abierto abiertos abogada abogado abolio abre abren abrigo abril abrio abrir abuela abuelo abundante acaba acabada acabadas acabados acabar acabo academia academias accidente accion aceite acento acerca acercando acercas acero acertar acido acidos aciertes acierto acompaña activo activos actor actores actriz actual actuario acuario acuatica acuatico acueducto acusado adecuada adelantas adelante adentro adhesiva adivina adivinar adjetivo ador adora adoran adular adulta adulto adultos adverbio aereo africano agave agencia agente agosto agua aguacate aguas aguda agudas aguila aguja agujas agujero agujeros ahi ahora aire aje ajedrez ajena ajo ajolote ala alado alargada alargado alarma alas albañil album alcalde alcohol aldea alegria aleja aleman alemana aleta aletas alfa alfabeto alga algas algo alguien algun alguna algunos aliada alimenta alimento alimentos alla alli alma almas almendra alminar almohada alrededor alta altas alto altos altura aluminio alumno alumnos amando amanece amanecer amante amargo amarilla amarillas amarillo amarillos amarrado ambiente ambulante amenaza americano amiga amigas amigo amigos amo amor amores anagrama analiza anarquia ancha ancho andaluz andaluza andando andar anden anfibio anfibios anfitrion angulo angulos anida anillada anillo anillos animacion animada animados animal animales anime animes anonimo ante antenas anterior antes antigua antiguas antiguo antiguos antonimo anual anuncios aparato aparece aparecio apellido apellidos apodada apodo apoya aprender aprendiz aprobo aquel aquello aqui arabe aracnidos arandanos araña arañas arbitro arbol arboles arca arce archivos arco arcos ardillas area arena arenero argamasa argentino argumento aria aristas arma armadura armar armario aroma aromatiza aros arpa arraso arrecife arregla arreglado arriba arroba arroz arte articulos artista artistico asalta ascensor asesina asesinado asesinato asesino asi asistente asocia asombroso aspirador astronomo asturiana asturiano ataque atascos atento atiende atletismo atmosfera atolon atomicas atrapar atras atraviesa atreves aun aunque aureo auroras austriaco autobus autogiro automovil autonoma autonomas autor autores avatares ave avecina aventura aventuras aves aviador avion aviones avisa avisar ayer ayuda ayudan ayudante ayudar ayudo azafran azotea azteca aztecas azucar azul azules año años bacalao bacterias badminton baila bailan bailar bailarina baile baja bajo bala balear ballena ballenas balon bambu banco bancos banda bandas bandera banderas bandido banquillo bar baraja barato barba barbacoa barbilla barco barcos barra barras barrio barro basa basada base basica basico bastante bata batalla batallas bate batio baya baña bañan bañera bañistas baño baños bebe beber bebes bebida bebidas becario bechamel beisbol belga bella belleza bellota bellotas berenjena beso besos bestia bicicleta bien bigote bigotes billetes billon billones binario bisiesto bisturi bits blanca blancas blanco blancos blando blandos bloques boca bocadillo boda bodas bohemia bola bolas boligrafo bolsa bolsas bolsillo bolsillos bomba bombas bombea bombero bombilla bombon bombones bonito bordado borde bordeada bordo boreal boreales borra bosque bota botas botella botones boxeo brasileña brasileño bravas brazo brazos brillante britanica britanico broma bruja brujas brujula buen buena buenas bueno bufanda buho burbujas burro busca buscador buscan buscar busqueda buzo byte caballero caballo caballos cabeza cabezas cable cables cabra cabras cacahuete cacao cachaza cactus cada cadaver cadaveres cadena caderas caduca cae caen caer cafe cafeina cafes caidos caja calabaza calabazas calamar calamares calavera calcetin calcula caldo calido caliente califato caliz calle callejero calles calma calor calorias calzado cama camara camarera cambia cambiado cambiar cambio caminante camino camisa campana campeon campeona campo canal canales canarias canario canasta cancer cancion canciones canela cangrejo canguro caniche cansada canta cantan cantando cantante cantar cantaros cantidad canto cantos canutas capa capacidad caparazon capas capital capitales capitan capitulo capitulos captura cara caracoles caracter caramelo caramelos caras carbono carcel carga cargar carnaval carne caro carrera carreras carretera carro cartas cartel carteles cartuchos casa casada casado casaron casas casco casi casillas casino caso castigo castillo catalan catalana catalanes cataratas catedral catorce caudaloso causa cautivo cava cavidades cayo caza caña cañon cebada cebolla cedro cejas celebra celebran celebro celeste celtibera celula celulas cena cenizas cent centimos central centro ceramica cerca cercano cerdo cerdos cereal cerebro cerebros cero ceros cerrada cerrados cerrar cerro cerros cerveza ces cesta chacal champan chan chandal chef chefs chica chicas chicle chicles chico chicos chihuahua chileno china chino chinos chips chispa chocolate chorlito chota chufa chupa churros cicatriz ciclista ciclope ciegas ciego ciegos cielo cien ciencia ciencias ciento cientos cierra ciervo cifra cifras cinco cine cintas circular circulo circulos cirujano cisne cita citas ciudad ciudades civil clan claras claro clase clasica clasico clave clavo clientes clip clorofila club clubes cobarde cobayas cobrar cobre coche coches cocida cocidas cocido cocidos cocina cocinera coco cocodrilo cocteles codigo codos coger cojo col cola colada colas colchones cole colegio colgadas colgado colibri colmena colmillos colonia color colores columna coma comarca combate combates come comedia comemos comen comer comercial comes cometa comic comida comido comiendo como comparte comparten compartir compas compañero compañia compite compiten completa completo compra comprar compras compro comprobar compuesta compuso comun comuneros comunica comunidad con concha concierto conde condenado condicion conduce conductor conejo conejos conexion congela conmigo cono conocen conoci conocida conocido conquista conquisto conseguir consiguio consistia consola consolas construir construye construyo contactos contando contar contaron contenido contento contigo contra contraria contrario control controla convierte convirtio copa copia copla coral corazon corazones corcel corderos coreana coreano corner coronada coronel corono corre correcta correcto corredor correo correos correr corriente corta cortado cortas corte corteza corto cortos cosa cosas coser cosmico costa costura cotilleo cotilleos crea creacion creada creado creador creadores crearon crece crecen crecer cree creia crema creo cresta cria criada crianza crias criatura criaturas crimen crimenes criminal crio crisis cristal cristiano critica cronicas crudo cruz cruza cruzada cruzan cuadrada cuadrado cuadrados cuadro cuadros cuajada cual cuando cuantas cuanto cuantos cuarto cuartos cuatro cubierto cubismo cubista cubo cubos cubre cuchara cuchillo cuela cuelga cuello cuenta cuentan cuentas cuente cuento cuentos cuerda cuerdas cuernos cuerpo cuervos cuesta cuestan cuestas cueva cuida cuidado culpa culto cultura culturas cuna cupulas cura curado curar curiosos curso cuya cuyas cuyo dado dados dalmatas dama dan danes dar data datos daño debajo debate debe deben debutar debuto decada decadas decia decima decimales decir dedica dedo dedos defender defendio defensa defiende degradado deja dejando dejar dejaste dejo del delante delantera delfin delfines delgado delicias della demas demasiado demonio demostrar denso dentista dentistas dentro deporte deportes deportiva deportivo derbi derecha derecho derechos derrite derrotado des desayuno descansar descanso descarga descifrar describe descrita descrito descubre descubrio descuento desde deseo deseos deshielo desierto desnuda despacio despega despues destaco destilado destino destruyo detective detras devorando dia diabetes diablo diamantes diametro diana diaria diario dias dibujo dibujos dice dicen dicho dichos diciembre dictador diente dientes dieresis dieron dieta diez diferente digestivo digital dijeron dijo diminutas diminuto dinamita dinastia dinero dio dios diosa dioses dioxido diptongo directo director directora directos dirige dirigio disco discos discurso diseñador diseño distancia distintas distintos distraido dividido dividir divisible division doble doce doctor documento dolor domestico domicilio domingo dominio domino don donde dorada dorado dorados dormido dormir dos dragon drama duende duerme duermen dueña dueño dulce duo dura duran durante durar dure durmiente duro echa echamos echar economica edad edicion edificio edificios editar egipcia egipcio egipcios eje ejecucion ejemplo ejercito electrica electrico elefante elefantes elegido elemento elementos elevado elfo elfos ella ellas ellos embarazo emite emociona emociones empapado empate emperador empezar empezaron empezo empieza empiezan empleados emplumada empresa enamora enamorada enamore enano encabezo encajan encajar encanta encantan enchufe enchufes encima encinas encogido encontro encuentra enemigo enemigos energia enero enfado enfrento engañar engaño enorme enormes ensayo enseña enseñar entera enterado enteras entero entra entraba entrada entradas entran entrar entre entrega entrena entrenar entro enviar envio envios envuelta episodio episodios epoca epopeya equipo equipos equivoca era eran eres erizo erizos ero esa escala escalera escalones escamas escancia escandalo escena escoba escoces esconde esconden esconder escondida escribe escriben escribia escribio escribir escrita escrito escritor escritura escuchado escudo escuela escultura esdrujula ese esfera esgrima eslogan esmalte eso espacial espacio espacios espada espadas espalda espartano esparto español española españolas españoles especia especies espejo espera esperanza espeso espiritu espiritus esplendor espolon esposa esposas espuma espumoso esquina esta estaba estacion estadio estan estandar estar estas este esterlina estilo estomago estos estoy estrecha estrecho estrella estrellas estreno estribo estudia estudio estudios estuvo etapa eterno eucalipto euro europea euros evento evolucion exhausto exilio existido exito exitos exorcista experto explico explora explotan expresion expulsar extra extremo fabrica fabricar fabrico facil falda faldas falso falta faltar familia familias famosa famosas famoso famosos fantasma fantasmas faraon faraones farmacia fase fatal fauno favorita favorito fax fea felino feliz femenina femenino femur fenix fenomeno feo feroz ficha fichas fideo fideos fiel fiesta fifa figura figurita fijo filo filosofal filtro filtros fin final finales fine fingir firmo fisico flaca flamenco flamencos flauta flautista flecha flechas flecos flexible flor flores flota fobia folio fondo fonografo fontanero forense forjo forma formado forman formar formas formato formo formula fortuna forzosos fosiles foto fotos fraccion frances francesa francesas franceses franja franjas frase fregona frente fresa fresas fria frio frita fritas frito fritos frontera fruta fruto frutos fue fuego fuente fuera fueron fuerte fuerza fuga fugaces funcion funciona funcionar funda fundacion fundada fundado fundador fundaron fundido fundo funeral futbol futuro gabardina gafas gala galaxia galaxias galerias galgo gallega gallegas gallego galletas gallina galo galones gana ganado ganadores ganar ganaron ganchitos gano garaje garbanzo garza gas gaseosa gaseoso gasolina gasta gastar gata gato gatos gavilanes gaviota gaviotas gazpacho geiseres gel gemelas gemelos general genero genes genial gente geo gigante gigantes gimnasia ginebra gira giran girar girasoles gitano global globo globos globulos gloria goberno gol goleador goles golf golpe golpea golpes goma gorda gordo gorgonas gorila gorras gorrion gorro gota grababa grabo gracias graciosa grado grados grafico gramatica gramo gramos gran granadino grande grandes granito granja granjero grano gratis grave gravedad green griega griego griegos gripe gris grises grito gruesa grupo grupos gruta guacamole guante guantes guarda guardaban guardados guardan guardar guardia guardian guepardo guerra guerreras guerreros guia guiando guinda guisante guitarra gusano gusanos gusta gustan gustas gusto haba haber habia habil habitat habla hablaba hablada hablamos hablan hablando hablantes hablar hace hacen hacer haces hacia hacian haciendo hada hambre hamster hamsteres han harto has hasta hay haya hazaña hecha hechicera hecho hechos helada helado helecho helice hembras hemos heno herencia heridas hermana hermanas hermano hermanos heroe herrero hervir hexagono hiberna hibernan hicieron hielo hierba hierbas hierro hierve higado hija hijo hijos hilo himno hipoteca historia historico hizo hogar hoguera hoja hojaldre hojas hola holandes hombre hombres hombro hongos honor hora horarios horas horchata hormiga hormigas hormonas horno hospital hotel hoteles hoy hoyo hoyos hubo hueco huele huellas huerfana hueso huesos huevo huevos humana humanas humanidad humano humanos humo humor hunde hundio hungaro huron huso husos huye iban iberica iberico idea ideal ideas idioma idiomas idolo igual iguales imagen imagenes imita imperial imperio importa imposible impostor imprenta impuesto inauguro inca incas incendio incendios inclinada incluye increible indecente indica indomable infancia infantil infinito infinitos infla infusion ingeniero ingles inglesa ingleses iniciales insecto insectos inspira inspiro instituto insulina intacta intenta intentan intentar internado intimos invasores inventada inventado invento inventor inventora inventos invierno invitado iria irlandes irlandesa isla islas isotonica italiana italianas italiano items izquierda izquierdo jamon japones japonesa japonesas japoneses jaque jardin jardinero jardines jarra jazz jefe jesuitas jinete jirafa jornada joroba jorobada jorobado joven jovenes joya judios juega juegan juego juegos juez jugaba jugado jugador jugadores jugando jugar jugo juguete juguetes jugueton juicio juicios julio jungla junta juntan juntas junto juntos justicia justo juvenil juzgado laberinto labios labrador lado lados ladrador ladrillo ladron ladrones lago lagos lagrimas lampara lana lanza lanzado lanzan lanzo larga largas largo largos las lasaña laser lata latas late latigo latin laurel lava leche lechera lechuza lee lees legal lego leguas legumbre lejano lejos lema lengua lenguaje lento leon leopardo les letal letra letras levanta levantar levanto ley leyenda leyendas leyes leña liberal libertad libre libro libros licor lider liebre liga ligar ligera ligero lima limite limon limpia lince lindos linea lineas liquida liquido lista listo literaria literario litro litros llama llamaba llamaban llamada llamado llaman llamar llamas llamo llana llanas llaves llega llegada llegado llegar llegaron llego llena llenas lleno llenos lleva llevan llevar llevo llora llorar llover llueve lluvia lobo loca locamente loco locuras logos logotipo logotipos lombrices lona longitud loro loros los luces lucha luchan lucharon lucho luego lugar lugares lujo luna lunas lunes lupulo luz macho machos madera madrastra madre madrileña madrileño madrina madruga madrugada madrugar maduro maestro magia magica magicas magico mago magos maillot maiz maja mal mala malagueño malas maldito malo malos mama mamifero mamiferos manager manchas manchego mandar mandarin mando manga mangas manitas mano manos mansion mantiene manzana manzanas mapa mapache mapas maquina maquinas mar maraton maravilla marca marcado marcador marcas marcial marcianas marco mareas margarita mariachis marina marinado marinero marino mariposa marmol marques marquesa marsupial martillo marzo mas masa mascara mascaras mascota mascotas masculina masculino mastil mate materia materna mates mato mausoleo maxima maximo maya mayas mayo mayor mayores mayoria mayuscula mañana mecanica medallas media mediano medico medicos medida medidas medieval medio medir medusa mejillas mejor mejorada mejores melena melon memoria menciona meninas menor menos mensajes menta mental mente menu menudo menus mercurio merengada merluza mes mesa meses metal metodo metro metros mexicana mexicano mezcla mezclando mezquita mia mide miden miedo miel miembro miembros mientras mil miles militar militares milla millon millones mineral minerales minifalda minima minimo minuscula minuto minutos mir mira miran mirando mirar mires misma mismas mismo misterio mitad mito mitologia mitos mochila moda modelo moderno modernos modo mofletes moho moja mojado mojan molestar molido momento momia mona moneda monedas mongol monja monocromo monstruo monstruos montar montaña montañas monte montes monumento morada moradas morado mordedor mordida mordio morir mortales mosca moscas mosquitos mostraba motor motos mover movil moviles movilidad mucha muchas mucho muchos muebles muelas muere muero muerta muerte muerto muertos mueve mujer mujeres mundial mundo mundos municipio muralla murallas murieron murio mus musculo musculos museo musica musical musicales musico musicos musulman musulmana muy muñeca muñeco muñecos nace nacen nacer nacida nacido nacidos naciente nacieron nacio nacion nacional nada nadador nadar nadie naranja naranjas narices nariz narra narrativa nata natacion nativos natural naturales navajas nave navegante navegar nazari necesita necesitan necesitas necios negativa negativo negocio negra negras negro negros nen nenufares nervios neurona neuronas nieto nieve nieves ningun ninguna ninots nitrogeno nivel niña niño niños nobles noche noches nocturna nocturno nomadas nombre nombres nordica nordico nordicos normal norte noruego nos nosotros nota notan notario notas noticias novela noventas novia noviembre novillos novio nube nubes nuclear nucleares nudos nuestra nuestras nuestro nuestros nueva nueve nuevo nuevos numero numeros nunca objeto objetos obra obras obtener obtiene oca oceano oceanos ocho octavo octubre ocupa odia odisea oeste offset oficial oficina oficio oficios ogro oido oidos oir ojo ojos ola olas olfato olimpica olimpico olimpicos oliva olivo olla olmo olvidado olvide once onda ondas opera operacion operar operativo opuestas oracion orden ordenador oreja orejas orfanato orfebre organiza organo orientan origen original orillas orina oro oros orquesta orquidea oruga oscura oscuras oscuridad oscuro oso osos otoño otra otras otro otros ovalado oveja ovejas ovillo ovni oxigeno oye oyen paciencia padre padres padrino paella pagar pagas pagina paginas pais paises paja pajaro pajaros palabra palabras palacio palo pan panda pandas pandemia pandilla pantalla pantallas pantalon papel papilas paquete par para paraguas paralelas parar parchis parda pardo parece parecen paredes pareja parejas pares parpado parque parques parte partes partida partidas partido partidos partio partir pasa pasado pasajero pasajeros pasan pasar paseando pasear paseo paso pasos pasta pasteles pastilla pastor pastores pata patas patata patatas patente patentes patento patito pato patron payas payaso paz pecera peces pecho pedestal pedir pega pegados pegamento pegar pego peine pelea pelicula peliculas peligro peligrosa pelirrojo pellas pelo pelota peluche peludo pena penalti penaltis peninsula pensador peor pepino pequeña pequeñas pequeño pequeños pera peras perche percusion perder perdida perdido perdio perdon perdone peregrino perenne perezoso perfecto perfil perfuma perfume periodica perla permite pero perpetua perra perro perros persa persigue persiguen persona personaje personal personas pertenece pertiga pesa pesaba pesado pesar pescado pescador pescar peseta pesetas peso pestañas peste pez pianista piano pianos picada picado pican picante picaresca picas pico pide pido pie piedra piedras piel piensa pierde pierna piernas pies pieza piezas pijama pila pilas piloto pimenton pimiento pinceles pincha pinchos pinguino pinguinos pino pinta pintado pintar pinto pintor pintores pintura pinzas pionera pipa piramide piramides pirata piratas pisar piscina piso pisos pista pistas pistola pixeles pizza piña placas plana planeta planetas plano planos planta plantas planton plastico plata platano platanos plato platos playa plaza pluma plumas plural poblada poblado pocas poco pocos poder poderes podian podra poema poemas poeta polaco polar polares polemica policia poliester poligono polio politica pollo polo polonio polos polvo polvora pone poner ponia pop popular por porque portatil porteria portero portugues posesivo posible posicion postiza potencia practica precio pregunta preguntar preguntas pregunto prejuicio premio premios prenda prepara presenta presento preserve presion primavera primer primera primeras primero primeros primo primos princesa principal principe principio prision problema proclama prodigio produce producen producto productor productos profesion profesor profundo programa programas pronombre propia propias propio proposito propuso prorroga protector protege protegen proteger protegida provincia provoca proyecto prueba pruebas psicologo puas publica publico publicos pueblo puede pueden puedes puedo puente puerta puertas puerto puertos puesto pulmones pulpo pulpos punta puntas punto puntos pura puro puso puzles que queda quedar quedas quedo quema queratina querer quesitos queso quien quiere quieres quiero quieto quimica quimico quinta quinto quirofano rabia racha radio rae ragu raices raiz raja ramas rana rapida rapido raqueta ras rastro rata ratas raton raya rayas rayo rayos raza razas razon razones real reales realidad rebajado rebaño rebelde receta recetar recien reciente recoge reconoce record recordar records recorre recorrido recto rectos recuerda recupero red redes redonda redondas redondo refran refresca refresco regadera regalado regalo regalos regimen reglas regresa rehuso reina reinar reino religiosa reliquias rellena rellenas relleno reloj relojes remaches renace renacido rendicion repara reparte repartia reparto repente repite reposo reptil reptiles republica rescata rescatar reserva reservas resistio resolver respiran respirar resta restos resuelve resultado retiro reto retorno retos reunir reventado reves rey reyes rica rico ricos rie rien riesgos rio rios risa ritmo rival rizado robar robaron roble robo robot robots roca rocas rodada roedor roedores roja rojas rojiza rojo rojos romana romanas romano romanos romantico rombo rompe rompio ron ronronean ropa rosa roscon rose rotas rotos rubia rubio rueda ruedas rugby ruiseñor rule rusa ruso ruta rutas sabe saber sabiduria sable saborean saca sacar sacaran saga sagas sagrada sal sala salada sale salen salga salida salio salir salon salsa salta saltan saltando saltar salto saltos salud salvaje samurai samurais sangre sapo saque saquean sarten satelite satelites savia sean seca seco secreta secreto secretos secuoya seda sede sedes seguidas seguido seguidos segun segunda segundo segundos seguridad seguro seis seleccion sello sellos selva semana semanas semillas sentado sentido separa separado separan septimo sepultada ser sera seres serie series serpiente serrano servicio sevillano sexto sexual señal señor señora señoritas sheriff siberiano sido sidra siempre siendo sienta siente siento siete sigla siglas siglo siglos significa signo sigue siguen silaba silabas silencio silla sillones silueta simbolo simbolos simple sin sino sinonimo sinopsis sintetico sirena sirenas sirve sirven sistema sistemas sitio sitios situacion sobra sobre sobrevive social sociales sociedad sodio sofa soja sol sola solar soldado soldados soledad solida solista solitario solo solucion sombra sombrero sombreros somos son sonando sone soneto sonido sonidos sonreir sonrie sonriente sonrisa sopa sopla soporte sordo sorpresa sos soy stand suave sube subir submarino sucedio sudan sudor sueca sueco suela suelas suele suelen suelo suelta suena suenan suenen suerte suertes sueña sueño sueños sufrieron suizo sujeto suma suman sumiller superar sur surf sus tabla tablero tablones tacon tal talisman talla tallas taller talon talones tamaño tambien tambor tan tango tanques tanto tarda tardan tardas tarde tardo tarjeta tatami tazas teatro teclado teclas tejado tejos tela tele telefono telegrama tema templo temporada temprano tener tengo tenia tenian tenis teorema teoria tequila tercer tercera tercero termina terminada terminan termino termo terremoto terrestre tesoro texto tiburon tiburones tiempo tiempos tienda tiendas tiene tienen tienes tierra tierras tigre tilde tinta tinto tio tipica tipicas tipico tipo tipos tira tirado tirar tiras tiro titanes titulado titulo titulos tiza toalla toca tocaba tocar toda todas todo todos toma tomaban toman tomate toneladas toneles tonto tontos toque torneo tornillo torno toro toros torpe torre tortilla tortuga tortugas tortura tostada total trabaja trabajar trabajo trabajos tradicion traduce traductor trae trafico tragedia traidor traje tramos trampa trampas tranquilo tranvia tranvias trapo tras traslado trata tratado traves travieso trece trecho tregua tren trenes tres triangulo trigo triple triste triunfo trompa trompeta tronco troncos trono tronos tropas tropical trozo trozos trueno truhan tuberias tubo tuesta tumba tumbado turco turismo tus tuvo tuyo ultima ultimo una unas une unia unica unico unicornio unidad unidades unidas uniforme unio universal universo uno unos urbano uruguayo usa usaba usaban usada usadas usado usamos usan usar usaron uso utensilio utiles uva uvas uña uñas vaca vacio vacuna vagabundo vale valen valia valiente valla vallas valor vampiro van vapor vaquero vaqueros vara variado variados varias varios varita vas vasca vascas vasco vascos vaso veces vecino vecinos vela velas velcro vellocino velocidad ven vencido vencio vende vender vendido vendiendo vendio venenosa venga vengador venganza venian venir venta ventana ver vera verano verbo verbos verdad verde verdes verdura verduras verguenza verme vermut version versiones verso versos vertebras vertical ves vestida vestido vestidos vez viaja viajan viajar viaje viajes viajo victoria vida vidas video videos vidrio viejo viene vienen vienes viento vientre vigila villano villanos vinagre vino vinos vio violin violines vip viral virgen virtual virtuales viruela virus vis visigodo visigodos visitas vista viste vitamina viva vive viven vivia vivian vivio vivir vivo vivos vocal vocales voces volador voladora voladoras volando volante volar volcan volcanes volumen volver vomitar vos votaron voto voy voz vuela vuelcos vuelo vuelta vuelve vuelven vuelves vuestra yogur yute zanahoria zapatero zapato zapatos zarpa zombis zona zonas zoo zorro zumbidos zumo".split(" "),
+  FREQ:"AAAAAAAAAAAAEEEEEEEEEEEEOOOOOOOOOIIIIIIUUUUSSSSSSRRRRRRNNNNNNLLLLLDDDDDCCCCTTTTMMMPPPBBGGVYQHFZJÑX"};
+PAL.comun=new Set(PAL.COMUN);
+KIND[PALM]="txt";MK[PALM]="Letras";EICON[PALM]="🔠";ICON[PALM]=`<span class="eic" aria-hidden="true">🔠</span>`;
+HOWTO[PALM]="Salen 9 letras: toca las letras en el móvil para formar la palabra más larga que puedas (no valen nombres propios y las tildes no cuentan). 3 letras = 1 punto y cada letra más suma 1. ¡La más larga de todos se lleva +3, y si llegas a la palabra escondida, +2!";
+MECDESC[PALM]="Forma la palabra más larga";
+// minúsculas sin tildes, pero con ñ
+function palNorm(w){return String(w||"").toLowerCase().replace(/ñ/g,"\u0001").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/\u0001/g,"ñ").replace(/[^a-zñ]/g,"")}
+function palLoad(){return PAL.p||(PAL.p=fetch("palabras.txt").then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}).then(t=>{
+  const out=[];let prev="";for(const l of t.split("\n")){if(!l)continue;const k=l.charCodeAt(0)-48;const w=prev.slice(0,k)+l.slice(1);out.push(w);prev=w}
+  PAL.dic=out;PAL.set=new Set(out);return out}).catch(e=>{PAL.p=null;throw e}))}
+const palCnt=w=>{const c={};for(const ch of w)c[ch]=(c[ch]||0)+1;return c};
+function palFits(w,letters){const c=palCnt(letters);for(const ch of w){if(!c[ch])return false;c[ch]--}return true}
+// todas las palabras que salen con esas letras, de más larga a más corta (las conocidas primero)
+function palSolve(letters){if(!PAL.dic)return [];const c0=palCnt(letters);const out=[];
+  for(const w of PAL.dic){if(w.length>letters.length)continue;const c=Object.assign({},c0);let ok=true;for(const ch of w){if(!c[ch]){ok=false;break}c[ch]--}if(ok)out.push(w)}
+  return out.sort((a,b)=>b.length-a.length||(PAL.comun.has(b)?1:0)-(PAL.comun.has(a)?1:0)||a.localeCompare(b,"es"))}
+// 9 letras a partir de una palabra conocida de 7 a 9 letras (así siempre hay una buena), sin repetir entre partidas
+function palCard(){const used=new Set(store.get("rp3_pal",[]));let pool=PAL.COMUN.filter(w=>w.length>=7&&w.length<=9&&!used.has(w));
+  if(pool.length<20){store.set("rp3_pal",[]);pool=PAL.COMUN.filter(w=>w.length>=7&&w.length<=9)}
+  const t=pool[Math.floor(Math.random()*pool.length)];const l=t.split("");const V="aeiou";
+  while(l.length<9){const nv=l.filter(x=>V.includes(x)).length;let ch;
+    do{ch=palNorm(PAL.FREQ[Math.floor(Math.random()*PAL.FREQ.length)])}while((nv<3&&!V.includes(ch))||(nv>=5&&V.includes(ch))||(ch==="ñ"&&l.includes("ñ")));l.push(ch)}
+  let mix=shuffle(l.slice());for(let k=0;k<20&&mix.join("").includes(t.slice(0,4));k++)mix=shuffle(l.slice());
+  store.set("rp3_pal",[...used,t].slice(-400));
+  return {R:{n:900000+Math.floor(Math.random()*99999),tema:"🔠 La palabra más larga",mec:PALM,cat:"lenguaje",pal:1,ins:"Forma con estas letras la palabra más larga que puedas. Cada letra se usa una vez. ¡Cuantas más letras, más puntos!",
+    rows:[{q:"Tu palabra",letters:mix.join(" ").toUpperCase()}],tiles:mix.map(x=>x.toUpperCase())},S:{w:[t.toUpperCase()],pal:1,best:null,max:null}}}
+// ¿vale la palabra? → {w, ok, n, why}
+function palEval(R,w){w=palNorm(w);const L=palNorm((R.tiles||[]).join(""));
+  if(!w)return {w,ok:false,n:0,why:"Sin palabra"};
+  if(!palFits(w,L))return {w,ok:false,n:w.length,why:"Usa letras que no están"};
+  if(w.length<3)return {w,ok:false,n:w.length,why:"Tiene que tener 3 letras o más"};
+  if(PAL.set&&!PAL.set.has(w))return {w,ok:false,n:w.length,why:"No está en el diccionario"};
+  return {w,ok:true,n:w.length,why:""}}
+const palPts=n=>Math.max(1,n-2);
+// ---- encaje en el motor del juego ----
+const hitsOf0_pal=hitsOf;
+hitsOf=function(R,S,a,ex){if(!(R&&R.pal))return hitsOf0_pal.apply(this,arguments);const ev=palEval(R,Array.isArray(a)?a[0]:"");PAL.last=ev;return [ev.ok]};
+const score0_pal=score;
+score=function(o){const R=o&&o.R;if(!(R&&R.pal))return score0_pal.apply(this,arguments);
+  const ev=PAL.last||{ok:false,n:0,why:""};PAL.last=null;const br=[];let t=0;
+  if(ev.ok){t=palPts(ev.n);br.push([`🔠 «${ev.w.toUpperCase()}»: ${ev.n} letras`,t]);
+    const best=H.palBest||0;if(ev.n>=best&&best>0){t+=3;br.push(["🏆 ¡La palabra más larga de la sala!",3])}
+    const S=H.cards[H.ri]&&H.cards[H.ri].S;if(S&&S.w&&ev.n>=S.w[0].length){t+=2;br.push([ev.w===palNorm(S.w[0])?"🤯 ¡Has encontrado la palabra escondida!":"🤯 ¡Tan larga como la palabra escondida!",2])}}
+  else br.push([ev.w?`🔠 «${ev.w.toUpperCase()}» no vale: ${ev.why.toLowerCase()}`:"🔠 Sin palabra",0]);
+  const win=ev.ok&&ev.n>=(H.palBest||99);
+  if(o.doble){if(win){br.push(["Doble o nada ×2",t]);t*=2}else{br.push(["Doble o nada: no era la más larga",REGLAS.DOBLE_FALLO-t]);t=REGLAS.DOBLE_FALLO}}
+  if(o.sorp&&t>0){br.push(["Tarjeta sorpresa ×2",t]);t*=2}
+  return {t,pleno:false,streak:o.streakBefore,br}};
+const reveal0_pal=reveal;
+reveal=function(){const cur=H.cards&&H.cards[H.ri];if(!(H.phase==="q"&&cur&&cur.R.pal))return reveal0_pal.apply(this,arguments);
+  const R=cur.R,S=cur.S;const sol=palSolve(palNorm(R.tiles.join("")));const hid=palNorm(S.w[0]);S.max=sol.length?sol[0].length:null;S.best=sol.filter(w=>w!==hid).slice(0,5).map(w=>w.toUpperCase());
+  if(!PAL.dic)S.nodic=1;
+  H.palBest=0;activeIds().forEach(id=>{const an=H.ans[id];if(!an||an.skip)return;const ev=palEval(R,(an.a||[])[0]);if(ev.ok)H.palBest=Math.max(H.palBest,ev.n)});
+  const r=reveal0_pal.apply(this,arguments);
+  try{Object.keys(H.res||{}).forEach(id=>{const x=H.res[id];const an=H.ans[id];if(!x||x.sk||!an)return;const ev=palEval(R,(an.a||[])[0]);x.pw=ev.w.toUpperCase();x.pv=ev.ok?1:0;x.pr=ev.why;x.pn=ev.n});pub();renderHost()}catch(e){console.error(e)}
+  return r};
+// cartel en la pantalla grande: las 9 letras en fichas
+const cardBody0_pal=cardBody;
+cardBody=function(R){if(!(R&&R.pal))return cardBody0_pal.apply(this,arguments);
+  return `<div class="paltiles">${R.tiles.map((c,i)=>`<span class="ptl" style="animation-delay:${i*.08}s">${esc(c)}</span>`).join("")}</div>
+    <p class="palrul">3 letras = 1 punto · cada letra más, +1 · la más larga de la sala, <b>+3</b></p>`};
+const solBody0_pal=solBody;
+solBody=function(R,S,counts,n,who){if(!(R&&R.pal))return solBody0_pal.apply(this,arguments);
+  const ids=H.order.filter(id=>H.res[id]&&!H.res[id].sk&&H.res[id].pw!=null).sort((a,b)=>(H.res[b].pv-H.res[a].pv)||(H.res[b].pn-H.res[a].pn));
+  const mine=ids.map(id=>{const p=H.players[id],x=H.res[id];return `<div class="it ${x.pv?"ok":"ko"}">${avc(p.av,p.bg,"wav")}<span class="t"><b>${esc(p.name)}</b> · ${x.pw?`«${esc(x.pw)}»`:"—"} <small class="muted">${x.pv?`${x.pn} letras`:esc(x.pr)}</small></span><span class="chk">${x.pv?"✓":"✗"}</span></div>`}).join("")||'<p class="muted">Nadie ha formado palabra.</p>';
+  const best=`<span class="pbest top">${esc(S.w[0])} <small>${S.w[0].length}</small></span>`+(S.best||[]).map(w=>`<span class="pbest">${esc(w)} <small>${w.length}</small></span>`).join("");
+  return `<div class="paltiles sm">${R.tiles.map(c=>`<span class="ptl">${esc(c)}</span>`).join("")}</div><div class="palsol"><div><p class="kicker">Vuestras palabras</p><div class="sol">${mine}</div></div>
+    <div><p class="kicker">La palabra escondida y otras largas</p><div class="pbests">${best||'<span class="muted">—</span>'}</div>${S.nodic?'<p class="muted">(No se ha podido cargar el diccionario: solo se han comprobado las letras.)</p>':""}</div></div>`};
+// en la tabla de resultados, la palabra de cada uno
+const resGrid0_pal=resGrid;
+resGrid=function(R){let h=resGrid0_pal.apply(this,arguments);if(!(R&&R.pal)||!h)return h;
+  try{H.order.forEach(id=>{const x=H.res[id];const p=H.players[id];if(!x||x.sk||x.pw==null||!p)return;const k=`<b class="rn">${esc(p.name)}</b><span class="rl">`;const i=h.indexOf(k);if(i<0)return;const j=h.indexOf("</span>",i+k.length);
+    h=h.slice(0,i+k.length)+(x.pv?`«${esc(x.pw)}» · ${x.pn}`:x.pw?`«${esc(x.pw)}» no vale`:"Sin palabra")+h.slice(j)})}catch(e){}return h};
+// el comodín «Pista» no da la palabra: dice cuántas letras tiene la mejor y cómo empieza; «Público» dice hasta cuántas letras llevan los demás
+const trucoMsg0_pal=trucoMsg;
+trucoMsg=function(pid,m){const cur=H.cards&&H.cards[H.ri];if(!(cur&&cur.R.pal&&m&&(m.k==="pista"||m.k==="pub")))return trucoMsg0_pal.apply(this,arguments);
+  const p=H.players[pid];if(H.phase!=="q"||H.paused||!p||m.r!==H.ri+1||m.g!==H.game||H.done[pid]!=null||!activeIds().includes(pid))return;const base={t:m.k,g:H.game,r:H.ri+1};
+  if(m.k==="pista"){if(p.pistaUsed)return;const sol=palSolve(palNorm(cur.R.tiles.join("")));const w=(sol.find(x=>PAL.comun.has(x))||sol[0]||cur.S.w[0]).toUpperCase();
+    p.pistaUsed=true;priv(pid,Object.assign(base,{pal:`💡 Pista: hay una palabra de ${w.length} letras que empieza por «${w.slice(0,2)}…».`}));pub();return}
+  if(p.pubUsed)return;const L=H.order.filter(id=>id!==pid&&H.ans[id]&&!H.ans[id].skip).map(id=>palNorm((H.ans[id].a||[])[0]).length).filter(n=>n>0);
+  if(!L.length){priv(pid,Object.assign(base,{none:1}));return}
+  p.pubUsed=true;priv(pid,Object.assign(base,{pal:`👥 El público: ${L.length===1?"1 persona lleva":`${L.length} personas llevan`} palabras de hasta ${Math.max(...L)} letras.`}));pub()};
+const onPriv0_pal=onPriv;
+onPriv=function(m){const s=J.state;if(m&&m.pal&&s&&s.phase==="q"&&s.card&&s.card.pal&&m.g===s.g&&m.r===s.r){const d=draft();if(m.t==="pista")d.hint=m.pal;else{d.pubMsg=m.pal;d.pub=null}
+  saveDrafts();if(!d.fin){clearInterval(J.tick);renderChallenge(s)}return}return onPriv0_pal.apply(this,arguments)};
+// en el móvil: fichas para tocar
+const renderChallenge0_pal=renderChallenge;
+renderChallenge=function(s){const r=renderChallenge0_pal.apply(this,arguments);try{const R=s&&s.card;if(R&&R.pal)palUI(s)}catch(e){console.error(e)}return r};
+function palUI(s){const R=s.card;const d=draft();if(d.fin)return;const b=document.getElementById("body");if(!b)return;
+  if(!Array.isArray(d.pi))d.pi=[];
+  // si la palabra guardada no cuadra con las fichas (p. ej. viene de una pista antigua), se rehace
+  if(palNorm(d.a[0])!==palNorm(d.pi.map(i=>R.tiles[i]).join("")))d.pi=[];
+  const draw=()=>{const w=d.pi.map(i=>R.tiles[i]).join("");d.a[0]=w;
+    b.innerHTML=`<div class="palw" aria-live="polite">${w?w.split("").map(c=>`<span class="ptl on">${esc(c)}</span>`).join(""):'<span class="muted">Toca las letras…</span>'}</div>
+      <p class="palc">${w.length?`${w.length} ${w.length===1?"letra":"letras"}${w.length>=3?` · si vale, ${palPts(w.length)} ${palPts(w.length)===1?"punto":"puntos"}`:""}`:"&nbsp;"}</p>
+      <div class="paltiles pmv">${R.tiles.map((c,i)=>`<button type="button" class="ptl" data-t="${i}" ${d.pi.includes(i)?"disabled":""}>${esc(c)}</button>`).join("")}</div>
+      <div class="row" style="justify-content:center;gap:8px"><button type="button" class="btn ghost" id="palb" ${w?"":"disabled"}>⌫ Borrar letra</button><button type="button" class="btn ghost" id="palx" ${w?"":"disabled"}>🗑️ Empezar de nuevo</button></div>`;
+    const sb=document.getElementById("send");if(sb)sb.textContent=w.length>=3?`Enviar «${w}»`:"Enviar";
+    const dq=document.querySelector("#dob small");if(dq)dq.textContent="Si tu palabra es la más larga de la sala, vale el doble; si no, −2.";
+    b.querySelectorAll("[data-t]").forEach(x=>x.onclick=e=>{e.stopPropagation();const i=+x.dataset.t;if(d.pi.includes(i))return;d.pi.push(i);ch()});
+    const bb=document.getElementById("palb");if(bb)bb.onclick=e=>{e.stopPropagation();d.pi.pop();ch()};
+    const bx=document.getElementById("palx");if(bx)bx.onclick=e=>{e.stopPropagation();d.pi=[];ch()}};
+  const ch=()=>{draw();saveDrafts();clearTimeout(J.deb);J.deb=setTimeout(()=>sendAns(false),400);try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}};
+  draw()}
+// en el móvil, al corregir: tu palabra y las mejores
+const renderCorrection0_pal=renderCorrection;
+renderCorrection=function(s){const r=renderCorrection0_pal.apply(this,arguments);try{const R=s&&s.card;const x=(s.res||{})[J.pid];if(R&&R.pal&&s.sol){
+  const big=document.querySelector(".pin > p.big");if(big&&x&&!x.sk){big.className="big "+(x.pv?"res-ok":"res-bad");big.textContent=x.pv?`✓ «${x.pw}» vale`:x.pw?`✗ «${x.pw}» no vale`:"Sin palabra"}
+  const c=document.querySelector(".corr");if(c)c.innerHTML=`${x&&x.pw&&!x.pv?`<div><span class="mark n">✗</span><span class="t">${esc(x.pr)}</span></div>`:""}<div><span class="mark y">★</span><span class="t">La palabra escondida: <b>${esc(s.sol.w[0])}</b></span></div><div><span class="mark y">＋</span><span class="t">Otras largas: ${(s.sol.best||[]).slice(0,3).map(esc).join(", ")||"—"}</span></div>`}}catch(e){console.error(e)}return r};
+const howDemo0_pal=howDemo;
+howDemo=function(m){if(m!==PALM)return howDemo0_pal.apply(this,arguments);
+  return `<div class="hx" aria-hidden="true"><div class="let"><i>C</i><i>A</i><i>M</i><i>I</i><i>O</i><i>N</i><i>E</i><i>S</i><i>T</i></div><div class="typ">CAMIONES</div><div class="cap">Ejemplo en el móvil: 8 letras = 6 puntos</div><span class="fin" aria-hidden="true">👆</span></div>`};
+// ---- cuándo sale: una por partida (de 6 tarjetas o más); dos si la partida es larga y hay «Palabras y lenguaje» ----
+function palSpecial(i){return i===H.sorp||i===H.rel||i===H.duel||i===H.granI||i===H.pen||i===H.medley}
+const startGame0_pal=startGame;
+startGame=function(){startGame0_pal.apply(this,arguments);try{
+  if(!H.cards||H.phase!=="intro"||H.cards.length<6||H.palOff)return;
+  const want=H.cards.length>=14&&(H.cats||[]).includes("lenguaje")?2:1;const L=H.cards.length;let put=0;
+  for(let k=0;k<want;k++){const c=[];for(let i=1;i<L-1;i++){if(palSpecial(i)||H.cards[i].R.pal)continue;const nb=[H.cards[i-1],H.cards[i+1]].filter(Boolean);
+      if(nb.some(x=>x.R.pal||x.R.mec==="Letras desordenadas"))continue;{const x=H.cards[i].R;if(isMed(x)||x.yr||x.pin||x.map||x.medley||x.prog)continue}
+      const lo=Math.floor(L*k/want),hi=Math.floor(L*(k+1)/want);if(i<lo||i>=hi)continue;c.push(i)}
+    if(!c.length)continue;const i=c[Math.floor(Math.random()*c.length)];const o=H.cards[i].R.n;
+    store.set("rp3_usadas",store.get("rp3_usadas",[]).filter(x=>x!==o));H.cards[i]=palCard();put++}
+  if(put){palLoad().catch(()=>{});pub()}}catch(e){console.error(e)}};
+// antes de la tarjeta se asegura el diccionario; si no carga, se juega igual (solo se comprueban las letras) avisando
+const nextCard0_pal=nextCard;
+nextCard=async function(){const c=H.cards&&H.cards[H.ri+1];
+  if(c&&c.R.pal&&!PAL.dic&&!H.palWait){H.palWait=true;medLoading(true,"🔠 Preparando el diccionario…");
+    try{await Promise.race([palLoad(),new Promise((_,rj)=>setTimeout(()=>rj(new Error("tarda")),12000))])}catch(e){setTimeout(()=>chyPush("📡 No se ha podido cargar el diccionario: solo comprobaremos que uséis las letras"),400)}
+    H.palWait=false;medLoading(false)}
+  return nextCard0_pal.apply(this,arguments)};
+if(typeof HKEYS!=="undefined"&&!HKEYS.includes("palBest"))HKEYS.push("palBest");
+// estilos
+(()=>{const st=document.createElement("style");st.textContent=`
+.paltiles{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:10px 0}
+.paltiles .ptl,.palw .ptl{font-family:var(--display);font-weight:900;font-size:4.2em;width:1.35em;height:1.5em;display:grid;place-items:center;border-radius:14px;
+  background:linear-gradient(180deg,#fff7d6,#ffd66b);color:#2a1a3a;box-shadow:0 5px 0 #b8862a,0 0 22px rgba(255,194,61,.45);animation:pal-in .45s both}
+.paltiles.sm .ptl{font-size:1.6em;border-radius:9px;box-shadow:0 3px 0 #b8862a}
+@keyframes pal-in{from{transform:translateY(-30px) scale(.6);opacity:0}to{transform:none;opacity:1}}
+.palrul{text-align:center;font-weight:800;opacity:.85;margin:6px 0 0}
+.palsol{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;align-items:start}
+.palsol .sol{display:grid;gap:6px}.palsol .it{display:flex;align-items:center;gap:10px}
+.pbests{display:flex;flex-wrap:wrap;gap:8px}.pbest{font-family:var(--display);font-weight:900;font-size:1.25em;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.25);border-radius:10px;padding:.15em .5em}
+.pbest.top{background:var(--sun,#ffc23d);color:#2a1a3a;border-color:transparent}.pbest small{font-size:.65em;opacity:.7}
+.paltiles.pmv{gap:8px}.paltiles.pmv .ptl{font-size:1.9em;border:0;cursor:pointer;animation:none;touch-action:manipulation}
+.paltiles.pmv .ptl:disabled{opacity:.18;box-shadow:none;transform:scale(.9)}
+.palw{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;min-height:2.6em;align-items:center;padding:6px;border-radius:12px;background:rgba(255,255,255,.07);border:2px dashed rgba(255,255,255,.25)}
+.palw .ptl{font-size:1.35em;border-radius:8px;box-shadow:0 3px 0 #b8862a;animation:none}
+.palc{text-align:center;font-weight:900;margin:0}
+@media (max-width:700px){.palsol{grid-template-columns:1fr}}`;document.head.appendChild(st)})();
+/*/PAL_JS*/
 /* ================= Arranque ================= */
 const SALA=(P.get("sala")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,5);
 if(typeof mqtt==="undefined"){app.innerHTML='<p class="err" style="padding:20px">No se ha podido cargar el juego. Recarga la página.</p>'}

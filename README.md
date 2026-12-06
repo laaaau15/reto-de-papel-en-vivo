@@ -5,11 +5,13 @@ Juego de retos para grupos: cada ronda es una tarjeta de uno de los 14 tipos de 
 Web: https://laaaau15.github.io/reto-de-papel-en-vivo/
 
 - `index.html`: el juego completo.
-- `tarjetas.json`: la base de datos de tarjetas (3781, en 39 categorías), cada una con un nivel de dificultad: Familiar, Normal o Experto. El ordenador no repite tarjetas hasta haberlas jugado todas.
+- `tarjetas.json`: la base de datos de tarjetas (3958, en 40 categorías, con Matemáticas), cada una con un nivel de dificultad: Familiar, Normal o Experto. El ordenador no repite tarjetas hasta haberlas jugado todas.
 
 Puntuación: 1 punto por acierto, +2 por pleno, +1 «Rayo» si envías la tarjeta completa en el primer tercio del tiempo (5 s en las de una sola pregunta) y aciertas algo. Ordenar puntúa cada pareja seguida bien ordenada y en Acércate la opción de al lado vale medio punto, rachas de plenos (+1 / +2), «Doble o nada» una vez por partida, la última tarjeta (Gran Reto) vale ×3 y una tarjeta sorpresa (el Gran Reto, la sorpresa y el duelo caen siempre en tarjetas largas) vale ×2 con la mitad de tiempo. En partidas de 6 tarjetas o más hay una ronda relámpago: 4 preguntas rápidas que valen el doble.
 
 Trucos (una vez por partida cada uno): 💡 Pista, ⏭️ Saltar y 👥 Comodín del público. Además: duelo entre el primero y el último (el que más acierte roba 3 puntos), apuesta final en el Gran Reto y penaltis si hay empate al final.
+
+Prueba «La palabra más larga» (como en Cifras y letras): salen 9 letras y cada uno forma en el móvil la palabra más larga que pueda; el ordenador la comprueba con un diccionario (`palabras.txt`). Vale letras − 2, +3 la más larga de la sala y +2 si llega a la palabra escondida.
 
 Modos: todas las categorías, packs (Friki y ocio, Cultura general, Palabras y curiosidades, Familiar) o elegidas a mano; individual o por equipos (2 a 4); modo normal o supervivencia (3 vidas, gana el último en pie). Al final, repaso de las tarjetas más falladas y salón de la fama guardado en el ordenador.
 
