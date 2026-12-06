@@ -495,6 +495,33 @@ input::placeholder{color:rgba(255,255,255,.45)}
 
 .profav{font-size:64px;line-height:1;width:112px;height:112px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.08);border:3px solid var(--vi);box-shadow:0 0 24px rgba(178,107,255,.6);animation:popin .55s cubic-bezier(.3,1.6,.5,1) both}
 .m-Trivial{--mc:#ff9f43}
+.m-Cancion{--mc:#ff5fa2}.m-Escena{--mc:#46e3ff}
+.m-Cancion .ins,.m-Escena .ins{font-size:clamp(1.4rem,2.6vw,2.3rem)}
+.medq{display:flex;align-items:center;justify-content:center;gap:clamp(14px,3vw,40px);margin:4px 0 8px}
+.medq .vin{width:clamp(130px,30vh,320px);aspect-ratio:1;border-radius:50%;flex:none;display:grid;place-items:center;font-size:clamp(2rem,6vh,4.5rem);
+  background:radial-gradient(circle,#ff5fa2 0 17%,#14102b 18% 21%,#2a2252 22% 30%,#14102b 31% 40%,#2a2252 41% 50%,#14102b 51% 60%,#2a2252 61% 70%,#14102b 71%);
+  box-shadow:0 0 0 4px #ffffff22,0 0 40px #ff5fa255;animation:vinspin 2.4s linear infinite}
+.medq .vin.off{animation-play-state:paused;opacity:.6}
+@keyframes vinspin{to{transform:rotate(360deg)}}
+.medq .eqb{display:flex;align-items:flex-end;gap:8px;height:clamp(90px,22vh,240px)}
+.medq .eqb i{width:clamp(9px,1vw,16px);border-radius:6px;background:linear-gradient(#ffc23d,#ff5fa2);animation:eqb 1s ease-in-out infinite alternate;height:30%}
+.medq .eqb.off i{animation:none;height:12%}
+@keyframes eqb{0%{height:12%}100%{height:100%}}
+.medq .medtx{display:grid;gap:10px;justify-items:start;font-weight:900;font-size:clamp(1rem,1.6vw,1.5rem)}
+.medq .medtx .btn{font-size:.8em}
+.medq.scene{position:relative;margin:0 auto 8px;width:fit-content;max-width:100%}
+.medq.scene img{display:block;max-width:100%;height:clamp(180px,40vh,520px);width:auto;aspect-ratio:16/9;object-fit:cover;border-radius:18px;box-shadow:0 10px 40px #0008,0 0 0 3px #46e3ff55}
+.medq.scene .credit{position:absolute;right:10px;bottom:8px;font-size:.62rem;font-weight:700;background:#000a;color:#fff;padding:2px 8px;border-radius:8px}
+.medq .medko{font-weight:900;color:var(--muted)}
+.medc .triv{font-size:1.2em;margin-top:4px}.medc .triv .it{min-height:2.4em}
+.medsol{display:flex;gap:14px;align-items:center;margin:0 0 10px}
+.medsol img{width:clamp(70px,10vh,120px);height:clamp(70px,10vh,120px);object-fit:cover;border-radius:12px;box-shadow:0 6px 20px #0007;flex:none}
+.medsol.scene img{width:auto;aspect-ratio:16/9;height:clamp(90px,16vh,190px)}
+.medsol b{display:block;font-size:1.15em}.medsol small{display:block;opacity:.65;font-size:.7em;margin-top:3px}
+.medsol a{color:inherit}
+#medl{position:fixed;inset:0;display:grid;place-items:center;z-index:60;background:#0b0820cc;font-weight:900;font-size:clamp(1.3rem,3vw,2.4rem);color:#fff;text-align:center}
+#medl[hidden]{display:none}
+
 .tq b{display:block;font-size:1.08em}.tq small{display:block;font-weight:700;color:#d9d3ff;font-size:.88em;margin-top:4px;line-height:1.35}
 .emo .t{font-size:1.6em}
 .eh{display:block;margin-left:auto;font-size:.72rem;font-weight:800;opacity:.7;white-space:nowrap;letter-spacing:0}
@@ -3035,11 +3062,13 @@ const P=new URLSearchParams(location.search);
 const CUSTOM=P.get("broker");
 const L="ABCDEFGH";
 const CODECHARS="BCDFGHJKLMNPQRSTVWXZ";
-const MECS=["Ordenar","Clasificar","Relacionar","Identificar","¿Cuál sobra?","Verdadero o falso","Mayor o menor","Acércate","Emojis","Letras desordenadas","Pistas","Trivial"];
-const MK={"Trivial":"Trivial","Ordenar":"Ordenar","Clasificar":"Clasificar","Relacionar":"Relacionar","Identificar":"Identificar","¿Cuál sobra?":"Intruso","Verdadero o falso":"VF","Mayor o menor":"MM","Acércate":"Acercate","Emojis":"Emojis","Letras desordenadas":"Letras","Pistas":"Pistas","Memoria relámpago":"Memoria"};
+const MECS=["Ordenar","Clasificar","Relacionar","Identificar","¿Cuál sobra?","Verdadero o falso","Mayor o menor","Acércate","Emojis","Letras desordenadas","Pistas","Trivial","Adivina la canción","Adivina la escena"];
+const MK={"Trivial":"Trivial","Adivina la canción":"Cancion","Adivina la escena":"Escena","Ordenar":"Ordenar","Clasificar":"Clasificar","Relacionar":"Relacionar","Identificar":"Identificar","¿Cuál sobra?":"Intruso","Verdadero o falso":"VF","Mayor o menor":"MM","Acércate":"Acercate","Emojis":"Emojis","Letras desordenadas":"Letras","Pistas":"Pistas","Memoria relámpago":"Memoria"};
 const mk=m=>MK[m]||"Identificar";
-const KIND={"Trivial":"opt","Ordenar":"ord","Clasificar":"cla","Relacionar":"rel","Identificar":"ide","Emojis":"ide","¿Cuál sobra?":"opt","Verdadero o falso":"opt","Mayor o menor":"opt","Memoria relámpago":"opt","Acércate":"num","Letras desordenadas":"txt","Pistas":"pis"};
+const KIND={"Trivial":"opt","Adivina la canción":"opt","Adivina la escena":"opt","Ordenar":"ord","Clasificar":"cla","Relacionar":"rel","Identificar":"ide","Emojis":"ide","¿Cuál sobra?":"opt","Verdadero o falso":"opt","Mayor o menor":"opt","Memoria relámpago":"opt","Acércate":"num","Letras desordenadas":"txt","Pistas":"pis"};
 const kind=R=>R.ch?"opt":KIND[R.mec]||"ide";
+// tarjetas de una sola pregunta de 4 opciones: Trivial corto, canción y escena (4 puntos, sin pleno ni racha)
+const UNO=R=>!!R&&["Trivial","Adivina la canción","Adivina la escena"].includes(R.mec)&&!!R.rows&&R.rows.length===1;
 const memS=d=>Math.min(15,Math.round(d/3));
 const norm=x=>String(x==null?"":x).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9]/g,"");
 // ---- Avatares: emojis + ilustraciones vectoriales propias (comida con cara, robots, monstruos) ----
@@ -3085,22 +3114,23 @@ const CATS=[["geo","🌍","Geografía"],["mapas","🗺️","Mapas y banderas"],[
  ["inventos","💡","Inventos"],["naturaleza","🐾","Naturaleza y animales"],["comida","🍲","Gastronomía"],["arte","🎨","Arte y literatura"],["mito","🐉","Mitología y cuentos"],
  ["cine","🎬","Cine"],["series","📺","Series"],["musica","🎵","Música"],["kpop","💜","K-pop"],["futbol","⚽","Fútbol"],["deportes","🏅","Deportes y récords"],
  ["cotilleos","💅","Cotilleos y famosos"],["videojuegos","🎮","Videojuegos"],["redes","📱","Internet y redes"],["marcas","🏷️","Marcas y logos"],
- ["lenguaje","🔤","Palabras y lenguaje"],["curiosos","🤓","Datos curiosos"],["disney","🏰","Disney y animación"],["sagas","⚡","Harry Potter y sagas"],["anime","🍥","Anime y manga"],["tiktok","🤳","TikTok y memes"],["noventas","📼","Años 90 y 2000"],["moda","👗","Moda y belleza"],["bebidas","🍹","Bebidas y cócteles"],["tecno","💻","Tecnología"],["viajes","✈️","Viajes y monumentos"],["oficios","👷","Trabajo y profesiones"],["mascotas","🐶","Mascotas"],["dichos","💬","Dichos y expresiones"],["variado","🎲","Retos variados"],["fam","👨‍👩‍👧","Familiar (fácil)"]];
+ ["lenguaje","🔤","Palabras y lenguaje"],["curiosos","🤓","Datos curiosos"],["disney","🏰","Disney y animación"],["sagas","⚡","Harry Potter y sagas"],["anime","🍥","Anime y manga"],["tiktok","🤳","TikTok y memes"],["noventas","📼","Años 90 y 2000"],["moda","👗","Moda y belleza"],["bebidas","🍹","Bebidas y cócteles"],["tecno","💻","Tecnología"],["viajes","✈️","Viajes y monumentos"],["oficios","👷","Trabajo y profesiones"],["mascotas","🐶","Mascotas"],["dichos","💬","Dichos y expresiones"],["variado","🎲","Retos variados"],["cancion","🎵","Adivina la canción"],["escena","🎬","Adivina la peli o serie"],["fam","👨‍👩‍👧","Familiar (fácil)"]];
 const PACKS=[["todo","🌈 Todas",CATS.filter(c=>c[0]!=="fam").map(c=>c[0])],
- ["friki","🤩 Friki y ocio",["cine","series","musica","kpop","futbol","deportes","cotilleos","videojuegos","redes","disney","sagas","anime","tiktok","noventas","moda","bebidas"]],
+ ["friki","🤩 Friki y ocio",["cine","series","musica","kpop","futbol","deportes","cotilleos","videojuegos","redes","disney","sagas","anime","tiktok","noventas","moda","bebidas","cancion","escena"]],
  ["cultura","🎓 Cultura general",["geo","mapas","imagen","historia","espana","ciencia","inventos","naturaleza","comida","arte","mito","tecno","viajes","oficios","mascotas","variado"]],
  ["palabras","🔤 Palabras y curiosidades",["lenguaje","curiosos","marcas","dichos","variado"]],
  ["fam","👨‍👩‍👧 Modo familiar",["fam"]],
- ["pantallas","🎬 Cine y series",["cine","series","disney","sagas","anime"]],
- ["musica","🎤 Música y famosos",["musica","kpop","cotilleos","tiktok","redes"]],
+ ["pantallas","🎬 Cine y series",["cine","series","disney","sagas","anime","escena"]],
+ ["adivina","🎧 Adivina canciones y pelis",["cancion","escena"]],
+ ["musica","🎤 Música y famosos",["musica","kpop","cotilleos","tiktok","redes","cancion"]],
  ["deporte","⚽ Deportes",["futbol","deportes"]],
  ["mundo","🌍 Viajar por el mundo",["geo","mapas","viajes","comida","bebidas"]],
  ["pasado","🏛️ Historia y arte",["historia","espana","arte","mito"]],
  ["ciencia","🔬 Ciencia y naturaleza",["ciencia","inventos","naturaleza","tecno","mascotas"]],
  ["nostalgia","📼 Nostalgia y ocio",["noventas","videojuegos","moda","marcas","imagen"]],
  ["aqui","🇪🇸 Muy de aquí",["espana","dichos","lenguaje","comida"]],
- ["fiesta","🎉 Fiesta con amigos",["tiktok","cotilleos","bebidas","noventas","musica","curiosos","variado"]]];
-const PACKG=[["Grandes grupos",["friki","cultura","palabras","fam"]],["Por temas",["pantallas","musica","deporte","mundo","pasado","ciencia","nostalgia","aqui","fiesta"]]];
+ ["fiesta","🎉 Fiesta con amigos",["tiktok","cotilleos","bebidas","noventas","musica","curiosos","variado","cancion","escena"]]];
+const PACKG=[["Grandes grupos",["friki","cultura","palabras","fam"]],["Por temas",["adivina","pantallas","musica","deporte","mundo","pasado","ciencia","nostalgia","aqui","fiesta"]]];
 const DIFS=[["fam","👨‍👩‍👧","Familiar","para todos"],["normal","⚖️","Normal","equilibrado"],["exp","🧠","Experto","más exigente"]];
 const difName=d=>(DIFS.find(x=>x[0]===d)||DIFS[1])[2];
 const difOk=(c,d)=>d==="fam"?c.d===1:d==="exp"?c.d===3:true;
@@ -3115,9 +3145,9 @@ const ICON={
  Identificar:'<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="none" stroke="currentColor" stroke-width="5"/><path d="M30 30 L43 43" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><text x="20" y="26" text-anchor="middle" font-size="16" font-weight="900" fill="currentColor" font-family="sans-serif">?</text></svg>'
 };
 const MECDESC={Ordenar:"Por año, de norte a sur, por tamaño…",Clasificar:"Cada cosa en su grupo",Relacionar:"Une las dos columnas",Identificar:"Adivina por las pistas",
- "Trivial":"Pregunta con 4 opciones","¿Cuál sobra?":"Encuentra al intruso","Verdadero o falso":"Frases rápidas","Mayor o menor":"¿Cuál de los dos?","Acércate":"Elige la cifra",
+ "Trivial":"Pregunta con 4 opciones","Adivina la canción":"Suena un fragmento en la tele","Adivina la escena":"¿De qué peli o serie es?","¿Cuál sobra?":"Encuentra al intruso","Verdadero o falso":"Frases rápidas","Mayor o menor":"¿Cuál de los dos?","Acércate":"Elige la cifra",
  "Emojis":"Adivina por los emojis","Letras desordenadas":"Ordena las letras","Pistas":"Cuantas menos pistas, más puntos","Memoria relámpago":"Memoriza y recuerda"};
-const EICON={"Ordenar":"📊","Clasificar":"🗂️","Relacionar":"🔗","Identificar":"🔍","Trivial":"❓","¿Cuál sobra?":"🙅","Verdadero o falso":"✅","Mayor o menor":"⚖️","Acércate":"🎯","Emojis":"😜","Letras desordenadas":"🔤","Pistas":"🕵️","Memoria relámpago":"🧠"};
+const EICON={"Adivina la canción":"🎵","Adivina la escena":"🎬","Ordenar":"📊","Clasificar":"🗂️","Relacionar":"🔗","Identificar":"🔍","Trivial":"❓","¿Cuál sobra?":"🙅","Verdadero o falso":"✅","Mayor o menor":"⚖️","Acércate":"🎯","Emojis":"😜","Letras desordenadas":"🔤","Pistas":"🕵️","Memoria relámpago":"🧠"};
 for(const m in EICON)if(!["Ordenar","Clasificar","Relacionar","Identificar"].includes(m))ICON[m]=`<span class="eic" aria-hidden="true">${EICON[m]}</span>`;
 const app=document.getElementById("app");
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
@@ -3273,7 +3303,7 @@ function prepare(card){
     if(card.map){R.map=card.map;R.dots=idx.map(i=>card.pts[i])}
   }else if(card.mec==="¿Cuál sobra?"){
     R.rows=[];S={k:[],why:[]};card.rows.forEach(([items,ix,why])=>{const idx=shuffle(items.map((_,i)=>i));R.rows.push({q:"",opts:idx.map(i=>items[i])});S.k.push(idx.indexOf(ix));S.why.push(why||"")});
-  }else if(card.mec==="Trivial"){
+  }else if(card.mec==="Trivial"||card.song||card.scene){
     R.rows=[];S={k:[],why:[]};card.rows.forEach(([q,items,ix,why])=>{const idx=shuffle(items.map((_,i)=>i));R.rows.push({q,opts:idx.map(i=>items[i])});S.k.push(idx.indexOf(ix));S.why.push(why||"")});
   }else if(card.mec==="Verdadero o falso"){
     R.rows=card.rows.map(r=>({q:r[0],opts:["Verdadero","Falso"]}));S={k:card.rows.map(r=>r[1]?0:1),why:card.rows.map(r=>r[2]||"")};
@@ -3314,9 +3344,9 @@ function hitsOf(R,S,a,ex){
 }
 // Puntuación de una ronda con las reglas aprobadas
 // Cada tarjeta vale hasta 8 puntos por aciertos (en proporción a sus filas). Trivial de una pregunta: 4 puntos, sin pleno ni racha.
-function basePts(h,n,R){const k=R?kind(R):"";if(R&&R.mec==="Trivial"&&n===1)return h?4:0;if(k==="pis"||n<5||n===8)return h;return Math.round(h*8/n)}
+function basePts(h,n,R){const k=R?kind(R):"";if(R&&UNO(R)&&n===1)return h?4:0;if(k==="pis"||n<5||n===8)return h;return Math.round(h*8/n)}
 function score(o){ // o: {hits,n,ms,complete,streakBefore,doble,gran,R}
-  const h=o.hits,triv=!!(o.R&&o.R.mec==="Trivial"&&o.n===1),pleno=!triv&&h===o.n;const br=[];let t=basePts(h,o.n,o.R);
+  const h=o.hits,triv=!!(o.R&&UNO(o.R)&&o.n===1),pleno=!triv&&h===o.n;const br=[];let t=basePts(h,o.n,o.R);
   br.push([triv?(h?"Pregunta rápida acertada":"Pregunta rápida fallada"):t!==h?`Aciertos: ${h} de ${o.n} (sobre 8)`:"Aciertos",t]);
   if(pleno){t+=REGLAS.PLENO;br.push(["¡Pleno!",REGLAS.PLENO])}
   if(o.complete&&h>0&&o.ms!=null&&o.ms<=REGLAS.RAYO_S*1000){t+=REGLAS.RAYO;br.push(["Rayo (en menos de 20 s)",REGLAS.RAYO])}
@@ -3424,7 +3454,7 @@ function landing(){
         <ul class="rules" style="margin-top:10px">${rules.map(([c,i,t,d])=>`<li><span class="ic" style="background:${c}">${i}</span><span><b>${t}.</b> ${d}</span></li>`).join("")}</ul>
         <p class="status" style="margin-top:10px">Entre ronda y ronda se reparten premios: <b>El Rayo</b>, <b>El Cerebrito</b> y <b>Casi casi</b>. Al final, repaso de las tarjetas más falladas.</p>
 </div></details>${fameList().length?'<button type="button" class="linkbtn" id="fameclr">Borrar récords</button>':""}${Object.keys(store.get("rp3_acierto",{})).length?'<button type="button" class="linkbtn" id="accexp" title="Descarga el porcentaje de acierto de cada tarjeta jugada en este ordenador">📊 Exportar aciertos</button>':""}</div>
-      <p style="font-size:.62rem;opacity:.45;margin:6px 0 0">Siluetas: game-icons.net (CC BY 3.0) · Logos: Simple Icons (CC0) · Fotos y cuadros: Wikimedia Commons (<a href="img/creditos.html" target="_blank" rel="noopener" style="color:inherit">créditos</a>). Las marcas pertenecen a sus dueños.</p>
+      <p style="font-size:.62rem;opacity:.45;margin:6px 0 0">Siluetas: game-icons.net (CC BY 3.0) · Logos: Simple Icons (CC0) · Fotos y cuadros: Wikimedia Commons (<a href="img/creditos.html" target="_blank" rel="noopener" style="color:inherit">créditos</a>). Canciones: fragmentos de 30 s de Deezer o iTunes. Escenas: TMDB (this product uses the TMDB API but is not endorsed or certified by TMDB). Las marcas pertenecen a sus dueños.</p>
     </section>
     <p class="foot" id="ncards">Cargando tarjetas…</p>
   </div>`;
@@ -3515,7 +3545,7 @@ function goPlayer(code){
 /* ================= Anfitrión ================= */
 const H={};
 function pickCards(total,cats){
-  const pool=TARJETAS.filter(c=>poolOk(c,cats,H.dif));total=Math.min(total,pool.length);
+  const pool=TARJETAS.filter(c=>poolOk(c,cats,H.dif)&&medAvail(c));total=Math.min(total,pool.length);
   let used=new Set(store.get("rp3_usadas",[]));
   if(pool.filter(c=>!used.has(c.n)).length<total){pool.forEach(c=>used.delete(c.n));H.reiniciadas=true}
   const pools={};MECS.forEach(m=>pools[m]=shuffle(pool.filter(c=>c.mec===m&&!used.has(c.n))));
@@ -3705,9 +3735,97 @@ function startGame(){
   H.order.forEach(id=>Object.assign(H.players[id],NEWP()));
   H.granI=H.cards.length>1?H.cards.length-1:-1;H.nBase=H.cards.length;H.pen=-1;H.penIds=[];H.duelIds=[];H.duel=-1;
   if(H.cards.length>=5&&H.order.length>=2){const c=[];for(let i=2;i<H.cards.length-1;i++)if(i!==H.sorp&&i!==H.rel)c.push(i);if(c.length)H.duel=c[Math.floor(Math.random()*c.length)]}
+  MEDIA.pre(0);MEDIA.pre(1);
   showIntro();
 }
-function nextCard(){
+
+// ================= Canciones y escenas (servicios externos, solo en el anfitrión) =================
+// Música: fragmento de 30 s de Deezer (JSONP, sin clave); si falla, iTunes (JSONP). Escenas: fondo sin texto de TMDB (necesita clave gratuita).
+// Nada se guarda: se busca al jugar. Si un servicio falla, la tarjeta se cambia por otra normal y la partida sigue.
+const TMDB_KEY="1530cf7dec96aed0e817bd1c225e1457";
+const medCard=n=>{if(!TARJETAS)return null;if(!medCard.m||medCard.l!==TARJETAS){medCard.m=new Map(TARJETAS.map(c=>[c.n,c]));medCard.l=TARJETAS}return medCard.m.get(n)||null};
+const isMedC=c=>!!(c&&(c.song||c.scene));
+const isMed=R=>!!R&&(R.mec==="Adivina la canción"||R.mec==="Adivina la escena");
+const medAvail=c=>!c.scene||!!TMDB_KEY;
+const MEDIA={c:{},p:{},
+  jsonp(url,ms){return new Promise((ok,ko)=>{const cb="_jp"+Math.random().toString(36).slice(2,10);const sc=document.createElement("script");
+    const fin=()=>{clearTimeout(t);delete window[cb];sc.remove()};const t=setTimeout(()=>{fin();ko(new Error("tiempo"))},ms||6000);
+    window[cb]=d=>{fin();ok(d)};sc.onerror=()=>{fin();ko(new Error("red"))};sc.src=url+(url.includes("?")?"&":"?")+"callback="+cb;document.head.appendChild(sc)})},
+  json(url,ms){const ac=new AbortController();const t=setTimeout(()=>ac.abort(),ms||6000);return fetch(url,{signal:ac.signal}).then(r=>{clearTimeout(t);if(!r.ok)throw new Error(r.status);return r.json()})},
+  same(a,b){a=norm(a);b=norm(b);return !!a&&!!b&&(a.includes(b)||b.includes(a))},
+  audioOk(url){return new Promise(ok=>{const a=new Audio();let done=false;const f=v=>{if(done)return;done=true;clearTimeout(t);a.removeAttribute("src");try{a.load()}catch(e){}ok(v)};
+    const t=setTimeout(()=>f(false),7000);a.preload="auto";a.oncanplay=()=>f(true);a.onerror=()=>f(false);a.src=url;try{a.load()}catch(e){}})},
+  imgOk(url){return new Promise(ok=>{const i=new Image();const t=setTimeout(()=>ok(false),8000);i.onload=()=>{clearTimeout(t);ok(true)};i.onerror=()=>{clearTimeout(t);ok(false)};i.src=url})},
+  async deezer(s){const q=encodeURIComponent(`artist:"${s.a}" track:"${s.t}"`);
+    for(const u of [`https://api.deezer.com/search?q=${q}&output=jsonp`,`https://api.deezer.com/search?q=${encodeURIComponent(s.a+" "+s.t)}&output=jsonp`]){
+      const d=await this.jsonp(u);const l=(d&&d.data)||[];
+      const x=l.find(x=>x.preview&&x.artist&&this.same(x.artist.name,s.a)&&this.same(x.title_short||x.title,s.t))||l.find(x=>x.preview&&x.artist&&this.same(x.artist.name,s.a));
+      if(x)return {k:"song",url:x.preview,title:x.title_short||x.title,artist:x.artist.name,cover:x.album&&(x.album.cover_medium||x.album.cover)||"",link:x.link||"",src:"Deezer"}}
+    return null},
+  async itunes(s){const d=await this.jsonp(`https://itunes.apple.com/search?term=${encodeURIComponent(s.a+" "+s.t)}&entity=song&limit=15&country=ES`);
+    const l=(d&&d.results)||[];const x=l.find(x=>x.previewUrl&&this.same(x.artistName,s.a)&&this.same(x.trackName,s.t))||l.find(x=>x.previewUrl&&this.same(x.artistName,s.a));
+    return x?{k:"song",url:x.previewUrl,title:x.trackName,artist:x.artistName,cover:(x.artworkUrl100||"").replace("100x100","300x300"),link:x.trackViewUrl||"",src:"iTunes"}:null},
+  async tmdb(sc,n){if(!TMDB_KEY)return null;const B="https://api.themoviedb.org/3/",K="api_key="+encodeURIComponent(TMDB_KEY);
+    const yq=sc.t==="tv"?"first_air_date_year":"primary_release_year";
+    let d=await this.json(`${B}search/${sc.t}?${K}&query=${encodeURIComponent(sc.q)}&${yq}=${sc.y}`);let r=d&&d.results&&d.results[0];
+    if(!r){d=await this.json(`${B}search/${sc.t}?${K}&query=${encodeURIComponent(sc.q)}`);r=d&&d.results&&d.results[0]}
+    if(!r)return null;let path=r.backdrop_path||"";
+    try{const im=await this.json(`${B}${sc.t}/${r.id}/images?${K}&include_image_language=null`);
+      const b=((im&&im.backdrops)||[]).filter(x=>!x.iso_639_1&&x.file_path).sort((a,b)=>(b.vote_average||0)-(a.vote_average||0)).slice(0,6);
+      if(b.length)path=b[n%b.length].file_path}catch(e){}
+    if(!path)return null;
+    return {k:"scene",img:"https://image.tmdb.org/t/p/w1280"+path,link:`https://www.themoviedb.org/${sc.t}/${r.id}`,src:"TMDB"}},
+  fresh(m){if(!m||!m.ok)return false;if(m.k!=="song")return true;const e=/exp=(\d{9,11})/.exec(m.url);return e?(+e[1]*1000-Date.now()>120000):Date.now()-m.t<30*60e3},
+  get(n){const c=this.c[n];if(c&&(c.ok?this.fresh(c):Date.now()-c.t<60000))return Promise.resolve(c);if(this.p[n])return this.p[n];
+    const card=medCard(n);if(!isMedC(card))return Promise.resolve(null);
+    const run=async()=>{let m=null;
+      if(card.song){for(const f of ["deezer","itunes"]){try{const x=await this[f](card.song);if(x&&await this.audioOk(x.url)){m=x;break}}catch(e){}}}
+      else{try{const x=await this.tmdb(card.scene,n);if(x&&await this.imgOk(x.img))m=x}catch(e){}}
+      const r=Object.assign({ok:!!m,t:Date.now()},m||{});this.c[n]=r;delete this.p[n];return r};
+    return this.p[n]=run()},
+  pre(i){const c=H.cards&&H.cards[i];if(c&&isMed(c.R))this.get(c.R.n).catch(()=>{})}
+};
+// Reproductor único (se desbloquea con el primer toque en el ordenador, para Safari)
+const AUD=new Audio();AUD.loop=true;AUD.preload="auto";AUD._n=null;
+document.addEventListener("pointerdown",function un(){if(SALA||AUD._u)return;AUD._u=1;try{AUD.muted=true;AUD.src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";const p=AUD.play();p&&p.then(()=>{AUD.pause();AUD.muted=false}).catch(()=>{AUD.muted=false})}catch(e){AUD.muted=false}},true);
+function medStop(){try{AUD.pause()}catch(e){}AUD._n=null;medUI()}
+function medUI(){const on=!AUD.paused;document.querySelectorAll(".medq .vin,.medq .eqb").forEach(e=>e.classList.toggle("off",!on));
+  const b=document.getElementById("medplay");if(b)b.textContent=on?"🔁 Volver a empezar":"▶️ Pulsa para escuchar"}
+AUD.addEventListener("play",medUI);AUD.addEventListener("pause",medUI);
+function medPlay(fromStart){if(fromStart)try{AUD.currentTime=0}catch(e){}const p=AUD.play();if(p&&p.catch)p.catch(()=>medUI());medUI()}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#medplay");if(b){e.preventDefault();medPlay(true)}});
+function mediaSync(){if(SALA||!H.cards)return;const cur=H.cards[H.ri];const R=cur&&cur.R;
+  if(!R||!isMed(R)||!["q","reveal"].includes(H.phase)||H.drum){if(AUD._n!=null)medStop();return}
+  const m=MEDIA.c[R.n];
+  if(!m){MEDIA.get(R.n).then(()=>{if(H.cards[H.ri]&&H.cards[H.ri].R.n===R.n){H.renderedR=-1;renderHost()}}).catch(()=>{});return}
+  if(m.k!=="song"||!m.ok){if(AUD._n!=null)medStop();return}
+  if(H.phase==="q"&&SND.mOn)SND.musicStop(.3);
+  if(AUD._n!==R.n){AUD._n=R.n;AUD.src=m.url;AUD.volume=1;medPlay(true)}else medUI()}
+function mediaQ(R){if(!isMed(R))return"";const m=MEDIA.c[R.n];
+  if(!m)return `<div class="medq"><p class="medko">⏳ Cargando…</p></div>`;
+  if(!m.ok)return `<div class="medq"><p class="medko">📡 No se ha podido cargar. Pulsa «Corregir ya» y seguimos.</p></div>`;
+  if(m.k==="song"){const on=AUD._n===R.n&&!AUD.paused;
+    return `<div class="medq song"><div class="vin${on?"":" off"}">🎵</div><div class="eqb${on?"":" off"}">${Array.from({length:9},(_,i)=>`<i style="animation-delay:-${(i*.37)%1}s;animation-duration:${.5+(i*7%5)/10}s"></i>`).join("")}</div>
+      <div class="medtx"><span>Suena en la tele… ¡responded en el móvil!</span><button type="button" class="btn ghost" style="color:var(--ink)" id="medplay">${on?"🔁 Volver a empezar":"▶️ Pulsa para escuchar"}</button></div></div>`}
+  return `<div class="medq scene"><img src="${esc(m.img)}" alt="Escena misteriosa"><span class="credit">Imagen: TMDB</span></div>`}
+function mediaSol(R){if(!isMed(R))return"";const m=MEDIA.c[R.n];if(!m||!m.ok)return"";
+  const lk=m.link?` · <a href="${esc(m.link)}" target="_blank" rel="noopener">ver en ${esc(m.src)}</a>`:"";
+  if(m.k==="song")return `<div class="medsol">${m.cover?`<img src="${esc(m.cover)}" alt="">`:""}<div><b>🎵 ${esc(m.title)}</b>${esc(m.artist)}<small>Fragmento de 30 s vía ${esc(m.src)}${lk}</small></div></div>`;
+  return `<div class="medsol scene"><img src="${esc(m.img)}" alt=""><div><small>Imagen vía TMDB${lk}.<br>This product uses the TMDB API but is not endorsed or certified by TMDB.</small></div></div>`}
+// cambia una tarjeta de canción/escena que no se ha podido cargar por otra normal de las categorías elegidas
+function medSub(i){const inDeck=new Set(H.cards.map(c=>c.R.n));const ok=c=>!isMedC(c)&&!inDeck.has(c.n)&&!c.pen&&MECS.includes(c.mec);
+  let l=TARJETAS.filter(c=>ok(c)&&poolOk(c,H.cats,H.dif));if(!l.length)l=TARJETAS.filter(c=>ok(c)&&cardOk(c,H.cats));if(!l.length)l=TARJETAS.filter(ok);
+  return l.length?prepare(l[Math.floor(Math.random()*l.length)]):null}
+function medLoading(on,txt){let d=document.getElementById("medl");if(!d){d=document.createElement("div");d.id="medl";document.body.appendChild(d)}d.hidden=!on;if(on)d.textContent=txt||"⏳ Preparando…"}
+async function nextCard(){
+  if(H.medWait)return;const i=H.ri+1;const c=H.cards[i];
+  if(c&&isMed(c.R)){let m=MEDIA.c[c.R.n];
+    if(!MEDIA.fresh(m)){H.medWait=true;medLoading(true,c.R.mec==="Adivina la canción"?"🎵 Preparando la canción…":"🎬 Preparando la escena…");
+      try{m=await MEDIA.get(c.R.n)}catch(e){m=null}H.medWait=false;medLoading(false)}
+    if(!m||!m.ok){const sub=medSub(i);if(sub){H.cards[i]=sub;setTimeout(()=>chyPush(`📡 No se ha podido cargar ${c.R.mec==="Adivina la canción"?"la canción":"la escena"}: cambiamos de tarjeta`),400)}}}
+  nextCard0();MEDIA.pre(H.ri+1);
+}
+function nextCard0(){
   H.ri++;
   if(H.ri>=H.cards.length){finish();return}
   H.phase="q";H.prevRk=null;H.ans={};H.done={};H.res={};H.awards={};H.qStart=Date.now();H.closing=false;SND.musicStart();SND.whoosh();
@@ -3789,7 +3907,7 @@ function penReveal(){
   if(w.length===1){confetti(1800);SND.fanfare();flash()}else SND.bad();
 }
 function finish(){SND.musicStop(.3);H.phase="end";H.view="";fameSave();pub();renderHost();confetti(7000,true);SND.fanfare();setTimeout(()=>SND.crowd(0),500);setTimeout(()=>SND.crowd(0),1300);flash();chyEnd()}
-function toPodium(){if(H.drum)return;H.drum=true;SND.musicStop(.2);
+function toPodium(){if(H.drum)return;H.drum=true;medStop();SND.musicStop(.2);
   app.innerHTML=`<div class="row" style="justify-content:space-between">${logo("clamp(1.4rem,3vw,2.2rem)")}<span class="live">En directo</span></div><div class="drum"><div class="dr" aria-hidden="true">🥁</div><h1>Y el podio es…</h1><p class="kicker">Redoble de tambores</p></div>`;
   chySet(["🥁 Redoble de tambores… ¡Vamos con el podio final!"]);SND.drumroll(2.6);setTimeout(()=>{H.drum=false;finish()},2800)}
 function chyFit(){const b=document.body;if(!b.classList.contains("tv")){b.classList.remove("chyoff");return}
@@ -3857,7 +3975,7 @@ function cardBody(R){
   if(R.mec==="Memoria relámpago"){const el=H.phase==="q"?hostElapsed():1e9;const ms=memS(H.qDur);
     if(el<ms)return `<p class="memtit">👀 ¡Memorizad! Desaparece en <b id="memc">${Math.ceil(ms-el)}</b> s</p><div class="memgrid">${R.show.map(t=>`<div class="mem">${esc(t)}</div>`).join("")}</div>`;
     return `<p class="memtit">🙈 ¿Qué cosas estaban? Respondedlo en el móvil.</p><div class="cols2">${R.rows.map((r,i)=>`<div class="it"><span class="nb">${i+1}</span><span class="t">${esc(r.q)}</span></div>`).join("")}</div>`}
-  if(R.mec==="Trivial"&&R.rows.length===1)return `<div class="triv">${R.rows[0].opts.map((o,k)=>`<div class="it"><span class="let">${"ABCD"[k]}</span><span class="t">${esc(o)}</span></div>`).join("")}</div>`;
+  if(UNO(R))return mediaQ(R)+`<div class="triv">${R.rows[0].opts.map((o,k)=>`<div class="it"><span class="let">${"ABCD"[k]}</span><span class="t">${esc(o)}</span></div>`).join("")}</div>`;
   if(R.mec==="Trivial")return `<div class="cols2 clues">${R.rows.map((r,i)=>`<div class="it"><span class="nb">${i+1}</span><span class="t tq"><b>${esc(r.q)}</b><small>${r.opts.map((o,k)=>`${"ABCD"[k]}) ${esc(o)}`).join(" · ")}</small></span></div>`).join("")}</div>`;
   if(kd==="opt")return `<div class="cols2 ${R.mec==="Verdadero o falso"?"clues":""}">${R.rows.map((r,i)=>`<div class="it"><span class="nb">${i+1}</span><span class="t">${r.q?esc(r.q):r.opts.map(esc).join(R.mec==="Mayor o menor"?' <b class="vs">o</b> ':' <b class="vs">·</b> ')}</span></div>`).join("")}</div>`;
   if(kd==="num")return `<div class="cols2 clues">${R.rows.map((r,i)=>`<div class="it"><span class="nb">${i+1}</span><span class="t">${esc(r.q)}</span></div>`).join("")}</div>`;
@@ -3878,8 +3996,8 @@ function solBody(R,S,counts,n,who){
   const kd=kind(R);
   if(kd==="pis")return `<p class="pisans">Era: <b>${esc(R.opts[S.k[0]])}</b></p><div class="pclues">${R.clues.map((t,i)=>`<div class="it pc"><span class="nb">${i+1}</span><span class="t">${esc(t)}</span><span class="k">${counts[6-i-1]}/${n}</span></div>`).join("")}</div>
     <p class="status" style="color:var(--muted);margin-top:6px">El número de la derecha: cuántos lo acertaron con esa pista o antes.</p>`;
-  if(R.mec==="Trivial"&&R.rows.length===1){const r=R.rows[0];const w=S.why&&S.why[0]?S.why[0]:"";
-    return `<div class="sol triv">${r.opts.map((o,k)=>k===S.k[0]?`<div class="it ok"${n?` style="--pc:${Math.round(counts[0]*100/n)}%"`:""}><span class="let">${"ABCD"[k]}</span><span class="t">${esc(o)}</span>${who?whoH(who[0]):""}<span class="chk">✓</span><span class="k ok">${counts[0]}/${n}</span></div>`:`<div class="it" style="opacity:.4"><span class="let">${"ABCD"[k]}</span><span class="t">${esc(o)}</span></div>`).join("")}</div>${w?`<p class="status" style="margin-top:8px">${esc(w)}</p>`:""}`}
+  if(UNO(R)){const r=R.rows[0];const w=S.why&&S.why[0]?S.why[0]:"";
+    return mediaSol(R)+`<div class="sol triv">${r.opts.map((o,k)=>k===S.k[0]?`<div class="it ok"${n?` style="--pc:${Math.round(counts[0]*100/n)}%"`:""}><span class="let">${"ABCD"[k]}</span><span class="t">${esc(o)}</span>${who?whoH(who[0]):""}<span class="chk">✓</span><span class="k ok">${counts[0]}/${n}</span></div>`:`<div class="it" style="opacity:.4"><span class="let">${"ABCD"[k]}</span><span class="t">${esc(o)}</span></div>`).join("")}</div>${w?`<p class="status" style="margin-top:8px">${esc(w)}</p>`:""}`}
   const mp=R.map?`<div class="mapw" style="margin-bottom:10px">${mapSVG(R.map,R.dots,R.dots.map((_,j)=>R.left[S.k.indexOf(j)]))}</div>`:"";
   return mp+`<div class="sol cols2 ${kd==="ide"||kd==="opt"||kd==="num"?"clues":""}">${Array.from({length:size(R)},(_,i)=>{const s=solText(R,S,i);
     const lab=kd!=="cla"&&kd!=="rel"?`<span class="nb">${esc(s.lab)}</span>`:`<span class="let">${esc(s.lab)}</span>`;
@@ -3909,7 +4027,7 @@ function rndBox(){const g=isGran();return `<div class="rnd">${H.ri===H.pen?'<spa
 function packName(cats){const p=PACKS.find(x=>samePack(cats,x[2]));if(p)return p[1].replace(/^\S+\s/,"");return cats.length===1?CATS.find(c=>c[0]===cats[0])[2]:cats.length+" categorías"}
 function teamBox(){const tr=teamRank();if(!tr.length)return"";
   return `<div class="glass"><p class="kicker" style="margin-bottom:8px">Equipos (media de puntos)</p><ol class="rank">${tr.map((t,i)=>`<li><span class="p">${i+1}</span><span class="av" style="color:${t.col}">●</span><span class="n">Equipo ${t.name}<small>${t.m.map(id=>avOk(H.players[id].av)).join(" ")}</small></span><span class="s">${fmt1(t.avg)}</span></li>`).join("")}</ol></div>`}
-function renderHost(){renderHost0();rvFit();chyFit()}
+function renderHost(){renderHost0();rvFit();chyFit();mediaSync()}
 function renderHost0(){
   const n=H.order.length;document.body.classList.toggle("tv",H.phase!=="lobby");document.body.classList.toggle("rv",H.phase==="reveal");if(H.phase==="lobby")clearInterval(CHY.timer);
   if(H.phase==="intro"){
@@ -3956,7 +4074,7 @@ function renderHost0(){
     if(document.getElementById("hq")&&H.renderedR===H.ri){
       document.getElementById("ansn").textContent=`${doneN} de ${nA} han terminado`;document.getElementById("who").innerHTML=chips;return}
     H.renderedR=H.ri;
-    app.innerHTML=`<div class="card m-${mk(cur.R.mec)} enter" id="hq">${chead(cur.R,rndBox())}
+    app.innerHTML=`<div class="card m-${mk(cur.R.mec)} enter${isMed(cur.R)?" medc":""}" id="hq">${chead(cur.R,rndBox())}
       <p class="ins">${esc(cur.R.ins)}</p>
       ${H.ri===H.duel&&H.duelIds.length===2?`<div class="duelb">⚔️ ${plChip(H.duelIds[0])}<span class="vs">CONTRA</span>${plChip(H.duelIds[1])}<span>el que más acierte roba 3 puntos</span></div>`:""}
       ${H.ri===H.pen?`<div class="duelb">⚽ Penaltis entre ${H.penIds.map(id=>plChip(id)).join(" ")}</div>`:""}
@@ -4211,7 +4329,7 @@ function renderChallenge(s){
     if(R.mec==="Memoria relámpago"&&el<memS(s.dur)){J.memWait=true;
       body=`<p class="big" style="text-align:center">👀</p><p style="text-align:center;font-weight:900;font-size:1.2em">¡Mira la pantalla grande y memoriza!</p><p class="muted" style="text-align:center">Las preguntas salen aquí en <b id="memp">${Math.ceil(memS(s.dur)-el)}</b> s</p>`}
     else{J.memWait=false;
-    body=R.rows.map((r,i)=>`<div class="prow"><div class="q"><span class="nb">${i+1}</span><span class="t">${r.q&&!(R.mec==="Trivial"&&R.rows.length===1)?esc(r.q):(R.mec==="¿Cuál sobra?"?"¿Cuál sobra?":"Elige una respuesta")}</span></div><div class="copts ${R.mec==="Mayor o menor"||R.mec==="Trivial"?"vs2":""}">${r.opts.map((c,k)=>`<button type="button" class="copt" data-i="${i}" data-k="${k}" aria-pressed="${d.a[i]===k}">${esc(c)}</button>`).join("")}</div></div>`).join("")}
+    body=R.rows.map((r,i)=>`<div class="prow"><div class="q"><span class="nb">${i+1}</span><span class="t">${r.q&&!UNO(R)?esc(r.q):(R.mec==="¿Cuál sobra?"?"¿Cuál sobra?":"Elige una respuesta")}</span></div><div class="copts ${R.mec==="Mayor o menor"||R.mec==="Trivial"||UNO(R)?"vs2":""}">${r.opts.map((c,k)=>`<button type="button" class="copt" data-i="${i}" data-k="${k}" aria-pressed="${d.a[i]===k}">${esc(c)}</button>`).join("")}</div></div>`).join("")}
   }else if(kind(R)==="num"){
     body=R.rows.map((r,i)=>`<div class="prow"><label class="q" for="n${i}"><span class="nb">${i+1}</span><span class="t">${esc(r.q)}</span></label><div class="row" style="flex-wrap:nowrap"><input class="ain" id="n${i}" data-i="${i}" type="text" inputmode="numeric" autocomplete="off" placeholder="Tu cifra" value="${d.a[i]==null?"":esc(d.a[i])}">${r.unit?`<b>${esc(r.unit)}</b>`:""}</div></div>`).join("");
   }else if(kind(R)==="txt"){
