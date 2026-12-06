@@ -838,6 +838,19 @@ body.calm .focos,body.calm .hbg{display:none}
 body.calm .hx .o.hit{background:#20cfa0;border-color:#20cfa0}body.calm .hx .sel b,body.calm .hx .clu,body.calm .hx .fin{opacity:1}body.calm .hx .typ{width:6.2em}body.calm .hx .o .n{background:#ff4fa8;color:#fff}
 body.calm .howbar i{transform:scaleX(.5)}
 @media (prefers-reduced-motion:reduce){.hx .o.hit{background:#20cfa0;border-color:#20cfa0}.hx .sel b,.hx .clu{opacity:1}.hx .typ{width:6.2em}.hx .o .n{background:#ff4fa8;color:#fff}.focos{display:none}}
+/*PROG_CSS*/
+/* pista progresiva */
+.prgl{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0 10px}
+.prgl i{font-style:normal;font-weight:900;padding:4px 10px;border-radius:999px;background:#ffffff14;border:1px solid #ffffff30;opacity:.6;font-size:clamp(.8rem,1.4vw,1.05rem);transition:all .3s}
+.prgl i.on{opacity:1;background:var(--sun);color:var(--night);transform:scale(1.12);box-shadow:0 0 18px #ffd25a88}
+.prgl i.past{opacity:.25;text-decoration:line-through}
+.prgl.sm{justify-content:flex-start;margin:0}
+.prgl.sm i{font-size:.78rem;padding:3px 8px}
+.medq.scene.prg .prgw{overflow:hidden;border-radius:18px;width:fit-content;max-width:100%;box-shadow:0 10px 40px #0008,0 0 0 3px #46e3ff55}
+.medq.scene.prg img{transition:filter .9s ease,transform .9s ease;box-shadow:none;border-radius:0}
+p.prgs{text-align:center;font-weight:900;margin:4px 0 0;font-size:clamp(1rem,2vw,1.4rem)}
+.prgp{font-weight:900;margin:0;padding:6px 10px;border-radius:12px;background:var(--sun);color:var(--night);justify-self:start}
+/*/PROG_CSS*/
 </style>
 </head>
 <body>
@@ -4824,6 +4837,149 @@ function renderCorrection(s){
   const rk2=roundKey(s);if(J.resK!==rk2){J.resK=rk2;if(r&&!r.sk&&!s.pen){if(r.pl){vib([60,40,60,40,220]);SND.fanfare()}else if(r.h>=n/2)SND.ok();else SND.bad()}}
 }
 
+/*PROG_JS*/
+/* ================= Pista progresiva (6 dic): «Canción a trocitos» y «Escena borrosa» =================
+   La mitad de las tarjetas de canción/escena se juegan poco a poco: la canción suena 5 s, se para, +2 s, se para…;
+   la escena empieza muy borrosa y se aclara cada 2 s. Cuanto antes aciertes, más puntos (6, 5, 4, 3, 2 y luego 1).
+   Solo se responde una vez (tocar = enviar) y fallar no quita puntos. Todo va con envoltorios para no pisar otros cambios.
+   También: sin Relámpago si las categorías no tienen VF/Mayor o menor, y una canción/escena que no carga se cambia por otra. */
+const PROG_P=.5; // proporción de tarjetas de canción/escena que salen en modo progresivo
+const PG={GAP:2.5,SEG:[5,2,2,2,2],REST:17,DUR_SONG:48,DUR_SCENE:30,
+  NAME:{"Adivina la canción":"Canción a trocitos","Adivina la escena":"Escena borrosa"},
+  BLUR:[24,15,9,5,2.5,0],ZOOM:[2.3,1.9,1.55,1.3,1.12,1],HEARD:["5 s","7 s","9 s","11 s","13 s","+13 s"]};
+// t en segundos desde el inicio de la tarjeta → {st:1..6, play, pos (segundos de canción ya sonados)}
+function progSong(t){let tt=0,pos=0;
+  for(let k=0;k<PG.SEG.length;k++){const L=PG.SEG[k];if(t<tt+L)return {st:k+1,play:true,pos:pos+Math.max(0,t-tt)};tt+=L;pos+=L;
+    if(t<tt+PG.GAP)return {st:k+1,play:false,pos};tt+=PG.GAP}
+  return {st:6,play:t<tt+PG.REST,pos:pos+Math.min(Math.max(0,t-tt),PG.REST)}}
+function progScene(t){const st=t<5?1:Math.min(6,2+Math.floor((t-5)/2));return {st,blur:PG.BLUR[st-1],zoom:PG.ZOOM[st-1]}}
+const progAt=(R,t)=>R.mec==="Adivina la canción"?progSong(t):progScene(t);
+const progPts=st=>Math.max(1,7-st);
+const progName=R=>PG.NAME[R.mec]||R.mec;
+for(const m in PG.NAME){ICON[PG.NAME[m]]=ICON[m];EICON[PG.NAME[m]]=EICON[m]}
+HOWTO["Canción a trocitos"]="Suenan solo 5 segundos; la canción se para y luego sigue 2 segundos más, y así hasta el final. Responde cuando la sepas, pero solo una vez: con 5 s ganas 6 puntos, con 7 s 5, con 9 s 4, con 11 s 3, con 13 s 2 y después 1. Fallar no quita puntos.";
+HOWTO["Escena borrosa"]="La imagen empieza muy borrosa y con mucho zoom, y cada 2 segundos se ve un poco mejor. Responde cuando la sepas, pero solo una vez: al principio vale 6 puntos y cada 2 segundos uno menos, hasta 1. Fallar no quita puntos.";
+function progLadder(R,st,small){return `<div class="prgl${small?" sm":""}" id="prgl">${[1,2,3,4,5,6].map(k=>`<i class="${k===st?"on":k<st?"past":""}">${progPts(k)} ${progPts(k)===1?"pt":"pts"}${small?"":R.mec==="Adivina la canción"?` · ${PG.HEARD[k-1]}`:""}</i>`).join("")}</div>`}
+function progStatus(R,g){const p=progPts(g.st);
+  if(R.mec!=="Adivina la canción")return g.st<6?`🔍 Se va aclarando… ahora vale <b>${p}</b> ${p===1?"punto":"puntos"}`:`🔍 Ya se ve entera: vale <b>1 punto</b>`;
+  if(g.st===6)return g.play?`🎵 Sigue sonando: ahora vale <b>1 punto</b>`:`⏰ Se acabó el fragmento: ¡responded ya!`;
+  return g.play?(g.st===1?`🎵 Escuchad: 5 segundos…`:`🎵 2 segundos más…`):`⏸ ¿La sabéis? Ahora vale <b>${p}</b> puntos`}
+
+// ---- tarjeta: la mitad de las de canción/escena son progresivas ----
+const prepare0_prog=prepare;
+prepare=function(card){const x=prepare0_prog(card);
+  if(x&&x.R&&(card.song||card.scene)&&x.R.rows&&x.R.rows.length===1&&Math.random()<(window.PROG_TEST!=null?window.PROG_TEST:PROG_P)){x.R.prog=1;
+    x.R.ins=card.song?"Suenan 5 s y luego 2 s más cada vez. ¡Toca la respuesta en cuanto la sepas! Solo vale una.":"La imagen se va aclarando. ¡Toca la respuesta en cuanto la sepas! Solo vale una.";
+    if(card.scene)x.R.zo=[20+Math.floor(Math.random()*61),20+Math.floor(Math.random()*61)]}
+  return x};
+const chead0_prog=chead;
+chead=function(R,right){return chead0_prog(R&&R.prog?Object.assign({},R,{mec:progName(R)}):R,right)};
+
+// ---- puntos: acierto con 5 s = 6 … después = 1; sin Rayo (ya premia la rapidez) ----
+let PRG_MS=null;
+const basePts0_prog=basePts;
+basePts=function(h,n,R){if(R&&R.prog&&n===1)return h?progPts(progAt(R,(PRG_MS||0)/1000).st):0;return basePts0_prog(h,n,R)};
+const score0_prog=score;
+score=function(o){if(!(o&&o.R&&o.R.prog))return score0_prog(o);
+  PRG_MS=o.ms==null?1e9:o.ms;let r;try{r=score0_prog(Object.assign({},o,{ms:null}))}finally{PRG_MS=null}
+  if(o.hits&&r.br&&r.br[0]){const g=progAt(o.R,(o.ms==null?1e9:o.ms)/1000);
+    r.br[0]=[o.R.mec==="Adivina la canción"?(g.st<6?`Acertada con ${PG.HEARD[g.st-1]} de canción`:"Acertada al final"):(g.st<6?`Acertada con la imagen borrosa (tramo ${g.st})`:"Acertada con la imagen clara"),r.br[0][1]]}
+  return r};
+
+// ---- duración fija de la tarjeta progresiva (antes de publicar el estado, para que el móvil cuente bien) ----
+const pub0_prog=pub;
+pub=function(){if(H.phase==="q"&&H.cards&&H.cards[H.ri]&&H.cards[H.ri].R.prog&&H.ri!==H.pen){const R=H.cards[H.ri].R;H.qDur=R.mec==="Adivina la canción"?PG.DUR_SONG:PG.DUR_SCENE}
+  return pub0_prog.apply(this,arguments)};
+const startQ0_prog=startQ;
+startQ=function(){startQ0_prog.apply(this,arguments);const R=H.cards[H.ri]&&H.cards[H.ri].R;
+  clearInterval(H.prgT);
+  if(R&&R.prog&&H.ri!==H.pen){H.qDur=R.mec==="Adivina la canción"?PG.DUR_SONG:PG.DUR_SCENE;H.prgSt=0;pub();renderHost();H.prgT=setInterval(progTick,150)}};
+function progTick(){const cur=H.cards&&H.cards[H.ri];const R=cur&&cur.R;
+  if(SALA||!R||!R.prog||H.phase!=="q"){clearInterval(H.prgT);return}
+  const g=progAt(R,hostElapsed());
+  const l=document.getElementById("prgl");if(l)l.querySelectorAll("i").forEach((e,k)=>{e.className=k+1===g.st?"on":k+1<g.st?"past":""});
+  const s=document.getElementById("prgs");if(s){const t=progStatus(R,g);if(s.innerHTML!==t)s.innerHTML=t}
+  const im=document.getElementById("prgimg");if(im&&g.blur!=null){im.style.filter=`blur(${g.blur}px)`;im.style.transform=`scale(${g.zoom})`}
+  if(g.st!==H.prgSt){if(H.prgSt&&!H.paused&&R.mec!=="Adivina la canción")try{SND.tic(true)}catch(e){}H.prgSt=g.st}
+  if(R.mec==="Adivina la canción")progAudio(R,g)}
+function progAudio(R,g){if(AUD._n!==R.n||H.paused)return;AUD.loop=false;g=g||progSong(hostElapsed());
+  // se pausa y se reanuda sin saltar; solo se recoloca si va muy desfasada (p. ej. si cargó tarde)
+  if(Math.abs((AUD.currentTime||0)-g.pos)>1.5)try{AUD.currentTime=g.pos}catch(e){}
+  if(g.play){if(AUD.paused){const p=AUD.play();if(p&&p.catch)p.catch(()=>{})}}
+  else if(!AUD.paused)AUD.pause()}
+const mediaSync0_prog=mediaSync;
+mediaSync=function(){mediaSync0_prog.apply(this,arguments);if(SALA||!H.cards)return;const R=H.cards[H.ri]&&H.cards[H.ri].R;
+  if(!R||!R.prog||R.mec!=="Adivina la canción"){AUD.loop=true;return}
+  if(H.phase==="q")progAudio(R);
+  else if(H.phase==="reveal"&&AUD._n===R.n&&H.prgRev!==H.game+"|"+H.ri){H.prgRev=H.game+"|"+H.ri;AUD.loop=true;medPlay(false)}};
+const mediaQ0_prog=mediaQ;
+mediaQ=function(R){if(!R||!R.prog)return mediaQ0_prog(R);const m=MEDIA.c[R.n];if(!m||!m.ok)return mediaQ0_prog(R);
+  const g=progAt(R,H.phase==="q"?hostElapsed():0);
+  if(m.k==="song"){const on=AUD._n===R.n&&!AUD.paused;
+    return `<div class="medq song prg"><div class="vin${on?"":" off"}">🎵</div><div class="eqb${on?"":" off"}">${Array.from({length:9},(_,i)=>`<i style="animation-delay:-${(i*.37)%1}s;animation-duration:${.5+(i*7%5)/10}s"></i>`).join("")}</div>
+      <div class="medtx"><span id="prgs">${progStatus(R,g)}</span><button type="button" class="btn ghost" style="color:var(--ink)" id="prgplay">🔊 ¿No suena? Pulsa aquí</button></div></div>${progLadder(R,g.st)}`}
+  const zo=R.zo||[50,50];
+  return `<div class="medq scene prg"><div class="prgw"><img id="prgimg" src="${esc(m.img)}" alt="Escena misteriosa" style="filter:blur(${g.blur}px);transform:scale(${g.zoom});transform-origin:${zo[0]}% ${zo[1]}%"></div><span class="credit">Imagen: TMDB</span></div>
+    <p class="prgs" id="prgs">${progStatus(R,g)}</p>${progLadder(R,g.st)}`};
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#prgplay");if(!b)return;e.preventDefault();
+  const R=H.cards&&H.cards[H.ri]&&H.cards[H.ri].R;if(!R)return;if(AUD._n!==R.n){H.renderedR=-1;renderHost();return}
+  const g=progSong(hostElapsed());try{AUD.currentTime=g.pos}catch(x){}const p=AUD.play();if(p&&p.catch)p.catch(()=>{});setTimeout(()=>progAudio(R),50)});
+
+// ---- pantalla «Cómo se juega» (fase 4): explicación propia la primera vez ----
+const howKeys0_prog=howKeys;
+howKeys=function(){const k=howKeys0_prog();const R=H.cards[H.ri].R;if(!R||!R.prog)return k;
+  const pk=progName(R);const out=k.filter(x=>x!==R.mec);if(!(H.howSeen||[]).includes(pk))out.push(pk);return out};
+const howDemo0_prog=howDemo;
+howDemo=function(m){if(m!=="Canción a trocitos"&&m!=="Escena borrosa")return howDemo0_prog(m);
+  const top=m==="Canción a trocitos"?`<div class="hq">🎵 5 s · ⏸ · +2 s · ⏸ · +2 s…</div>`:`<div class="hq">🔍 Borrosa → clara</div>`;
+  return `<div class="hx" aria-hidden="true">${top}<div class="ho">${[6,5,4,3,2,1].map((p,i)=>`<div class="o${i===0?" hit":""}">${p} ${p===1?"punto":"puntos"}${m==="Canción a trocitos"?` · ${PG.HEARD[i]}`:""}</div>`).join("")}</div><div class="cap">Cuanto antes aciertes, más puntos</div></div>`};
+
+// ---- móvil: tocar = enviar, y se ve cuánto vale ahora ----
+const renderChallenge0_prog=renderChallenge;
+renderChallenge=function(s){renderChallenge0_prog.apply(this,arguments);const R=s&&s.card;if(!R||!R.prog)return;clearInterval(J.prgT);
+  const d=draft();
+  if(d.fin){const b=document.querySelector(".pin .big");if(b&&d.prg&&!d.skip)b.insertAdjacentHTML("afterend",`<p style="font-weight:900">Has respondido cuando valía ${progPts(d.prg)} ${progPts(d.prg)===1?"punto":"puntos"} (si aciertas).</p>`);return}
+  const body=document.getElementById("body");if(!body)return;
+  const send=document.getElementById("send");if(send)send.hidden=true;
+  const pins=document.querySelector(".pin .pins");
+  if(pins)pins.insertAdjacentHTML("afterend",`<p class="prgp" id="prgp"></p>${progLadder(R,1,true)}`);
+  const elNow=()=>((J.state&&J.state.dur)||s.dur)-Math.max(0,(J.qEnd-Date.now())/1000);
+  const upd=()=>{const p=document.getElementById("prgp");if(!p){clearInterval(J.prgT);return}if(J.state&&J.state.paused)return;
+    const g=progAt(R,elNow());const t=`${R.mec==="Adivina la canción"?(g.play===false&&g.st<6?"⏸":"🎵"):"🔍"} Si aciertas ahora: ${progPts(g.st)} ${progPts(g.st)===1?"punto":"puntos"}`;
+    if(p.textContent!==t)p.textContent=t;const l=document.getElementById("prgl");if(l)l.querySelectorAll("i").forEach((e,k)=>{e.className=k+1===g.st?"on":k+1<g.st?"past":""})};
+  upd();J.prgT=setInterval(upd,200);
+  body.addEventListener("click",e=>{const b=e.target.closest(".copt");if(!b)return;e.stopPropagation();e.preventDefault();
+    const dd=draft();if(dd.fin)return;dd.a=[+b.dataset.k];dd.fin=true;dd.prg=progAt(R,elNow()).st;saveDrafts();sendAns(true);
+    if(navigator.vibrate)try{navigator.vibrate(30)}catch(x){}J.view="";playerRender()},true)};
+
+// ---- arreglo: con categorías sin Verdadero o falso / Mayor o menor no hay Ronda relámpago (antes metía una de otra temática) ----
+const startGame0_prog=startGame;
+startGame=function(){const isR=c=>c.mec==="Verdadero o falso"||c.mec==="Mayor o menor";
+  if(!TARJETAS||TARJETAS.some(c=>isR(c)&&cardOk(c,H.cats)))return startGame0_prog.apply(this,arguments);
+  const T=TARJETAS;TARJETAS=T.filter(c=>!isR(c));try{return startGame0_prog.apply(this,arguments)}finally{TARJETAS=T}};
+
+// ---- arreglo: una canción/escena que no carga se cambia por otra canción/escena (y se prueba antes de enseñarla) ----
+const medSub0_prog=medSub;
+medSub=function(i){const cur=H.cards[i]&&H.cards[i].R;
+  if(cur&&isMed(cur)){const inDeck=new Set(H.cards.map(c=>c.R.n));const usadas=new Set(store.get("rp3_usadas",[]));
+    const ok=c=>isMedC(c)&&medAvail(c)&&!inDeck.has(c.n)&&!(MEDIA.c[c.n]&&!MEDIA.c[c.n].ok)&&!(H.medTried||[]).includes(c.n);
+    for(const same of [true,false]){const f=c=>ok(c)&&(!same||c.mec===cur.mec);
+      for(const l of [TARJETAS.filter(c=>f(c)&&poolOk(c,H.cats,H.dif)&&!usadas.has(c.n)),TARJETAS.filter(c=>f(c)&&cardOk(c,H.cats))])
+        if(l.length){const c=l[Math.floor(Math.random()*l.length)];(H.medTried=H.medTried||[]).push(c.n);return prepare(c)}}}
+  return medSub0_prog(i)};
+nextCard=async function(){
+  if(H.medWait)return;const i=H.ri+1;let c=H.cards[i];let cambio=null;
+  // hasta 3 intentos con otra canción/escena; si tampoco cargan (servicio caído), una tarjeta normal de las categorías elegidas
+  for(let tries=0;c&&isMed(c.R);tries++){let m=MEDIA.c[c.R.n];
+    if(!MEDIA.fresh(m)){H.medWait=true;medLoading(true,c.R.mec==="Adivina la canción"?"🎵 Preparando la canción…":"🎬 Preparando la escena…");
+      try{m=await MEDIA.get(c.R.n)}catch(e){m=null}H.medWait=false;medLoading(false)}
+    if(m&&m.ok)break;
+    if(!cambio)cambio=c.R.mec==="Adivina la canción"?"la canción":"la escena";
+    const sub=tries<2?medSub(i):medSub0_prog(i);if(!sub)break;H.cards[i]=sub;c=sub}
+  if(cambio){const x=H.cards[i];setTimeout(()=>chyPush(`📡 No se ha podido cargar ${cambio}: ${x&&isMed(x.R)?"ponemos otra":"cambiamos de tarjeta"}`),400)}
+  nextCard0();MEDIA.pre(H.ri+1)};
+
+/*/PROG_JS*/
 /* ================= Arranque ================= */
 const SALA=(P.get("sala")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,5);
 if(typeof mqtt==="undefined"){app.innerHTML='<p class="err" style="padding:20px">No se ha podido cargar el juego. Recarga la página.</p>'}
