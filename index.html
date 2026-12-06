@@ -936,6 +936,30 @@ body.paused .pauseo{display:grid}
 .pauseo span{font-weight:800;font-size:clamp(1rem,2vw,1.6rem);opacity:.85}
 .ppause{font-weight:900;color:var(--sun,#ffc23d)}
 /*T1*/
+.pinmap{width:100%;height:auto;display:block}
+.pinmap .lnd path{fill:rgba(255,255,255,.16);stroke:rgba(255,255,255,.55);stroke-width:1.5}
+.pinmap .pin circle{fill:var(--pc);stroke:#140a35;stroke-width:3}
+.pinmap .pin text,.pinmap .dot text{font:900 15px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central;fill:#140a35}
+.pinmap .dot circle{fill:none;stroke:#7cf29c;stroke-width:5}
+.pinmap .dot text{fill:#7cf29c;font-size:0}
+.pinmap .lab{font:900 24px system-ui,sans-serif;fill:#7cf29c;paint-order:stroke;stroke:#140a35;stroke-width:5}
+.pinw{touch-action:manipulation;cursor:crosshair;border-radius:14px;background:rgba(0,0,0,.18)}
+.pintabs{display:flex;flex-wrap:wrap;gap:6px}
+.pintabs button{flex:1 1 auto;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.07);color:inherit;font:inherit;font-weight:800}
+.pintabs button[aria-pressed=true]{background:var(--sun,#ffc23d);color:#140a35;border-color:var(--sun,#ffc23d)}
+.pintabs button.y:not([aria-pressed=true]){border-color:#7cf29c}
+.nmp{position:fixed;left:16px;bottom:64px;z-index:90;max-width:min(560px,92vw);background:#1c1147;border:1px solid rgba(255,255,255,.3);border-radius:16px;padding:12px 14px;box-shadow:0 10px 40px rgba(0,0,0,.5);display:grid;gap:8px}
+.nmp .r{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.nmp .r span{min-width:110px;font-weight:900}
+.nmp button{min-width:40px;min-height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:inherit;font:inherit;font-weight:900;cursor:pointer}
+.nmp button[aria-pressed=true]{background:#7cf29c;color:#140a35}
+.mispill{background:rgba(180,140,255,.18);border:1px dashed #b48cff;border-radius:12px;padding:8px 12px}
+.mispill summary{cursor:pointer;font-weight:900}
+.mpd{margin:6px 0}
+.phprev{width:56px;height:56px;border-radius:50%;overflow:hidden;display:inline-grid;place-items:center;font-size:32px;background:rgba(255,255,255,.1)}
+.phprev img{width:100%;height:100%;object-fit:cover}
+.parej{margin-top:6px}.parej summary{cursor:pointer;font-weight:800}.parej input{margin-top:6px;width:100%}
+.prow.repoff{opacity:.55;border-style:dashed}
 select.selhid{display:none!important}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .chip{flex:1 1 auto;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.07);color:inherit;font:inherit;font-weight:800;text-align:center;cursor:pointer;touch-action:manipulation}
@@ -5223,6 +5247,210 @@ prepare=function(card){const x=prepare0_t5.apply(this,arguments);if(x&&x.R&&x.R.
 const renderChallenge0_t5=renderChallenge;
 renderChallenge=function(s){const r=renderChallenge0_t5.apply(this,arguments);try{chipsMake()}catch(e){}return r};
 /*/T5_JS*/
+/*T6_JS*/
+/* ================= Tanda 6 (6 dic): «¿Dónde está?», avatar con selfie, misiones secretas, tarjeta repartida en equipo,
+   jugar en pareja y jugadores sin móvil. Todo con envoltorios. ================= */
+const T6={pinPts:null};
+// ---------- ¿Dónde está? (tocar en el mapa) ----------
+EICON["¿Dónde está?"]="📍";ICON["¿Dónde está?"]=ICON["Relacionar"];MK["¿Dónde está?"]=MK["Relacionar"];
+HOWTO["¿Dónde está?"]="Sale un mapa en el móvil: toca dónde crees que está cada sitio. Cuanto más cerca, más puntos (3, 2 o 1 por sitio).";
+const pinPts=d=>d<=30?3:d<=70?2:d<=120?1:0; // en unidades del mapa (1000 de ancho)
+function pinCard(src){const idx=shuffle(src.pairs.map((_,i)=>i)).slice(0,3);const places=idx.map(i=>src.pairs[i][0]);
+  return {R:{n:src.n,tema:"Mapas · ¿Dónde está?",mec:"¿Dónde está?",cat:src.cat,pin:1,map:src.map,places,clues:places.slice(),opts:[],
+    ins:"Toca en el mapa dónde está cada sitio. ¡Cuanto más cerca, más puntos!"},S:{pts:idx.map(i=>src.pts[i]),k:[]}}}
+const size0_t6=size;size=function(R){return R&&R.pin?R.places.length:size0_t6.apply(this,arguments)};
+const emptyAnswer0_t6=emptyAnswer;emptyAnswer=function(R){return R&&R.pin?R.places.map(()=>null):emptyAnswer0_t6.apply(this,arguments)};
+const filledCount0_t6=filledCount;filledCount=function(R,a){return R&&R.pin?(Array.isArray(a)?a.filter(x=>Array.isArray(x)).length:0):filledCount0_t6.apply(this,arguments)};
+const validAnswer0_t6=validAnswer;validAnswer=function(R,a){if(!(R&&R.pin))return validAnswer0_t6.apply(this,arguments);
+  return Array.isArray(a)&&a.length===R.places.length&&a.every(x=>x===null||(Array.isArray(x)&&x.length===2&&x.every(v=>typeof v==="number"&&Number.isFinite(v)&&v>=-50&&v<=1100)))};
+const pinDist=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+const hitsOf0_t6=hitsOf;hitsOf=function(R,S,a,ex){if(!(R&&R.pin))return hitsOf0_t6.apply(this,arguments);a=Array.isArray(a)?a:[];
+  const pts=R.places.map((_,i)=>Array.isArray(a[i])?pinPts(pinDist(a[i],S.pts[i])):0);T6.pinPts=pts;return pts.map(p=>p>=2)};
+const trucoMsg0_t6=trucoMsg;trucoMsg=function(pid,m){const c=H.cards[H.ri];if(c&&c.R.pin&&m&&m.k==="pista")return;return trucoMsg0_t6.apply(this,arguments)};
+const solText0_t6=solText;solText=function(R,S,i){if(R&&R.pin)return {lab:String(i+1),t:R.places[i],v:"📍 en el mapa"};return solText0_t6.apply(this,arguments)};
+function pinSVG(R,dots,pins,big){const pr=big?28:18,fs=big?26:17;const m=MAPS[R.map];if(!m)return '<p class="muted">Cargando el mapa…</p>';const vw=+(String(m.vb).split(/\s+/)[2])||1000;
+  return `<svg viewBox="${m.vb}" class="pinmap" role="img" aria-label="Mapa"><g class="lnd">${m.svg}</g>${(pins||[]).map(p=>`<g class="pin" style="--pc:${p.c||"#ff4fa8"}"><circle cx="${p.x}" cy="${p.y}" r="${pr}"/><text x="${p.x}" y="${p.y}" style="font-size:${fs}px">${esc(p.t||"")}</text></g>`).join("")}${(dots||[]).map((p,j)=>`<g class="dot"><circle cx="${p[0]}" cy="${p[1]}" r="${pr+6}"/><text x="${p[0]}" y="${p[1]}">${j+1}</text></g><text class="lab" x="${p[0]>vw*.78?p[0]-pr-10:p[0]+pr+8}" y="${p[1]+8}" text-anchor="${p[0]>vw*.78?"end":"start"}">${esc(R.places[j])}</text>`).join("")}</svg>`}
+const cardBody0_t6=cardBody;cardBody=function(R){if(!(R&&R.pin))return cardBody0_t6.apply(this,arguments);
+  return `<div class="mapgrid"><div class="mapw">${pinSVG(R)}</div><div>${R.places.map((t,i)=>`<div class="it"><span class="nb">${i+1}</span><span class="t">📍 ${esc(t)}</span></div>`).join("")}</div></div>`};
+const PINC=["#ff4fa8","#5fd0ff","#ffc23d","#7cf29c","#b48cff","#ff8a5c","#ffffff","#ff6b6b"];
+const solBody0_t6=solBody;solBody=function(R,S,counts,n,who){if(!(R&&R.pin))return solBody0_t6.apply(this,arguments);
+  const pins=[];H.order.forEach((id,k)=>{const a=(H.ans[id]||{}).a;if(Array.isArray(a))a.forEach((p,i)=>{if(Array.isArray(p))pins.push({x:p[0],y:p[1],t:String(i+1),c:PINC[k%PINC.length]})})});
+  return `<div class="mapgrid"><div class="mapw">${pinSVG(R,S.pts,pins)}</div><div>${R.places.map((t,i)=>`<div class="it ok"><span class="nb">${i+1}</span><span class="t">📍 ${esc(t)}</span><span class="k ok">${counts[i]}/${n}</span></div>`).join("")}
+    <p class="status" style="margin-top:8px">${H.order.map((id,k)=>`<span style="color:${PINC[k%PINC.length]}">●</span> ${esc(H.players[id].name)}`).join(" · ")}</p></div></div>`};
+// en el móvil: mapa para tocar
+const renderChallenge0_t6=renderChallenge;
+renderChallenge=function(s){const r=renderChallenge0_t6.apply(this,arguments);try{const R=s&&s.card;if(R&&R.pin)pinUI(s)}catch(e){console.error(e)}return r};
+function pinUI(s){const R=s.card;const d=draft();if(d.fin)return;const b=document.getElementById("body");if(!b)return;
+  if(J.pinK!==roundKey(s)){J.pinK=roundKey(s);J.pinI=0}
+  const draw=()=>{const i=J.pinI;b.innerHTML=`<div class="pintabs">${R.places.map((t,j)=>`<button type="button" data-j="${j}" aria-pressed="${j===i}" class="${Array.isArray(d.a[j])?"y":""}">${Array.isArray(d.a[j])?"✓":"📍"} ${esc(t)}</button>`).join("")}</div>
+    <p style="margin:0;font-weight:900">Toca en el mapa dónde está <b style="color:var(--sun)">${esc(R.places[i])}</b></p>
+    <div class="mapw pmap pinw">${pinSVG(R,null,R.places.map((_,j)=>Array.isArray(d.a[j])?{x:d.a[j][0],y:d.a[j][1],t:String(j+1),c:j===i?"#ffc23d":"#ff4fa8"}:null).filter(Boolean),1)}</div>`;
+    const sv=b.querySelector("svg");if(sv)sv.addEventListener("click",e=>{const pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(sv.getScreenCTM().inverse());
+      d.a[J.pinI]=[Math.round(q.x*10)/10,Math.round(q.y*10)/10];saveDrafts();clearTimeout(J.deb);J.deb=setTimeout(()=>sendAns(false),300);
+      const sb=document.getElementById("send");if(sb)sb.textContent=`Enviar (${filledCount(R,d.a)}/${size(R)})`;
+      const nx=R.places.findIndex((_,j)=>j>J.pinI&&!Array.isArray(d.a[j]));if(nx>=0)setTimeout(()=>{J.pinI=nx;draw()},450);draw()});
+    b.querySelectorAll(".pintabs button").forEach(x=>x.onclick=()=>{J.pinI=+x.dataset.j;draw()})};
+  draw()}
+const renderCorrection0_t6=renderCorrection;
+renderCorrection=function(s){const r=renderCorrection0_t6.apply(this,arguments);try{const R=s.card;if(R&&R.pin&&s.sol&&MAPS[R.map]){const c=document.querySelector(".corr");
+  const a=(J.drafts[roundKey(s)]||{}).a||[];if(c)c.insertAdjacentHTML("afterend",`<div class="mapw pmap">${pinSVG(R,s.sol.pts,a.map((p,j)=>Array.isArray(p)?{x:p[0],y:p[1],t:String(j+1)}:null).filter(Boolean),1)}</div><p class="muted" style="margin:0">Rosa: tus chinchetas · círculos: dónde estaban.</p>`)}}catch(e){}return r};
+// ---------- Puntos: ¿Dónde está? ----------
+const score0_t6=score;
+score=function(o){const R=o&&o.R;if(!(R&&R.pin))return score0_t6.apply(this,arguments);
+  const pts=T6.pinPts||[];T6.pinPts=null;let t=pts.reduce((a,b)=>a+b,0);const br=[["📍 Puntos por cercanía ("+pts.join(" + ")+")",t]];const pleno=pts.length>0&&pts.every(p=>p===3);
+  if(pleno){t+=REGLAS.PLENO;br.push(["¡Pleno! Los tres clavados",REGLAS.PLENO])}
+  const streak=pleno?o.streakBefore+1:0;
+  if(o.doble){if(pleno){br.push(["Doble o nada ×2",t]);t*=2}else{br.push(["Doble o nada: fallaste",REGLAS.DOBLE_FALLO-t]);t=REGLAS.DOBLE_FALLO}}
+  return {t,pleno,streak,br}};
+// ---------- Misiones secretas ----------
+const MISIONES=[["rayo","Consigue al menos un Rayo ⚡"],["pleno","Haz al menos un pleno"],["gran","Acierta la mitad o más del Gran Reto"],["racha","Haz 2 plenos seguidos"],["delante","Acaba por delante de {X}"],["podio","Acaba en el podio"]];
+function misTxt(p){return p.mis?p.mis[1].replace("{X}",(H.players[p.mis[2]]||{}).name||"alguien"):""}
+function misSend(id){const p=H.players[id];if(p&&p.mis&&!p.nm)priv(id,{t:"mis",txt:misTxt(p),ok:p.misOk==null?null:p.misOk})}
+// ---------- Tarjeta repartida (por equipos) ----------
+HOWX.rep=["🤝","Tarjeta repartida","Cada miembro del equipo ve solo unas filas en su móvil. ¡Hablad entre vosotros! Todo el equipo se lleva los mismos puntos."];
+HOWX.dnd=["📍","¿Dónde está?","Toca en el mapa del móvil dónde está cada sitio. Cuanto más cerca, más puntos."];
+function repAssign(){const R=H.cards[H.ri].R;const out={};for(let t=0;t<(H.teams||0);t++){const m=H.order.filter(id=>H.players[id].team===t&&!H.players[id].nm);m.forEach((id,j)=>out[id]=[j,m.length])}return out}
+// ---------- Empezar la partida: colocar ¿Dónde está?, repartida y misiones ----------
+const startGame0_t6=startGame;
+startGame=function(){startGame0_t6.apply(this,arguments);try{if(!H.cards||H.phase!=="intro")return;H.pinI=-1;H.rep=-1;
+  const sp=i=>i===H.sorp||i===H.rel||i===H.duel||i===H.granI||i===H.pen||i===H.medley||(H.cards[i]&&H.cards[i].R.yr);
+  // ¿Dónde está?: si se juega con mapas, viajes o geografía
+  if(H.cards.length>=5&&(H.cats||[]).some(c=>["mapas","geo","viajes","espana"].includes(c))){const used=new Set(H.cards.map(x=>x.R.n));
+    const src=TARJETAS.filter(c=>c.map&&c.pts&&c.pairs&&c.pairs.length>=3&&!used.has(c.n));
+    let c=[];for(let i=1;i<H.cards.length-1;i++)if(!sp(i))c.push(i);const mp=c.filter(i=>H.cards[i].R.cat==="mapas");if(mp.length)c=mp;
+    if(src.length&&c.length){const i=c[Math.floor(Math.random()*c.length)];const s0=src[Math.floor(Math.random()*src.length)];const oc=H.cards[i].R.cat;H.cards[i]=pinCard(s0);H.cards[i].R.cat=oc||"mapas";H.pinI=i;loadMaps().catch(()=>{})}}
+  // tarjeta repartida: en partidas por equipos con algún equipo de 2 o más
+  if(H.teams&&H.order.length>=4&&TEAMS.slice(0,H.teams).some((t,ti)=>H.order.filter(id=>H.players[id].team===ti&&!H.players[id].nm).length>=2)){
+    const c=[];for(let i=1;i<H.cards.length-1;i++){const R=H.cards[i].R;if(i!==H.rel&&i!==H.duel&&i!==H.granI&&i!==H.pen&&i!==H.medley&&!R.yr&&i!==H.pinI&&size(R)>=5&&["opt","cla","rel","ide","num","txt"].includes(kind(R))&&!UNO(R)&&!R.medley)c.push(i)}
+    if(c.length)H.rep=c[Math.floor(Math.random()*c.length)]}
+  // misiones secretas: con 2 jugadores o más y 5 tarjetas o más
+  const ids=H.order.filter(id=>!H.players[id].nm);
+  if(H.mis!==false&&ids.length>=2&&H.cards.length>=5){ids.forEach(id=>{const pool=MISIONES.filter(m=>m[0]!=="podio"||ids.length>=4);const m=pool[Math.floor(Math.random()*pool.length)];
+    const others=ids.filter(x=>x!==id);H.players[id].mis=[m[0],m[1],m[0]==="delante"?others[Math.floor(Math.random()*others.length)]:null];H.players[id].misOk=null;H.players[id].mx={rayo:0,racha:0,gran:0}});
+    ids.forEach(misSend)}else H.order.forEach(id=>{delete H.players[id].mis});
+  pub()}catch(e){console.error(e)}};
+["pinI","rep","mis"].forEach(k=>{if(!HKEYS.includes(k))HKEYS.push(k)});
+const howKeys0_t6=howKeys;howKeys=function(){const k=howKeys0_t6.apply(this,arguments);const seen=H.howSeen||[];const R=H.cards[H.ri]&&H.cards[H.ri].R;
+  const x=H.ri===H.rep?"rep":R&&R.pin?"dnd":"";if(x&&!seen.includes(x)&&!k.includes(x)){k.unshift(x);const j=k.indexOf("¿Dónde está?");if(j>=0)k.splice(j,1)}return k};
+// sin móvil: cuentan como «ya han respondido»; repartida: aviso en el rótulo
+const startQ0_t6=startQ;startQ=function(){startQ0_t6.apply(this,arguments);H.order.forEach(id=>{if(H.players[id].nm)H.done[id]=0});
+  if(H.ri===H.rep)setTimeout(()=>chyPush("🤝 ¡Tarjeta repartida! Cada uno tiene solo unas filas: hablad con vuestro equipo"),600);
+  if(H.cards[H.ri]&&H.cards[H.ri].R.pin)loadMaps().then(()=>{if(H.phase==="q"){H.renderedR=-1;renderHost()}}).catch(()=>{})};
+const pub0_t6=pub;
+pub=function(){H.t6rp=H.phase==="q"&&H.ri===H.rep&&H.rep>=0?repAssign():null;
+  // fotos: los móviles reciben el emoji, la tele enseña la foto
+  const sw=[];if(H.order)H.order.forEach(id=>{const p=H.players[id];if(p&&p.av0&&p.av!==p.av0){sw.push([p,p.av]);p.av=p.av0}});
+  try{return pub0_t6.apply(this,arguments)}finally{sw.forEach(([p,a])=>p.av=a)}};
+const pubE0_t6=pubE;
+pubE=function(c,code,t,txt,o){if(t==="/estado"&&!SALA&&txt&&(H.t6rp||H.order&&H.order.some(id=>H.players[id].nm))){try{const s=JSON.parse(txt);if(H.t6rp)s.rp=H.t6rp;const nm=H.order.filter(id=>H.players[id].nm);if(nm.length)s.nm=nm;txt=JSON.stringify(s)}catch(e){}}
+  return pubE0_t6.call(this,c,code,t,txt,o)};
+// corregir: repartida = respuestas del equipo juntas; misiones: apuntar logros
+const reveal0_t6=reveal;
+reveal=function(){if(H.phase!=="q")return reveal0_t6.apply(this,arguments);const cur=H.cards[H.ri];
+  if(H.ri===H.rep&&H.teams&&cur){const as=repAssign();const R=cur.R;
+    for(let t=0;t<H.teams;t++){const m=H.order.filter(id=>as[id]&&H.players[id].team===t);if(m.length<2)continue;const mg=emptyAnswer(R);
+      m.forEach(id=>{const [j,k]=as[id];const a=(H.ans[id]||{}).a;if(Array.isArray(a))a.forEach((v,i)=>{if(i%k===j)mg[i]=v})});
+      const fast=Math.max(...m.map(id=>H.done[id]==null?H.qDur*1000:H.done[id]));
+      m.forEach(id=>{const an=H.ans[id]||{doble:false,bet:0};if(!an.skip){H.ans[id]=Object.assign({},an,{a:mg.slice()});if(H.done[id]!=null)H.done[id]=fast}})}}
+  const r=reveal0_t6.apply(this,arguments);
+  try{H.order.forEach(id=>{const p=H.players[id],x=H.res[id];if(!p.mis||!x||!p.mx)return;if(x.br.some(b=>/^Rayo/.test(b[0])))p.mx.rayo=1;if(x.st>=2)p.mx.racha=1;if(H.ri===H.granI&&x.half)p.mx.gran=1})}catch(e){}
+  try{if(H.order.some(id=>H.players[id].nm))nmPanel()}catch(e){}
+  return r};
+// final: misiones cumplidas (+5)
+const finish0_t6=finish;
+finish=function(){try{const rk=ranking().map(r=>r.id);H.misRes=[];
+  H.order.forEach(id=>{const p=H.players[id];if(!p.mis||p.misOk!=null)return;const k=p.mis[0];let ok=false;
+    if(k==="rayo")ok=!!p.mx.rayo;else if(k==="pleno")ok=p.plenos>0;else if(k==="gran")ok=!!p.mx.gran;else if(k==="racha")ok=!!p.mx.racha;
+    else if(k==="delante")ok=!H.players[p.mis[2]]||rk.indexOf(id)<rk.indexOf(p.mis[2]);else if(k==="podio")ok=rk.indexOf(id)<3;
+    p.misOk=ok;if(ok)p.score+=5;H.misRes.push([id,ok])});
+  H.order.forEach(misSend)}catch(e){console.error(e)}
+  const r=finish0_t6.apply(this,arguments);document.getElementById("nmp")?.remove();return r};
+const chyEnd0_t6=chyEnd;
+chyEnd=function(){const r=chyEnd0_t6.apply(this,arguments);try{if(H.misRes&&H.misRes.length){const okL=H.misRes.filter(x=>x[1]);
+  const L=okL.length?okL.map(([id])=>`🕵️ ¡${H.players[id].name} ha cumplido su misión secreta («${misTxt(H.players[id])}»)! +5`):["🕵️ Nadie ha cumplido su misión secreta… ¡qué despiste!"];
+  CHY.list.splice(Math.min(1,CHY.list.length),0,...L);chyShow()}}catch(e){}return r};
+// ---------- Jugadores sin móvil (el presentador apunta sus aciertos) ----------
+function nmAdd(name){name=String(name||"").replace(/\s+/g," ").trim().slice(0,16);if(!name)return;let n=name,i=2;while(H.order.some(id=>H.players[id].name===n))n=name+" "+(i++);
+  const id="sm"+Math.random().toString(36).slice(2,10).replace(/[^a-z0-9]/g,"x");const a=new Uint8Array(12);crypto.getRandomValues(a);
+  H.players[id]=Object.assign(NEWP(),{name:n,av:"🙋",bg:1,team:H.teams?smallestTeam():0,tok:Array.from(a,x=>"abcdefghijklmnopqrstuvwxyz0123456789"[x%36]).join(""),seen:Date.now()+1e12,nm:1});
+  if(!AVATARES.includes("🙋"))AVATARES.push("🙋");H.order.push(id);if(H.phase==="q")H.done[id]=0;pub();renderHost()}
+function nmPanel(){let d=document.getElementById("nmp");const ids=H.order.filter(id=>H.players[id].nm);
+  if(H.phase!=="reveal"||!ids.length||H.ri===H.pen){if(d)d.remove();return}const cur=H.cards[H.ri];const n=size(cur.R);
+  if(!d){d=document.createElement("div");d.id="nmp";d.className="nmp";document.body.appendChild(d);
+    d.onclick=e=>{const b=e.target.closest("[data-nh]");if(!b)return;nmSet(b.dataset.id,+b.dataset.nh)}}
+  d.innerHTML=`<b>✍️ Sin móvil: ¿cuántas ha acertado?</b>${ids.map(id=>{const x=H.res[id]||{};return `<div class="r"><span>${esc(H.players[id].name)}</span>${Array.from({length:n+1},(_,h)=>`<button type="button" data-id="${id}" data-nh="${h}" aria-pressed="${x.nmh===h}">${h}</button>`).join("")}</div>`}).join("")}`}
+function nmSet(id,h){const p=H.players[id],cur=H.cards[H.ri];if(!p||!cur||H.phase!=="reveal")return;const x=H.res[id]||(H.res[id]={h:0,t:0,b:"",pl:0,br:[],st:p.streak,d:0});
+  const R=cur.R,n=size(R);if(x.nmSt==null)x.nmSt=x.st!=null&&x.pl?x.st-1:(p.streak||0);
+  const sc=score0_t6({hits:h,n,ms:null,dur:H.qDur,complete:true,streakBefore:x.nmSt,doble:false,gran:isGran(),sorp:H.ri===H.sorp,rel:H.ri===H.rel,R:R.pin?Object.assign({},R,{pin:0,mec:"Trivial"}):R});
+  p.score+=sc.t-(x.t||0);if(x.pl&&!sc.pleno)p.plenos--;if(!x.pl&&sc.pleno)p.plenos++;p.streak=sc.streak;
+  Object.assign(x,{h,t:sc.t,pl:sc.pleno?1:0,br:[["✍️ Apuntado por el presentador",0],...sc.br],st:sc.streak,b:Array.from({length:n},(_,i)=>i<h?1:0).join(""),half:h>=n/2?1:0,nmh:h});
+  pub();H.renderedR=-1;renderHost();nmPanel()}
+const renderMenu0_t6=renderMenu;
+renderMenu=function(){const r=renderMenu0_t6.apply(this,arguments);const m=document.getElementById("hmenu");if(m&&!m.hidden&&!m.querySelector("#nmf")){
+  const pt=m.querySelector(".pt");if(pt)pt.insertAdjacentHTML("beforeend",`<form id="nmf" class="row" style="gap:6px;margin-top:8px"><input name="n" maxlength="16" placeholder="Nombre de quien juega sin móvil" aria-label="Nombre"><button type="submit">➕ Añadir jugador sin móvil</button></form>
+    <p class="hint">Quien no tiene móvil contesta en voz alta: en cada corrección sale un panel para apuntar cuántas ha acertado.</p>
+    <label class="hint" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="misck" ${H.mis!==false?"checked":""}> 🕵️ Misiones secretas (se reparten al empezar la partida)</label>`);
+  const f=m.querySelector("#nmf");if(f)f.onsubmit=e=>{e.preventDefault();e.stopPropagation();nmAdd(f.elements.n.value);renderMenu()};
+  const ck=m.querySelector("#misck");if(ck)ck.onchange=()=>{H.mis=ck.checked;const c=store.get("rp3_cfg",{});c.mis=H.mis;store.set("rp3_cfg",c)}}return r};
+{const c0=store.get("rp3_cfg",{});if(c0.mis===false)H.mis=false}
+// ---------- Fotos (anfitrión): la tele enseña la cara de cada jugador ----------
+const PHRE=/^data:image\/jpeg;base64,[A-Za-z0-9+/=]{100,20000}$/;
+function phReg(id,ph){const k="ph_"+id;SVGAV[k]=()=>`<defs><clipPath id="cp_${id}"><circle cx="32" cy="32" r="32"/></clipPath></defs><image href="${ph}" width="64" height="64" clip-path="url(#cp_${id})" preserveAspectRatio="xMidYMid slice"/>`;
+  if(!AVATARES.includes("s:"+k))AVATARES.push("s:"+k);return "s:"+k}
+const hostMsg0_t6=hostMsg;
+hostMsg=function(pid,m){const r=hostMsg0_t6.apply(this,arguments);try{if(m&&m.t==="join"){const p=H.players[pid];if(p&&p.tok===m.tok){
+  if(typeof m.ph==="string"&&PHRE.test(m.ph)){H.photos=H.photos||{};H.photos[pid]=m.ph;p.av0=p.av===("s:ph_"+pid)?p.av0:p.av;p.av=phReg(pid,m.ph);renderHost()}
+  else if(p.av0&&!m.ph){p.av=p.av0;delete p.av0;if(H.photos)delete H.photos[pid];renderHost()}
+  if(p.mis)misSend(pid)}}}catch(e){}return r};
+if(!HKEYS.includes("photos"))HKEYS.push("photos");
+{const rh=resumeHost;resumeHost=async function(x){try{const ph=x&&x.h&&x.h.photos;if(ph)Object.keys(ph).forEach(id=>{if(PHRE.test(ph[id]))phReg(id,ph[id])})}catch(e){}return rh.apply(this,arguments)}}
+// ---------- Móvil: foto, pareja, misión y tarjeta repartida ----------
+const sendJoin0_t6=sendJoin;
+sendJoin=function(){if(J.kicked)return;const ph=store.get("rp_ph","");if(!ph||!PHRE.test(ph))return sendJoin0_t6.apply(this,arguments);
+  try{pubE(J.c,J.code,"/j/"+J.pid,JSON.stringify({t:"join",name:J.name,av:J.av,bg:J.bg,tok:J.tok,lejos:J.lejos?1:0,ph}),{qos:1})}catch(e){}J.lastJoin=Date.now()};
+function phTake(file,done){const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const c=document.createElement("canvas");c.width=c.height=96;const g=c.getContext("2d");
+  const s=Math.min(img.width,img.height);g.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,96,96);URL.revokeObjectURL(u);done(c.toDataURL("image/jpeg",.72))};img.src=u}
+const playerStart0_t6=playerStart;
+playerStart=function(code){const r=playerStart0_t6.apply(this,arguments);try{const f=document.getElementById("fn");if(f&&!document.getElementById("phb")){
+  const ph=store.get("rp_ph","");const par=store.get("rp_pareja","");
+  f.insertAdjacentHTML("beforebegin",`<div class="field phf"><label>📸 Foto (opcional): sale en la pantalla grande en lugar del avatar</label><div class="row" style="gap:10px;align-items:center">
+    <span class="phprev" id="phprev">${ph?`<img src="${ph}" alt="Tu foto">`:"🙂"}</span><label class="btn ghost" id="phb" style="cursor:pointer">${ph?"Cambiar foto":"Hacerme una foto"}<input type="file" accept="image/*" capture="user" id="phin" hidden></label>${ph?'<button type="button" class="linkbtn" id="phx">Quitar</button>':""}</div>
+    <small class="muted">No se guarda en ningún servidor: viaja cifrada a la pantalla de la partida.</small></div>`);
+  const pn=document.getElementById("pname");pn.insertAdjacentHTML("afterend",`<details class="parej" ${par?"open":""}><summary>👥 ¿Jugáis en pareja con este móvil?</summary><input type="text" id="ppar" maxlength="12" placeholder="Nombre de tu pareja" value="${esc(par)}"><small class="muted">Saldréis los dos con un solo nombre, por ejemplo «Ana y Luis».</small></details>`);
+  document.getElementById("phin").onchange=e=>{const fl=e.target.files&&e.target.files[0];if(!fl)return;phTake(fl,d=>{store.set("rp_ph",d);J.editProfile=true;playerStart(code)})};
+  const x=document.getElementById("phx");if(x)x.onclick=()=>{store.set("rp_ph","");J.editProfile=true;playerStart(code)};
+  f.addEventListener("submit",()=>{const b=(document.getElementById("ppar").value||"").replace(/\s+/g," ").trim();store.set("rp_pareja",b);
+    if(b){let a=pn.value.trim().replace(/ y .*$/,"");const both=`${a} y ${b}`;pn.value=both.length<=16?both:`${a.slice(0,Math.max(3,13-b.length))} y ${b}`.slice(0,16)}},true)}}catch(e){console.error(e)}return r};
+const onPriv0_t6=onPriv;
+onPriv=function(m){if(m&&m.t==="mis"&&typeof m.txt==="string"){J.mis={txt:m.txt.slice(0,80),ok:m.ok};store.set("rp3_mis_"+J.code,J.mis);J.view="";if(J.state)playerRender();return}return onPriv0_t6.apply(this,arguments)};
+function misPill(){const m=J.mis||store.get("rp3_mis_"+J.code,null);if(!m)return"";J.mis=m;
+  return m.ok==null?`<details class="mispill"><summary>🕵️ Tu misión secreta (toca para verla)</summary><b>${esc(m.txt)}</b><small> · Si la cumples, +5 al final. ¡No se lo digas a nadie!</small></details>`
+    :`<p class="pill" style="background:${m.ok?"var(--mint,#7cf29c)":"rgba(255,255,255,.12)"};color:${m.ok?"#140a35":"inherit"};justify-self:start">🕵️ Misión «${esc(m.txt)}»: ${m.ok?"¡cumplida! +5":"no cumplida"}</p>`}
+const playerRender0_t6=playerRender;
+playerRender=function(){const r=playerRender0_t6.apply(this,arguments);try{const s=J.state;if(s&&["intro","end","reveal","how"].includes(s.phase)){const pn=document.querySelector(".ph .panel, .ph .pin");const h=misPill();if(pn&&h&&!pn.querySelector(".mispill,.mpd")){pn.insertAdjacentHTML("beforeend",`<div class="mpd">${h}</div>`)}}}catch(e){}return r};
+const renderChallenge1_t6=renderChallenge;
+renderChallenge=function(s){const r=renderChallenge1_t6.apply(this,arguments);try{const pin=document.querySelector(".pcard .pin");if(!pin)return r;
+  const h=misPill();if(h&&!pin.querySelector(".mpd"))pin.insertAdjacentHTML("afterbegin",`<div class="mpd">${h}</div>`);
+  const as=s&&s.rp&&s.rp[J.pid];if(as&&!draft().fin){const [j,k]=as;const rows=[...document.querySelectorAll("#body > .prow")];
+    rows.forEach((x,i)=>{if(i%k!==j){x.classList.add("repoff");x.innerHTML=`<p class="muted" style="margin:0">🤝 La fila ${i+1} la tiene un compañero de tu equipo</p>`}});
+    const mine=rows.map((_,i)=>i).filter(i=>i%k===j).map(i=>i+1);
+    pin.insertAdjacentHTML("afterbegin",`<p class="pill" style="background:var(--sky,#5fd0ff);color:#140a35;justify-self:start">🤝 Tarjeta repartida: tú contestas ${mine.length===1?"la fila":"las filas"} ${mine.join(", ")}. ¡Hablad entre vosotros!</p>`)}}catch(e){console.error(e)}return r};
+// repartida: se ven todas las filas a la vez (las de los compañeros van tapadas)
+const oneOn0_t6=oneOn;oneOn=function(R){const s=J.state;if(s&&s.rp&&J.pid&&s.rp[J.pid])return false;return oneOn0_t6.apply(this,arguments)};
+// ---------- Desde lejos + pista progresiva: el móvil también va a trocitos / borroso ----------
+const medPh0_t6=medPh;
+medPh=function(s){const R=s&&s.card;if(!(J.lejos&&s.med&&R&&R.prog&&s.phase==="q"))return medPh0_t6.apply(this,arguments);const m=s.med;
+  if(m.k==="scene")return `<div class="pmed" style="overflow:hidden"><img id="pprgimg" src="${esc(m.img)}" alt="Escena misteriosa" style="filter:blur(24px);transform:scale(2.3);transition:filter .6s,transform .6s"></div>`;
+  return `<div class="pmed"><audio id="pau" src="${esc(m.url)}" preload="auto"></audio><button type="button" class="btn" id="pprgon">${J.prgOn?"🔊 Sonando a trocitos":"🔊 Toca para oír la canción"}</button><small class="muted">Suena a trocitos, como en la pantalla grande</small></div>`};
+function progPhTick(){const s=J.state;const R=s&&s.card;if(!SALA||!s||!R||!R.prog||!J.lejos||s.phase!=="q")return;
+  const t=(s.dur||0)-Math.max(0,(J.qEnd||0)-Date.now())/1000;const g=progAt(R,t);
+  if(g.blur!=null){const im=document.getElementById("pprgimg");if(im){im.style.filter=`blur(${g.blur}px)`;im.style.transform=`scale(${g.zoom})`}return}
+  const a=document.getElementById("pau");if(!a)return;const b=document.getElementById("pprgon");if(b&&!b.onclick)b.onclick=()=>{J.prgOn=true;b.textContent="🔊 Sonando a trocitos";progPhTick()};
+  if(!J.prgOn||s.paused){if(!a.paused)a.pause();return}
+  if(Math.abs((a.currentTime||0)-g.pos)>1.5)try{a.currentTime=g.pos}catch(e){}
+  if(g.play){if(a.paused){const p=a.play();if(p&&p.catch)p.catch(()=>{})}}else if(!a.paused)a.pause()}
+if(P.get("sala"))setInterval(progPhTick,200);
+/*/T6_JS*/
 /* ================= Arranque ================= */
 const SALA=(P.get("sala")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,5);
 if(typeof mqtt==="undefined"){app.innerHTML='<p class="err" style="padding:20px">No se ha podido cargar el juego. Recarga la página.</p>'}
