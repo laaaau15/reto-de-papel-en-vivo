@@ -936,6 +936,15 @@ body.paused .pauseo{display:grid}
 .pauseo span{font-weight:800;font-size:clamp(1rem,2vw,1.6rem);opacity:.85}
 .ppause{font-weight:900;color:var(--sun,#ffc23d)}
 /*T1*/
+.invqr{position:fixed;inset:0;z-index:120;background:rgba(10,5,30,.8);display:grid;place-items:center;padding:20px}
+.invqr .box{background:#1c1147;border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:24px;max-width:460px;display:grid;gap:14px;text-align:center;justify-items:center}
+.invqr .qrw{background:#fff;border-radius:14px;padding:10px;width:min(320px,70vw)}
+.invqr .qrw svg{width:100%;height:auto;display:block}
+html body.hasctl{padding-bottom:calc(var(--ctlh,140px) + 12px)}
+html body.hasctl .sendbar{bottom:calc(var(--ctlh,0px) + env(safe-area-inset-bottom,0px))}
+body .ctlbar{padding:8px 10px;gap:6px;bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+body .ctlbar .cb button{min-height:48px}
+@media (max-height:640px){body .ctlbar .ck{display:none}body .ctlbar .cb button{min-height:42px}}
 .pinmap{width:100%;height:auto;display:block}
 .pinmap .lnd path{fill:rgba(255,255,255,.16);stroke:rgba(255,255,255,.55);stroke-width:1.5}
 .pinmap .pin circle{fill:var(--pc);stroke:#140a35;stroke-width:3}
@@ -5451,6 +5460,102 @@ function progPhTick(){const s=J.state;const R=s&&s.card;if(!SALA||!s||!R||!R.pro
   if(g.play){if(a.paused){const p=a.play();if(p&&p.catch)p.catch(()=>{})}}else if(!a.paused)a.pause()}
 if(P.get("sala"))setInterval(progPhTick,200);
 /*/T6_JS*/
+/*T7_JS*/
+/* ================= Tanda 7 (6 dic): invitar desde lejos sin WhatsApp Web: «Copiar enlace» y «Enviar desde mi móvil» (QR que abre
+   en el móvil una página con el botón de Compartir del propio móvil). ================= */
+const INVT=u=>`¡Juega conmigo a Cerebritos en vivo! Entra desde el móvil o el ordenador: ${u}`;
+function sendUrl(){const u=new URL(inviteUrl());u.searchParams.set("env","1");return u.toString()}
+function invQR(){document.getElementById("invqr")?.remove();let svg="";try{const q=qrcode(0,"M");q.addData(sendUrl());q.make();svg=q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){}
+  const d=document.createElement("div");d.id="invqr";d.className="invqr";d.setAttribute("role","dialog");d.setAttribute("aria-label","Enviar la invitación desde el móvil");
+  d.innerHTML=`<div class="box"><h2 style="margin:0">📱 Envía la invitación desde tu móvil</h2><div class="qrw">${svg}</div>
+    <p style="margin:0">Escanea este código con la cámara de tu móvil. Se abrirá una página con el botón para mandar la invitación por WhatsApp, Telegram, SMS o lo que uses.</p>
+    <button type="button" class="btn" id="invqx">Cerrar</button></div>`;
+  document.body.appendChild(d);const cl=()=>d.remove();d.querySelector("#invqx").onclick=cl;d.onclick=e=>{if(e.target===d)cl()};
+  document.addEventListener("keydown",function k(e){if(e.key==="Escape"){cl();document.removeEventListener("keydown",k)}})}
+const renderHost_t7=renderHost;
+renderHost=function(){const r=renderHost_t7.apply(this,arguments);try{const w=document.getElementById("invw");if(w&&!document.getElementById("invm")){
+  w.insertAdjacentHTML("afterend",`<button type="button" class="btn ghost" id="invc">🔗 Copiar enlace</button><button type="button" class="btn ghost" id="invm">📱 Enviar desde mi móvil</button>`);
+  document.getElementById("invc").onclick=e=>copyTxt(inviteUrl(),e.currentTarget,"✅ Enlace copiado");document.getElementById("invm").onclick=invQR}}catch(e){console.error(e)}return r};
+// móvil: ?env=1 → página para reenviar la invitación
+const playerStart_t7=playerStart;
+playerStart=function(code){if(P.get("env")!=="1"||J.envDone)return playerStart_t7.apply(this,arguments);
+  const u=new URL(location.href);u.searchParams.delete("env");u.searchParams.delete("broker");const b=P.get("broker");if(b)u.searchParams.set("broker",b);const url=u.toString();const t=INVT(url);
+  pmsg(`<h2 style="margin:0">📤 Invita a alguien que está lejos</h2><p style="margin:0">Mándale este enlace a quien quieras. Podrá jugar desde su móvil o su ordenador, esté donde esté.</p>
+    ${navigator.share?`<button type="button" class="btn" id="envs">📤 Compartir invitación</button>`:""}
+    <a class="btn ${navigator.share?"ghost":""}" id="envw" href="https://wa.me/?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">💬 Enviar por WhatsApp</a>
+    <button type="button" class="btn ghost" id="envc">🔗 Copiar enlace</button>
+    <p class="muted" style="margin:0;word-break:break-all;font-size:.85em">${esc(url)}</p>
+    <button type="button" class="linkbtn" id="envj">🎮 En realidad quiero jugar yo con este móvil</button>`);
+  const s=document.getElementById("envs");if(s)s.onclick=()=>navigator.share({title:"Cerebritos en vivo",text:INVT(""),url}).catch(()=>{});
+  document.getElementById("envc").onclick=e=>copyTxt(url,e.currentTarget,"✅ Enlace copiado");
+  document.getElementById("envj").onclick=()=>{J.envDone=true;try{const x=new URL(location.href);x.searchParams.delete("env");history.replaceState(null,"",x)}catch(e){}playerStart_t7.call(this,code)}};
+// ---------- Mando en el móvil de un jugador: la barra ya no tapa «Enviar» ni los trucos ----------
+function ctlPad(){const b=document.getElementById("ctlbar");const h=b&&b.isConnected?Math.ceil(b.getBoundingClientRect().height)+14:0;document.documentElement.style.setProperty("--ctlh",h+"px")}
+const ctlBar_t7=ctlBar;ctlBar=function(){const r=ctlBar_t7.apply(this,arguments);try{const b=document.getElementById("ctlbar");const s=J.state;
+  if(b&&s){const nb=b.querySelector('[data-ca="next"]');if(nb&&!nb.dataset.sure&&s.phase==="q"&&/corregir/i.test(s.nx||""))nb.textContent="⏩ Corregir ya";
+    const k=b.querySelector(".ck");if(k)k.textContent=s.phase==="q"?"🎮 Tienes el mando · cuando acabéis, corrige":"🎮 Tienes el mando · pasa tú a la siguiente"}ctlPad()}catch(e){}return r};
+addEventListener("resize",()=>{try{ctlPad()}catch(e){}});
+// ---------- Música de fondo variada: 6 estilos que van rotando (cada tarjeta uno distinto, nunca el mismo dos veces seguidas) ----------
+// Se mantiene: apagada / suave / alta, el tempo que sube en los últimos 10 s y el tic-tac.
+const NT=(n)=>440*Math.pow(2,(n-69)/12); // nota MIDI → Hz
+const chd=(r,q)=>{const t=q==="m"?[0,3,7,12]:q==="7"?[0,4,7,10]:q==="m7"?[0,3,7,10]:[0,4,7,12];return [NT(r)].concat(t.map(x=>NT(r+12+x)))};
+SND.STY=[
+ {n:"Tensión",bpm:100,CH:[chd(45,"m"),chd(41),chd(38,"m"),chd(40)],k:[0,8],cl:[4,12],hat:"8",bass:[0,2,4,6,8,10,12,14],bw:"sawtooth",oct:1,pad:1,lead:"think"},
+ {n:"Funky",bpm:108,CH:[chd(40,"m7"),chd(45,"7"),chd(40,"m7"),chd(47,"7")],k:[0,7,10],cl:[4,12],hat:"16",bass:[0,3,6,8,11,14],bw:"square",oct:0,pad:0,lead:"stab"},
+ {n:"Electro",bpm:112,CH:[chd(48),chd(43),chd(45,"m"),chd(41)],k:[0,4,8,12],cl:[4,12],hat:"off",bass:[2,6,10,14],bw:"sawtooth",oct:0,pad:1,lead:"arp"},
+ {n:"Misterio",bpm:88,CH:[chd(38,"m"),chd(46),chd(43,"m"),chd(45)],k:[0,10],cl:[8],hat:"8",bass:[0,10],bw:"triangle",oct:0,pad:1,lead:"bell"},
+ {n:"8 bits",bpm:118,CH:[chd(48),chd(45,"m"),chd(41),chd(43)],k:[0,8],cl:[4,12],hat:"8",bass:[0,4,8,12],bw:"square",oct:1,pad:0,lead:"chip"},
+ {n:"Latino",bpm:104,CH:[chd(45,"m"),chd(38,"m"),chd(43),chd(48)],k:[0,8],cl:[3,6,10,12],hat:"8",bass:[0,6,10],bw:"triangle",oct:0,pad:0,lead:"tumbao"}];
+SND.styI=-1;
+const musicStart_t7=SND.musicStart;
+SND.musicStart=function(){const was=this.mOn;if(!was&&this.modo>=2){const L=this.STY.length;let i;do{i=Math.floor(Math.random()*L)}while(L>1&&i===this.styI);this.styI=i}
+  musicStart_t7.apply(this,arguments);const st=this.STY[this.styI]||this.STY[0];if(!was&&this.mOn){this.bpm=st.bpm;this.target=st.bpm}else if(this.mOn)this.target=st.bpm};
+SND.tension=function(left){if(!this.mOn)return;const b=(this.STY[this.styI]||this.STY[0]).bpm;this.target=left<=10?b+Math.min(50,(10-Math.max(0,left))*5.5):b;this.urg=left<=10?1:0};
+SND.sched=function(){const c=this.ctx,M=this.mus;const S=this.STY[this.styI]||this.STY[0];
+  while(this.t<c.currentTime+.25){
+    this.bpm+=(this.target-this.bpm)*.08;const s16=60/this.bpm/4,t=this.t,st=this.step,b=st%16,ch=S.CH[Math.floor(st/16)%S.CH.length];
+    if(S.k.includes(b)||(this.urg&&(b===4||b===12)))this.osc(120,t,.28,.75,"sine",M,42);                                   // bombo
+    if(S.cl.includes(b))S.lead==="tumbao"?this.osc(2200,t,.05,.12,"triangle",M,1800):this.noise(t,.13,.22,"bandpass",1500,.8,M); // palmas / clave
+    const hh=S.hat==="16"||this.urg?true:S.hat==="off"?b%4===2:b%2===0;
+    if(hh)this.noise(t,S.hat==="off"&&!this.urg?.09:.035,b%4===2?.12:.06,"highpass",8000,.7,M);                          // charles
+    if(S.bass.includes(b)){const f=ch[0]*(S.oct&&b%4===2?2:1);this.osc(f,t,s16*1.7,.22,S.bw,this.lp(M),f*.98)}             // bajo
+    if(S.pad&&b===0)ch.slice(1).forEach(f=>this.osc(f,t,s16*15,.035,"triangle",M,0,.25));                                  // colchón
+    if(S.lead==="think"&&b%4===3&&Math.random()<.8){const f=ch[1+Math.floor(Math.random()*3)]*2;this.osc(f,t,.12,.07,"square",this.lp(M,2400))}
+    else if(S.lead==="stab"&&(b===2||b===10||b===13))ch.slice(1,4).forEach(f=>this.osc(f*2,t,.09,.05,"square",this.lp(M,3000)));
+    else if(S.lead==="arp"){const f=ch[1+(st%4)]*2;this.osc(f,t,s16*.9,.045,"sine",M)}
+    else if(S.lead==="bell"&&b%8===4&&Math.random()<.85){const f=ch[1+Math.floor(Math.random()*4)]*4;this.osc(f,t,.9,.05,"sine",M);this.osc(f*2.01,t,.5,.015,"sine",M)}
+    else if(S.lead==="chip"&&b%2===0){const f=ch[1+((st>>1)%4)]*2;this.osc(f,t,s16*1.5,.04,"square",this.lp(M,3500))}
+    else if(S.lead==="tumbao"&&[0,3,7,10,14].includes(b)){const f=ch[1+(b%3)]*2;this.osc(f,t,.14,.06,"triangle",M)}
+    if(this.urg&&b%2===1)this.osc(1760,t,.04,.035,"square",M);                                                           // tensión extra
+    this.t+=s16;this.step++}};
+// ---------- ¿Dónde está?: sitios de todo el mundo (mapas del mundo, América, Asia, África, Oceanía, Europa y España) ----------
+// Banco de sitios ya colocados en cada mapa (tanda7/gen7.js + places.js). No se repiten entre partidas hasta agotar los de ese mapa.
+const DND={"wo":[["Machu Picchu",299.7,342.1],["Taj Mahal",709.6,211.9],["Gran Muralla China (Pekín)",798.7,169],["Pirámides de Guiza",583,202.8],["Estatua de la Libertad",310.5,168.2],["Cristo Redentor (Río de Janeiro)",382.7,373.7],["Ópera de Sídney",897.8,409.1],["Chichén Itzá",258.4,232.9],["Petra",594.3,201.7],["Torre Eiffel",505.6,142.2],["Coliseo de Roma",531.8,164.3],["Monte Everest",733,209.2],["Cataratas del Niágara",299.8,160.5],["Cataratas Victoria",570.9,357.4],["Kilimanjaro",603.9,309.5],["Isla de Pascua",206.2,387.2],["Angkor Wat",786.7,256.4],["Monte Fuji",863,185.4],["Gran Cañón",207.4,183.1],["Uluru",853.7,381.5],["Burj Khalifa (Dubái)",649.2,218.3],["Cataratas del Iguazú",353.2,382.6],["Polo Norte (Groenlandia)",413.6,74.7],["Islas Galápagos",248.1,301.9],["Hawái",74.9,236.4],["Cabo de Buena Esperanza",548.5,410.7],["Estambul",574.1,167.1],["Moscú",588.4,121],["Nueva York",310.6,168.1],["Tokio",865,184.3],["Ciudad del Cabo",548.4,409.3],["Buenos Aires",346.8,411.5],["Ciudad de México",228.9,237],["Bombay",699.4,238.1],["Singapur",789,295.3],["El Cairo",583.2,202.6],["Los Ángeles",189.1,189.6],["Lima",287,338.5],["Nairobi",602.5,303.8],["Madagascar",628.3,360.2],["Islandia",458.4,94],["Nueva Zelanda",939.9,433.7],["Alaska",169.3,96.2],["Desierto del Sáhara (Argelia)",506.8,218.9],["Río Amazonas (Manaos)",333,309.7],["Pekín",799,170.7],["Bangkok",777.3,255.3],["Lagos",509.4,278.6],["Santiago de Chile",313.9,407.8],["Vancouver",198.5,140.9],["Yakarta",796.9,319.6],["Teherán",634.3,184.3],["Bogotá",294,284.5]],"am":[["Nueva York",636.7,224.7],["Los Ángeles",327.2,285.6],["Chicago",542.3,217.8],["Miami",599.5,370.3],["San Francisco",300.2,248.6],["Las Vegas",350.1,266.7],["Toronto",598.4,200.6],["Vancouver",302.6,149],["Montreal",637.3,182.9],["Ciudad de México",460.7,437],["Cancún",552,418.7],["La Habana",584.5,397.8],["Panamá",611.4,543.7],["Bogotá",656,586.1],["Caracas",707.9,522.5],["Quito",623.7,638.1],["Lima",640.7,755.8],["La Paz",717.4,793.6],["Santiago de Chile",705.7,940.2],["Buenos Aires",814.1,940.4],["Montevideo",833.9,940.8],["Río de Janeiro",934.4,829.5],["São Paulo",905.7,838.9],["Brasilia",886.3,770.4],["Asunción",813.7,864.2],["Machu Picchu",678.5,764.5],["Chichén Itzá",539.3,423.9],["Gran Cañón",371.4,268.8],["Cataratas del Niágara",600.8,205.4],["Cataratas del Iguazú",841,865.1],["Salar de Uyuni",725.3,826.4],["Ushuaia",736,1077.4],["Glaciar Perito Moreno",691.2,1056.8],["Islas Galápagos",527.6,646.1],["Washington",616.4,242.1],["Anchorage (Alaska)",135.8,46.2],["Punta Cana",690.7,439.1],["San Juan (Puerto Rico)",707.7,439],["Cartagena de Indias",641.7,527.6],["Medellín",643.5,570.8],["Guatemala",525.6,486.9],["San José (Costa Rica)",575.8,535],["Monterrey",452.8,372.8],["Guadalajara",429.5,423.8],["Yellowstone",385.1,193.9],["Nueva Orleans",526.9,330.3],["Seattle",307,162.8],["Salvador de Bahía",960.5,733.3],["Manaos (Amazonas)",773.6,658],["Mendoza",721.3,934.8],["Desierto de Atacama",710.8,866.2],["Lago Titicaca",707.3,787.7],["Nuuk (Groenlandia)",770.4,38.9]],"as":[["Tokio",966.3,196.6],["Pekín",768.8,205.7],["Shanghái",828.6,286.1],["Hong Kong",779.6,389.1],["Seúl",858.9,210.8],["Bangkok",653.1,492.1],["Singapur",697.2,626.2],["Kuala Lumpur",671.7,607.4],["Yakarta",740.5,712.4],["Bali",845.7,726],["Manila",860.9,456.1],["Hanói",701.5,412.2],["Ho Chi Minh",719.6,518.9],["Nueva Delhi",435.5,326.7],["Bombay",378.9,417.5],["Calcuta",532.6,399.2],["Taj Mahal (Agra)",440.9,342.5],["Katmandú",507.8,344.1],["Monte Everest",522.7,342.4],["Dubái",231,313.7],["Doha",198.3,301.1],["Riad",153.8,290],["La Meca",80.2,294.2],["Teherán",234.7,199.8],["Bagdad",169.7,200.1],["Jerusalén",90.8,179.5],["Petra",85.6,193.6],["Estambul",92.8,69.6],["Kabul",376.6,253.8],["Islamabad",407.6,269],["Samarcanda",370.3,197.5],["Ulán Bator",684.3,130.5],["Angkor Wat",688.1,493.7],["Monte Fuji",959.9,202.7],["Kioto",937.4,214.6],["Osaka",936.3,218.5],["Taipéi",843.2,348.5],["Colombo (Sri Lanka)",431,557],["Maldivas",356.9,576.7],["Daca",552.8,387.2],["Rangún",608.3,460.3],["Xi'an (guerreros de terracota)",715.6,272.3],["Lhasa (Tíbet)",561.4,327.1],["Vladivostok",880.6,143.3],["Lago Baikal",686.9,66.5],["Pyongyang",845.2,198.4],["Phuket",633,556.3],["Goa",384.2,458.8]],"af":[["El Cairo",639.8,122.3],["Pirámides de Guiza",638.6,123.1],["Marrakech",177.2,92.7],["Casablanca",186.9,67.5],["Túnez",393.4,36.5],["Argel",313.6,34.2],["Trípoli",425.2,87.8],["Dakar",25.4,314.3],["Lagos",286.7,436.2],["Acra",239.1,448],["Nairobi",733.3,541.7],["Adís Abeba",755.9,400.6],["Kilimanjaro",740.3,565.9],["Zanzíbar",763.8,607.9],["Ciudad del Cabo",486.4,973.2],["Johannesburgo",606.2,874.5],["Cataratas Victoria",583.4,765],["Madagascar",850.7,781.4],["Kinsasa",444.8,584.8],["Luanda",417.9,643.8],["Jartum",670.4,315],["Mogadiscio",844.9,494.5],["Luxor",662.1,178.9],["Tombuctú",210.6,295.3],["Serengueti",706.8,556],["Desierto del Namib",443.8,851.4],["Lago Victoria",682.5,538],["Islas Canarias",80.9,132.1],["Isla Mauricio",978.6,808.7],["Abiyán",188.7,450.3],["Kampala",676.9,519.8],["Harare",650.6,764.5],["Windhoek",469.8,825.9],["Fez",217.3,63.8],["Asuán",667.1,200],["Delta del Okavango",544.7,783.1],["Monte Kenia",739.8,526.1],["Bamako",142.1,349.1],["Durban",638.9,922.9]],"oc":[["Sídney",575.1,456.7],["Melbourne",485,526.9],["Brisbane",601.3,349.5],["Perth",65.6,423.9],["Adelaida",393.4,475.4],["Darwin",281.5,118.5],["Canberra",545.1,481.5],["Hobart (Tasmania)",519.2,622.9],["Uluru",284.4,315.2],["Gran Barrera de Coral",507.2,201.3],["Cairns",496.7,185],["Alice Springs",325.2,289.3],["Auckland",914.5,509.5],["Wellington",914.8,592],["Christchurch",883.9,635.7],["Queenstown",826.6,665.9],["Fiyi",961.2,198.3],["Port Moresby (Papúa)",517,74.2],["Nueva Caledonia",782.5,251.8],["Gold Coast",607.1,358.1],["Bahía de Shark",33.1,322.6],["Milford Sound",816.1,658.6],["Rotorua",936,533],["Vanuatu",821.4,196.8],["Islas Salomón",701.8,73.6],["Timor Oriental",207.4,64.9],["Kalgoorlie",146.5,403.6],["Isla Kangaroo",373.2,490.7]]};
+const DNDN={wo:"El mundo",am:"América",as:"Asia",af:"África",oc:"Oceanía",eu:"Europa",es:"España"};
+const DNDW={wo:3,am:2,as:2,af:2,oc:1,eu:1,es:1};
+function dndBank(k){if(DND[k])return DND[k];const m=new Map();TARJETAS.filter(c=>c.map===k&&c.pts&&c.pairs).forEach(c=>c.pairs.forEach((p,i)=>{if(c.pts[i])m.set(p[0],[p[0],c.pts[i][0],c.pts[i][1]])}));return [...m.values()]}
+pinCard=function(){let used=store.get("rp3_dnd",[]);if(!Array.isArray(used))used=[];const last=store.get("rp3_dndm","");
+  let keys=Object.keys(DNDW).filter(k=>k!==last&&dndBank(k).length>=3);if(!keys.length)keys=["wo"];
+  let r=Math.random()*keys.reduce((a,k)=>a+DNDW[k],0),k=keys[0];for(const x of keys){r-=DNDW[x];if(r<0){k=x;break}}
+  const bank=dndBank(k);let fresh=bank.filter(p=>!used.includes(k+":"+p[0]));if(fresh.length<6){used=used.filter(u=>!u.startsWith(k+":"));fresh=bank}
+  const sh=shuffle(fresh);let pick=[];for(const p of sh){if(pick.every(q=>Math.hypot(q[1]-p[1],q[2]-p[2])>=90))pick.push(p);if(pick.length===3)break}
+  for(const p of sh){if(pick.length>=3)break;if(!pick.includes(p))pick.push(p)}
+  pick.forEach(p=>used.push(k+":"+p[0]));store.set("rp3_dnd",used.slice(-400));store.set("rp3_dndm",k);
+  const places=pick.map(p=>p[0]);
+  return {R:{n:99000+Math.floor(Math.random()*900),tema:"Mapas · ¿Dónde está? · "+DNDN[k],mec:"¿Dónde está?",cat:"mapas",pin:1,map:k,places,clues:places.slice(),opts:[],
+    ins:"Toca en el mapa dónde está cada sitio. ¡Cuanto más cerca, más puntos!"},S:{pts:pick.map(p=>[p[1],p[2]]),k:[]}}};
+// ---------- Explicaciones más largas (tiempo extra para leer: normal, +5 s o +10 s; por defecto +10 s) ----------
+H.howX=(()=>{const c=store.get("rp3_cfg",{});return [0,5,10].includes(c.howx)?c.howx:10})();
+if(!HKEYS.includes("howX"))HKEYS.push("howX");
+const howStart_t7=howStart;
+howStart=function(){const r=howStart_t7.apply(this,arguments);if(r&&H.phase==="how"&&H.howX>0){const ex=H.howX*1000;clearTimeout(H.howT);
+  H.howMs+=ex;H.howEnd+=ex;H.howT=setTimeout(()=>{if(H.phase==="how"&&!H.paused)startQ()},H.howEnd-Date.now());pub();renderHost()}return r};
+const landing_t7=landing;
+landing=function(){const r=landing_t7.apply(this,arguments);try{const a=document.getElementById("segA");if(a&&!document.getElementById("segHX")){const c=store.get("rp3_cfg",{});const v=[0,5,10].includes(c.howx)?c.howx:10;
+  a.insertAdjacentHTML("afterend",`<div class="numrow" id="segHX" style="margin-top:6px"><span class="status muted">⏳ Tiempo para leer las explicaciones:</span>${[[0,"Normal"],[5,"+5 s"],[10,"+10 s"]].map(([x,t])=>`<button type="button" class="chipbtn" data-hx="${x}" aria-pressed="${v===x}">${t}</button>`).join("")}</div>`);
+  document.getElementById("segHX").onclick=e=>{const b=e.target.closest("[data-hx]");if(!b)return;const x=+b.dataset.hx;const c=store.get("rp3_cfg",{});c.howx=x;store.set("rp3_cfg",c);H.howX=x;
+    document.querySelectorAll("#segHX [data-hx]").forEach(y=>y.setAttribute("aria-pressed",String(+y.dataset.hx===x)))}}}catch(e){console.error(e)}return r};
+/*/T7_JS*/
 /* ================= Arranque ================= */
 const SALA=(P.get("sala")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,5);
 if(typeof mqtt==="undefined"){app.innerHTML='<p class="err" style="padding:20px">No se ha podido cargar el juego. Recarga la página.</p>'}
