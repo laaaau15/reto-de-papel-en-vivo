@@ -936,6 +936,7 @@ body.paused .pauseo{display:grid}
 .pauseo span{font-weight:800;font-size:clamp(1rem,2vw,1.6rem);opacity:.85}
 .ppause{font-weight:900;color:var(--sun,#ffc23d)}
 /*T1*/
+.mdrows .it{transition:box-shadow .3s,outline-color .3s;outline:3px solid transparent}.mdrows .it.mdon{outline-color:var(--sun,#ffc23d);box-shadow:0 0 22px rgba(255,194,61,.55)}
 .verb{position:fixed;top:0;left:0;right:0;z-index:99;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px 12px;background:var(--sun,#ffc23d);color:#140a35;font-weight:800;text-align:center}.verb .btn{padding:6px 12px}
 #ppo{display:none;position:fixed;inset:0;z-index:90;background:rgba(10,6,30,.86);align-items:center;justify-content:center;text-align:center;padding:24px;color:#fff}
 body.ppaused #ppo{display:flex}body.hasctl{padding-bottom:140px}#ppo b{display:block;font-size:2.4rem;margin-bottom:8px}
@@ -5109,6 +5110,92 @@ nextCard=async function(){
   nextCard0();MEDIA.pre(H.ri+1)};
 
 /*/PROG_JS*/
+/*T4_JS*/
+/* ================= Tanda 4 (6 dic): «¿En qué año salió?», «Medley musical» y «¿Sabías que…?» =================
+   Todo con envoltorios (como la pista progresiva) para no pisar otros cambios. */
+HOWX.medley=["🎶","Medley musical","Suenan 5 canciones seguidas, 10 segundos cada una. En el móvil, cada fila es una canción, en el orden en que suenan. ¡Vale el doble!"];
+HOWX.anio=["📅","¿En qué año salió?","Os decimos qué canción o película es: elegid el año en que salió. El año exacto vale 4 puntos y el de al lado, 2."];
+const MDS=10; // segundos por canción del medley
+function yearOf(c){if(c.scene&&c.scene.y)return c.scene.y;const w=(c.rows&&c.rows[0]&&c.rows[0][3])||"";const m=/\((\d{4})\)/.exec(w);return m?+m[1]:null}
+// tarjeta «¿En qué año salió?» a partir de una canción o escena (suena / se ve igual, pero se pregunta el año)
+function yearCard(c){const y=yearOf(c);if(!y||!c.rows||!c.rows[0])return null;const x=prepare(c);const R=x.R;delete R.prog;delete R.zo;
+  const ttl=c.rows[0][1][c.rows[0][2]];const q=c.song?`📅 «${ttl}», de ${c.song.a}: ¿en qué año salió?`:`📅 «${ttl}»: ¿en qué año se estrenó?`;
+  const o=cifraOpts(y,0,0,"¿En qué año?");R.ch=1;R.yr=1;R.tema="¿En qué año salió?";R.ins=q;R.rows=[{q,opts:o.map(String)}];
+  return {R,S:{k:[o.indexOf(y)],why:[c.rows[0][3]||""]}}}
+// tarjeta «Medley musical»: 5 canciones seguidas, una fila por canción
+function medleyCard(ex){const used=new Set(store.get("rp3_usadas",[]));
+  let pool=TARJETAS.filter(c=>c.song&&c.rows&&c.rows.length===1&&!ex.has(c.n)&&poolOk(c,H.cats,H.dif));
+  const fr=pool.filter(c=>!used.has(c.n));if(fr.length>=5)pool=fr;if(pool.length<5)return null;
+  const pick=shuffle(pool.slice()).slice(0,8);return medleyFrom(pick.slice(0,5),pick.slice(5))}
+function medleyFrom(pick,spare){const rows=[],S={k:[],why:[]};
+  pick.forEach((c,i)=>{const r=c.rows[0];const idx=shuffle(r[1].map((_,j)=>j));rows.push({q:`🎵 Canción ${i+1}`,opts:idx.map(j=>r[1][j])});S.k.push(idx.indexOf(r[2]));S.why.push(r[3]||"")});
+  return {R:{n:pick[0].n,tema:"🎶 Medley musical",mec:"Adivina la canción",cat:"cancion",medley:1,med:pick.map(c=>c.n),spare:(spare||[]).map(c=>c.n),
+    ins:`Suenan ${pick.length} canciones seguidas, ${MDS} s cada una. Cada fila es una canción, en el orden en que suenan. ¡Vale el doble!`,rows},S}}
+function t4Special(i){return i===H.sorp||i===H.rel||i===H.duel||i===H.granI||i===H.pen}
+const startGame0_t4=startGame;
+startGame=function(){startGame0_t4.apply(this,arguments);try{
+  if(!H.cards||H.phase!=="intro")return;H.medley=-1;const cats=H.cats||[];const u=store.get("rp3_usadas",[]);
+  // Medley musical: en partidas de 8 tarjetas o más con canciones
+  if(cats.includes("cancion")&&H.cards.length>=8){let c=[];for(let i=2;i<H.cards.length-1;i++)if(!t4Special(i))c.push(i);{const sc=c.filter(i=>H.cards[i].R.cat==="cancion");if(sc.length)c=sc;else if(H.cards.some(x=>x.R.cat==="cancion"))c=[]}
+    if(c.length){const i=c[Math.floor(Math.random()*c.length)];const m=medleyCard(new Set(H.cards.map(x=>x.R.n)));
+      if(m){const o=H.cards[i].R.n;store.set("rp3_usadas",u.filter(x=>x!==o).concat(m.R.med));H.cards[i]=m;H.medley=i;m.R.med.forEach(n=>MEDIA.get(n).catch(()=>{}))}}}
+  // ¿En qué año salió?: una de las canciones/escenas de la partida pregunta el año
+  if(H.cards.length>=4){const c=[];H.cards.forEach((x,i)=>{if(i>0&&i!==H.medley&&!t4Special(i)&&UNO(x.R)&&(x.R.mec==="Adivina la canción"||x.R.mec==="Adivina la escena")){const cc=medCard(x.R.n);if(cc&&yearOf(cc))c.push(i)}});
+    if(c.length){const i=c[Math.floor(Math.random()*c.length)];const y=yearCard(medCard(H.cards[i].R.n));if(y)H.cards[i]=y}}
+  pub()}catch(e){console.error(e)}};
+if(!HKEYS.includes("medley"))HKEYS.push("medley");
+// antes del medley se cargan sus canciones; las que fallan se cambian por otras
+const nextCard0_t4=nextCard;
+nextCard=async function(){const i=H.ri+1;const c=H.cards&&H.cards[i];
+  if(c&&c.R.medley&&!H.medWait){H.medWait=true;medLoading(true,"🎶 Preparando el medley…");
+    try{const all=c.R.med.concat(c.R.spare||[]);const rs=await Promise.all(all.map(n=>MEDIA.get(n).catch(()=>null)));
+      const ok=all.filter((n,k)=>rs[k]&&rs[k].ok).slice(0,5).map(n=>medCard(n)).filter(Boolean);
+      if(ok.length>=3){if(ok.map(x=>x.n).join()!==c.R.med.join())H.cards[i]=medleyFrom(ok,[])}
+      else{const sub=medSub(i);if(sub)H.cards[i]=sub;setTimeout(()=>chyPush("📡 No se han podido cargar las canciones del medley: cambiamos de tarjeta"),400)}}catch(e){}
+    H.medWait=false;medLoading(false)}
+  return nextCard0_t4.apply(this,arguments)};
+// duración, reproducción por tramos y puntos dobles
+const startQ0_t4=startQ;
+startQ=function(){startQ0_t4.apply(this,arguments);clearInterval(H.mdT);const R=H.cards[H.ri]&&H.cards[H.ri].R;
+  if(R&&R.medley){H.qDur=Math.max(H.dur,R.med.length*MDS+20);H.mdI=-1;pub();renderHost();H.mdT=setInterval(medleyTick,250)}};
+function medleyTick(){const R=H.cards&&H.cards[H.ri]&&H.cards[H.ri].R;if(!R||!R.medley||H.phase!=="q"){clearInterval(H.mdT);return}
+  if(H.paused)return;const i=Math.floor(hostElapsed()/MDS);const n=i<R.med.length?R.med[i]:null;
+  if(i!==H.mdI){H.mdI=i;if(n==null){try{AUD.pause()}catch(e){}AUD._n="fin"}
+    else{const m=MEDIA.c[n];if(m&&m.ok){AUD._n=n;AUD.loop=false;AUD.src=m.url;AUD.volume=1;medPlay(true);if(SND.mOn)SND.musicStop(.3)}}}
+  const el=document.getElementById("mdi");if(el)el.textContent=n==null?"🎶 ¡Fin del medley! Terminad de contestar":`🎵 Suena la canción ${i+1} de ${R.med.length}`;
+  document.querySelectorAll("#hq .mdrows .it").forEach((x,j)=>x.classList.toggle("mdon",j===i))}
+const mediaSync0_t4=mediaSync;
+mediaSync=function(){if(SALA||!H.cards)return mediaSync0_t4.apply(this,arguments);const R=H.cards[H.ri]&&H.cards[H.ri].R;
+  if(!R||!R.medley)return mediaSync0_t4.apply(this,arguments);
+  if(H.phase!=="q"||H.drum){if(AUD._n!=null)medStop();return}H.mdI=-1;medleyTick()};
+const cardBody0_t4=cardBody;
+cardBody=function(R){if(R&&R.medley)return `<div class="medq song"><div class="vin">🎶</div><div class="medtx"><span id="mdi" style="font-size:1.3em;font-weight:900">🎵 Medley</span></div></div><div class="cols2 mdrows">${R.rows.map((r,i)=>`<div class="it"><span class="nb">${i+1}</span><span class="t">${esc(r.q)}</span></div>`).join("")}</div>`;
+  return cardBody0_t4.apply(this,arguments)};
+const score0_t4=score;
+score=function(o){const R=o&&o.R;
+  if(R&&R.yr){const h=o.hits>0;const t0=h?4:o.near?2:0;let t=t0;const br=[[h?"📅 Año exacto":o.near?"📅 Casi: el año de al lado":"📅 Año fallado",t0]];
+    if(h&&o.complete&&o.ms!=null&&o.ms<=5000){t+=REGLAS.RAYO;br.push(["Rayo (en menos de 5 s)",REGLAS.RAYO])}
+    if(o.doble){if(h){br.push(["Doble o nada ×2",t]);t*=2}else{br.push(["Doble o nada: fallaste",REGLAS.DOBLE_FALLO-t]);t=REGLAS.DOBLE_FALLO}}
+    return {t,pleno:false,streak:o.streakBefore,br}}
+  const r=score0_t4.apply(this,arguments);if(R&&R.medley&&r.t>0){r.br.push(["🎶 Medley ×2",r.t]);r.t*=2}return r};
+const howKeys0_t4=howKeys;
+howKeys=function(){const k=howKeys0_t4.apply(this,arguments);const R=H.cards[H.ri]&&H.cards[H.ri].R;const seen=H.howSeen||[];
+  const x=R&&R.medley?"medley":R&&R.yr?"anio":"";if(x&&!seen.includes(x)&&!k.includes(x)){k.unshift(x);const j=k.indexOf("Adivina la canción");if(j>=0&&x==="medley")k.splice(j,1)}return k};
+// quien juega a distancia oye el medley en su móvil
+const pub0_t4=pub;
+pub=function(){const cur=H.cards&&H.cards[H.ri];if(cur&&cur.R.medley&&H.phase==="q"&&H.order&&H.order.some(id=>H.players[id].lejos)){H.t4med=cur.R.med.map(n=>{const m=MEDIA.c[n];return m&&m.ok?m.url:""})}else H.t4med=null;
+  return pub0_t4.apply(this,arguments)};
+const pubE0_t4=pubE;
+pubE=function(c,code,t,txt,o){if(t==="/estado"&&H.t4med&&!SALA&&txt){try{const s=JSON.parse(txt);s.med={k:"medley",urls:H.t4med};txt=JSON.stringify(s)}catch(e){}}return pubE0_t4.call(this,c,code,t,txt,o)};
+const medPh0_t4=medPh;
+medPh=function(s){if(J.lejos&&s.med&&s.med.k==="medley")return `<div class="pmed"><small class="muted">🎶 Escucha las canciones en orden (una por fila)</small>${s.med.urls.map((u,i)=>u?`<div style="display:flex;gap:8px;align-items:center;width:100%"><b>${i+1}</b><audio src="${esc(u)}" controls preload="none" style="flex:1"></audio></div>`:"").join("")}</div>`;return medPh0_t4.apply(this,arguments)};
+// ¿Sabías que…?: en la corrección, el rótulo cuenta la explicación de la pregunta que más se ha fallado
+const chyReveal0_t4=chyReveal;
+chyReveal=function(before){chyReveal0_t4.apply(this,arguments);try{const cur=H.cards[H.ri];const st=H.stats[H.stats.length-1];
+  if(!cur||!st||!st.np||H.ri===H.pen)return;const R=cur.R,S=cur.S;if(R.mec==="Mayor o menor"||!S||!S.why)return;
+  let bi=-1,bc=1e9;st.counts.forEach((c,i)=>{const w=S.why[i];if(w&&String(w).length>=15&&c<bc){bc=c;bi=i}});if(bi<0||bc>=st.np)return;
+  let w=String(S.why[bi]).trim();if(w.length>160)w=w.slice(0,157)+"…";CHY.list.splice(Math.min(1,CHY.list.length),0,`💡 ¿Sabías que…? ${w}`);chyShow()}catch(e){}};
+/*/T4_JS*/
 /* ================= Arranque ================= */
 const SALA=(P.get("sala")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,5);
 if(typeof mqtt==="undefined"){app.innerHTML='<p class="err" style="padding:20px">No se ha podido cargar el juego. Recarga la página.</p>'}
