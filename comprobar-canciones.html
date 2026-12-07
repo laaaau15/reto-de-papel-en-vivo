@@ -38,7 +38,7 @@ async function tmdb(sc){const B="https://api.themoviedb.org/3/",K="api_key="+enc
   return "ok · "+(r.title||r.name)+(b.length?"":" (solo imagen principal)")}
 let RES=[];
 async function run(kind){const T=await fetch("tarjetas.json",{cache:"no-cache"}).then(r=>r.json());
-  const L=T.filter(c=>kind==="s"?c.song&&(document.getElementById("todas").checked||c.n>=8001):c.scene);RES=[];document.getElementById("ko").innerHTML="";
+  const L=T.filter(c=>kind==="s"?c.song&&(document.getElementById("todas").checked||c.n>=8001):c.scene&&!c.scene.loc);RES=[];document.getElementById("ko").innerHTML="";
   if(kind==="e"&&!TMDB_KEY){document.getElementById("st").textContent="Falta la clave de TMDB: todavía no se pueden comprobar las escenas.";return}
   document.querySelectorAll("button").forEach(b=>b.disabled=true);let bad=0,warn=0;
   for(let i=0;i<L.length;i++){const c=L[i];let r=null;
