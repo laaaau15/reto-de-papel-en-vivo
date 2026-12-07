@@ -4707,7 +4707,7 @@ function endBind(){
 
 /* ================= Jugador (móvil) ================= */
 const J={};
-const GAMEV=9; // tanda 3: súbelo cuando cambie lo que se envían la pantalla y los móviles
+const GAMEV=10; // tanda 3: súbelo cuando cambie lo que se envían la pantalla y los móviles
 function rxBar(){return `<div class="rxbar"><p>📣 Reacciona en la pantalla grande:</p>${REACS.map(([e,t],i)=>`<button type="button" class="rxb" data-rx="${i}" aria-label="${t}">${e}<small>${t}</small></button>`).join("")}</div>`}
 document.addEventListener("click",e=>{const b=e.target.closest(".rxb");if(!b||!J.c)return;const now=Date.now();if(now-(J.lastRx||0)<700)return;J.lastRx=now;
   try{pubE(J.c,J.code,"/j/"+J.pid,JSON.stringify({t:"rx",e:+b.dataset.rx,tok:J.tok}),{qos:0})}catch(x){}b.classList.add("hit");setTimeout(()=>b.classList.remove("hit"),250);vib(15)});
@@ -6272,7 +6272,7 @@ const landing0_nue=landing;
 landing=function(){const r=landing0_nue.apply(this,arguments);try{const a=document.getElementById("segA");const row=a&&a.closest(".lrow");if(row&&!document.getElementById("segNue")){const c=store.get("rp3_cfg",{});const off=Array.isArray(c.nueOff)?c.nueOff:[];
   row.insertAdjacentHTML("afterend",`<div class="lrow"><label>Pruebas</label><div><div class="numrow" id="segNue">${NUE.TYPES.filter(t=>t[0]!=="cif"&&t[0]!=="dib").map(([k,e,t])=>`<button type="button" class="chipbtn" data-nue="${k}" aria-pressed="${!off.includes(k)}">${e} ${esc(t)}</button>`).join("")}</div>
     <div class="numrow" style="margin-top:6px"><button type="button" class="chipbtn" id="velob" aria-pressed="${!!c.velo}">⚡ Modo velocidad<small>cuanto antes contestes, más puntos (hasta +4) en vez del Rayo</small></button></div>
-    <p class="status muted" style="margin:4px 0 0">Estas pruebas salen de vez en cuando (una por cada 5 tarjetas). «¿Quién de nosotros…?» necesita 3 jugadores. Cifras, Letras, Dibujo, Lista contrarreloj, ¡Stop!, Mente colmena y Palabras prohibidas están en la categoría 🧩 Retos y juegos de grupo (Dibujo y Prohibidas necesitan 2 móviles; Colmena, 3).</p></div></div>`);
+    <p class="status muted" style="margin:4px 0 0">Estas pruebas salen de vez en cuando (una por cada 5 tarjetas). «¿Quién de nosotros…?» necesita 3 jugadores. Cifras, Letras, Dibujo, Lista contrarreloj, ¡Stop!, Mente colmena, Palabras prohibidas, Mímica y tarareo, El impostor, En la misma onda, ¿Quién lo ha escrito? y Patata caliente están en la categoría 🧩 Retos y juegos de grupo (Dibujo, Prohibidas, Mímica y Onda necesitan 2 móviles; Colmena y Patata, 3; Impostor y ¿Quién lo ha escrito?, 4).</p></div></div>`);
   document.getElementById("segNue").onclick=e=>{const b=e.target.closest("[data-nue]");if(!b)return;const c=store.get("rp3_cfg",{});const off=new Set(Array.isArray(c.nueOff)?c.nueOff:[]);const k=b.dataset.nue;
     if(off.has(k))off.delete(k);else off.add(k);c.nueOff=[...off];store.set("rp3_cfg",c);b.setAttribute("aria-pressed",String(!off.has(k)))};
   document.getElementById("velob").onclick=e=>{const c=store.get("rp3_cfg",{});c.velo=!c.velo;store.set("rp3_cfg",c);e.currentTarget.setAttribute("aria-pressed",String(!!c.velo))}}}catch(e){console.error(e)}return r};
@@ -6348,7 +6348,7 @@ function grpAvail(cats,dif){if(!Array.isArray(cats)||!cats.includes(GRP.id))retu
   return 900+PAL.COMUN.filter(w=>w.length>=7&&w.length<=9).length+dw.size}
 function grpMake(t){const x=t==="cif"?cifCard():t==="pal"?palCard():dibCard();x.R.cat=GRP.id;
   const used=new Set((H.cards||[]).map(c=>c&&c.R&&c.R.n));while(used.has(x.R.n))x.R.n++;return x}
-const isGrp=R=>!!R&&R.cat===GRP.id&&!!(R.cif||R.pal||R.dib||R.lis||R.stop||R.col);
+const isGrp=R=>!!R&&R.cat===GRP.id&&!!(R.cif||R.pal||R.dib||R.lis||R.stop||R.col||R.imp||R.onda||R.esc||R.pat);
 // elegir tarjetas: la categoría pone «huecos» que luego se convierten en pruebas
 const pickCards0_grp=pickCards;
 pickCards=function(total,cats){H.grpN=0;H.grpOnly=false;if(!Array.isArray(cats)||!cats.includes(GRP.id))return pickCards0_grp.apply(this,arguments);
@@ -6977,6 +6977,515 @@ renderCorrection=function(s){const r=renderCorrection0_j4.apply(this,arguments);
     if(c)c.innerHTML=(S.groups||[]).slice(0,6).map(([w,ids])=>`<div><span class="mark ${ids.includes(J.pid)?"y":"n"}">${ids.length}</span><span class="t">${esc(w)}</span></div>`).join("")}
 }catch(e){console.error(e)}return r};
 /*/J4_JS*/
+/*J5_JS*/
+/* ================= Más juegos de grupo (7 dic, Laura): «Mímica y tarareo», «El impostor», «En la misma onda»,
+   «¿Quién lo ha escrito?» y «Patata caliente» =================
+   Van dentro de la categoría 🧩 «Retos y juegos de grupo». Contenido sin repetir entre partidas (rp3_mim, rp3_tar, rp3_imp, rp3_onda, rp3_esc, rp3_pat).
+   - Mímica y tarareo: se monta sobre «Dibuja y adivina»: uno hace mímica (o tararea una canción) y los demás escriben qué es.
+   - El impostor: todos tienen la palabra secreta menos uno. Cada uno dice una palabra en voz alta y luego se vota.
+     Si le pillan, +3 a quien le votó; si se escapa, +6 para el impostor; si el impostor adivina la palabra, +3.
+   - En la misma onda: uno ve un punto secreto en una escala y da una pista en voz alta; los demás mueven un deslizador.
+     4 en la diana, 3 cerca, 2 algo lejos; quien da la pista gana la media de los demás.
+   - ¿Quién lo ha escrito?: todos contestan una pregunta y luego adivinan quién ha escrito cada respuesta.
+     +2 por cada autor que aciertas; +1 por cada persona que no te adivina (hasta 3).
+   - Patata caliente: la bomba va pasando de móvil en móvil; quien la tiene escribe algo de la lista para pasarla.
+     Explota entre 20 y 45 s: a quien la tiene, −3; los demás, +2.
+   Todo va con envoltorios. Los puntos se calculan después de la corrección normal (j5Fix). */
+// Mímica: [lo que hay que adivinar, categoría que ve todo el mundo]
+const MIM_W=[
+["Titanic","Película"],["Spider-Man","Personaje"],["El Rey León","Película"],["Harry Potter","Personaje"],["Tiburón","Película"],["Frozen","Película"],["Superman","Personaje"],["Batman","Personaje"],
+["Shrek","Película"],["Toy Story","Película"],["Piratas del Caribe","Película"],["Jurassic Park","Película"],["Star Wars","Película"],["Buscando a Nemo","Película"],["Mary Poppins","Película"],["King Kong","Película"],
+["Karate Kid","Película"],["Rocky","Película"],["Ghostbusters","Película"],["ET","Película"],["Pinocho","Personaje"],["Tarzán","Personaje"],["Drácula","Personaje"],["Frankenstein","Personaje"],
+["Caperucita Roja","Personaje"],["Cenicienta","Personaje"],["La Sirenita","Película"],["Aladdín","Personaje"],["Mulan","Personaje"],["Peter Pan","Personaje"],["Popeye","Personaje"],["Mario Bros","Personaje"],
+["Pikachu","Personaje"],["Darth Vader","Personaje"],["Gollum","Personaje"],["Sherlock Holmes","Personaje"],["Don Quijote","Personaje"],["Mister Bean","Personaje"],["Michael Jackson","Famoso"],["Rafa Nadal","Famoso"],
+["Usain Bolt","Famoso"],["Charlie Chaplin","Famoso"],["Cristiano Ronaldo","Famoso"],["Messi","Famoso"],["Elvis Presley","Famoso"],["Einstein","Famoso"],["Napoleón","Famoso"],["Cleopatra","Famoso"],
+["mono","Animal"],["elefante","Animal"],["canguro","Animal"],["pingüino","Animal"],["serpiente","Animal"],["gallina","Animal"],["cangrejo","Animal"],["jirafa","Animal"],
+["gorila","Animal"],["pulpo","Animal"],["rana","Animal"],["mariposa","Animal"],["perro","Animal"],["gato","Animal"],["caballo","Animal"],["tiburón","Animal"],
+["oso","Animal"],["cocodrilo","Animal"],["flamenco","Animal"],["foca","Animal"],["mosquito","Animal"],["tortuga","Animal"],["búho","Animal"],["murciélago","Animal"],
+["bombero","Profesión"],["peluquero","Profesión"],["dentista","Profesión"],["cocinero","Profesión"],["fotógrafo","Profesión"],["policía","Profesión"],["camarero","Profesión"],["astronauta","Profesión"],
+["pintor","Profesión"],["mago","Profesión"],["payaso","Profesión"],["socorrista","Profesión"],["director de orquesta","Profesión"],["piloto","Profesión"],["cirujano","Profesión"],["profesor","Profesión"],
+["jardinero","Profesión"],["fontanero","Profesión"],["taxista","Profesión"],["cartero","Profesión"],["mimo","Profesión"],["árbitro","Profesión"],["torero","Profesión"],["DJ","Profesión"],
+["fútbol","Deporte"],["tenis","Deporte"],["natación","Deporte"],["boxeo","Deporte"],["esquí","Deporte"],["surf","Deporte"],["golf","Deporte"],["baloncesto","Deporte"],
+["ciclismo","Deporte"],["bolos","Deporte"],["tiro con arco","Deporte"],["halterofilia","Deporte"],["patinaje artístico","Deporte"],["remo","Deporte"],["esgrima","Deporte"],["salto de longitud","Deporte"],
+["lavarse los dientes","Acción"],["hacer la maleta","Acción"],["cambiar un pañal","Acción"],["pescar","Acción"],["montar en bici","Acción"],["hacer una tortilla","Acción"],["sacar al perro","Acción"],["planchar","Acción"],
+["hacerse un selfi","Acción"],["esperar el autobús","Acción"],["comer espaguetis","Acción"],["afeitarse","Acción"],["maquillarse","Acción"],["tender la ropa","Acción"],["ordeñar una vaca","Acción"],["conducir","Acción"],
+["hacer surf","Acción"],["escalar una montaña","Acción"],["hinchar un globo","Acción"],["pelar una naranja","Acción"],["abrir un regalo","Acción"],["pisar un chicle","Acción"],["perder el autobús","Acción"],["despertarse tarde","Acción"],
+["paraguas","Objeto"],["teléfono","Objeto"],["guitarra","Objeto"],["piano","Objeto"],["tijeras","Objeto"],["secador","Objeto"],["cámara de fotos","Objeto"],["prismáticos","Objeto"],
+["batería","Objeto"],["violín","Objeto"],["trompeta","Objeto"],["aspiradora","Objeto"],["sacacorchos","Objeto"],["lupa","Objeto"],["martillo","Objeto"],["escoba","Objeto"],
+["La casa de papel","Serie"],["Los Simpson","Serie"],["Juego de Tronos","Serie"],["Stranger Things","Serie"],["Friends","Serie"],["Bob Esponja","Serie"],["Pasapalabra","Programa de la tele"],["Operación Triunfo","Programa de la tele"],
+["Mamma Mia!","Película"],["Avatar","Película"],["Matrix","Película"],["Grease","Película"],["Dirty Dancing","Película"],["Indiana Jones","Personaje"],["Spider-Man","Personaje"],["Up","Película"]
+].filter((x,i,a)=>a.findIndex(y=>y[0]===x[0])===i);
+// Tarareo: [canción, artista] (muy conocidas, para tararear sin letra)
+const TAR_W=[
+["Cumpleaños feliz","popular"],["Despacito","Luis Fonsi"],["Waka Waka","Shakira"],["Bailando","Enrique Iglesias"],["Aserejé","Las Ketchup"],["Asturias, patria querida","popular"],["Paquito el Chocolatero","popular"],
+["YMCA","Village People"],["Mamma Mia","ABBA"],["Dancing Queen","ABBA"],["Bohemian Rhapsody","Queen"],["We Will Rock You","Queen"],["We Are the Champions","Queen"],["Billie Jean","Michael Jackson"],["Thriller","Michael Jackson"],
+["La bamba","Ritchie Valens"],["Let It Be","The Beatles"],["Yellow Submarine","The Beatles"],["Hey Jude","The Beatles"],["Imagine","John Lennon"],["Smells Like Teen Spirit","Nirvana"],["Seven Nation Army","The White Stripes"],["Highway to Hell","AC/DC"],
+["Shape of You","Ed Sheeran"],["Bad Romance","Lady Gaga"],["Rolling in the Deep","Adele"],["Someone Like You","Adele"],["Happy","Pharrell Williams"],["Uptown Funk","Mark Ronson y Bruno Mars"],["Gangnam Style","PSY"],["Single Ladies","Beyoncé"],
+["Baby","Justin Bieber"],["Livin' la Vida Loca","Ricky Martin"],["La vida es un carnaval","Celia Cruz"],["Gasolina","Daddy Yankee"],["Hips Don't Lie","Shakira"],["Danza Kuduro","Don Omar"],["Mi gran noche","Raphael"],["Escándalo","Raphael"],
+["Resistiré","Dúo Dinámico"],["Cuéntame","Fórmula V"],["Un rayo de sol","Los Diablos"],["Viva la vida","Coldplay"],["Wonderwall","Oasis"],["I Will Survive","Gloria Gaynor"],["Stayin' Alive","Bee Gees"],["Like a Prayer","Madonna"],
+["Toxic","Britney Spears"],["Baby One More Time","Britney Spears"],["Wannabe","Spice Girls"],["Barbie Girl","Aqua"],["Macarena","Los del Río"],["Saturday Night","Whigfield"],["La gozadera","Gente de Zona"],
+["Vivir mi vida","Marc Anthony"],["Zapatillas","El Canto del Loco"],["La flaca","Jarabe de Palo"],["Corazón espinado","Santana y Maná"],["Rayando el sol","Maná"],["Malamente","Rosalía"],["Despechá","Rosalía"],["Tusa","Karol G"],
+["Hakuna Matata","El Rey León"],["Libre soy","Frozen"],["Bajo el mar","La Sirenita"],["Un mundo ideal","Aladdín"],["Hay un amigo en mí","Toy Story"],["Bella y Bestia son","La Bella y la Bestia"],["Busca lo más vital","El libro de la selva"],
+["Star Wars","banda sonora de película"],["Misión imposible","banda sonora de película"],["Piratas del Caribe","banda sonora de película"],["Harry Potter","banda sonora de película"],["Tiburón","banda sonora de película"],["La Pantera Rosa","banda sonora de película"],["Indiana Jones","banda sonora de película"],["James Bond","banda sonora de película"],
+["Los Simpson","sintonía de la serie"],["Bella ciao","popular (La casa de papel)"],["Doraemon","sintonía de la serie"],["Bola de Dragón","sintonía de la serie"],["Pokémon","sintonía de la serie"],["Barrio Sésamo","sintonía de la serie"],["El Equipo A","sintonía de la serie"],["Los Picapiedra","sintonía de la serie"],
+["Para Elisa","Beethoven"],["Himno de la alegría","Beethoven"],["La Primavera","Vivaldi"],["Marcha nupcial","Mendelssohn"],["El lago de los cisnes","Chaikovski"],["Habanera","Bizet (Carmen)"],["Marcha Radetzky","Strauss"],["El Danubio azul","Strauss"],
+["Jingle Bells","villancico"],["Los peces en el río","villancico"],["Campana sobre campana","villancico"],["Noche de paz","villancico"],["All I Want for Christmas Is You","Mariah Carey"],["Last Christmas","Wham!"],["Feliz Navidad","José Feliciano"],["Arre borriquito","villancico"],
+["Sweet Caroline","Neil Diamond"],["Eye of the Tiger","Survivor"],["Final Countdown","Europe"],["Livin' on a Prayer","Bon Jovi"],["Another One Bites the Dust","Queen"],["Don't Stop Me Now","Queen"],["Bad Guy","Billie Eilish"],["Blinding Lights","The Weeknd"],
+["Hey Mama","David Guetta"],["Titanium","David Guetta y Sia"],["Chantaje","Shakira y Maluma"],["Mi persona favorita","Alejandro Sanz"],["Corazón partío","Alejandro Sanz"],["Lamento boliviano","Enanitos Verdes"]
+].filter((x,i,a)=>a.findIndex(y=>y[0]===x[0])===i);
+
+// El impostor: [palabra secreta, categoría que también ve el impostor]
+const IMP_W=(()=>{const G={
+"Lugares":"playa,hospital,aeropuerto,colegio,biblioteca,supermercado,gimnasio,cine,discoteca,piscina,zoo,circo,cárcel,iglesia,estadio,museo,farmacia,peluquería,panadería,gasolinera,camping,montaña,desierto,isla,castillo,parque de atracciones,boda,funeral,restaurante chino,ascensor,metro,crucero,granja,hotel,dentista,mercado,bosque,cueva,estación de esquí,feria",
+"Comida":"paella,tortilla de patatas,pizza,sushi,hamburguesa,gazpacho,croquetas,churros,helado,chocolate,jamón,queso,palomitas,espaguetis,lentejas,cocido,ensalada,huevo frito,bocadillo,tarta,donut,patatas fritas,pulpo a la gallega,flan,turrón,roscón de Reyes,yogur,cereales,sopa,kebab",
+"Animales":"perro,gato,león,elefante,jirafa,tiburón,delfín,pingüino,serpiente,araña,mosquito,vaca,cerdo,caballo,conejo,tortuga,cocodrilo,canguro,mono,oso panda,búho,loro,pulpo,abeja,hormiga,camello,lobo,zorro,ardilla,murciélago",
+"Objetos":"paraguas,reloj,gafas,llaves,móvil,mando de la tele,cepillo de dientes,almohada,espejo,tijeras,cuchara,sartén,maleta,mochila,bolígrafo,vela,escoba,bombilla,secador,lavadora,nevera,sofá,cama,silla,bicicleta,patinete,cargador,auriculares,mascarilla,pañuelo",
+"Profesiones":"médico,bombero,policía,profesor,cocinero,peluquero,astronauta,piloto,camarero,fontanero,dentista,veterinario,abogado,juez,actor,cantante,futbolista,taxista,cartero,jardinero,periodista,fotógrafo,payaso,mago,socorrista,arquitecto,granjero,pescador,detective,youtuber",
+"Deportes":"fútbol,baloncesto,tenis,pádel,natación,ciclismo,esquí,surf,boxeo,golf,atletismo,balonmano,voleibol,rugby,karate,gimnasia,escalada,patinaje,ajedrez,Fórmula 1,maratón,yoga,remo,hípica,bolos",
+"Fiestas y momentos":"Navidad,Nochevieja,cumpleaños,boda,Halloween,Carnaval,San Fermín,Fallas,Feria de Abril,Semana Santa,Reyes Magos,San Valentín,primer día de cole,viaje de fin de curso,despedida de soltero,mudanza,examen,entrevista de trabajo,vacaciones,lunes por la mañana",
+"Famosos y personajes":"Harry Potter,Spider-Man,Mickey Mouse,Bob Esponja,Shrek,Pikachu,Mario Bros,Papá Noel,Cenicienta,Darth Vader,Superman,Batman,Messi,Rosalía,Shakira,Rafa Nadal,Don Quijote,Pinocho,Elsa de Frozen,Homer Simpson",
+"Cosas de casa":"cocina,baño,ducha,salón,dormitorio,terraza,garaje,trastero,jardín,balcón,lavavajillas,microondas,horno,tostadora,aspiradora,plancha,cortina,alfombra,armario,radiador",
+"Transportes":"avión,tren,autobús,taxi,moto,barco,submarino,helicóptero,cohete,globo aerostático,tranvía,ambulancia,camión,tractor,velero,teleférico,caravana,metro,patinete eléctrico,carro de la compra"};
+ const out=[];Object.entries(G).forEach(([c,l])=>l.split(",").forEach(w=>{w=w.trim();if(w&&!out.some(x=>x[0]===w))out.push([w,c])}));return out})();
+// En la misma onda: [extremo izquierdo, extremo derecho]
+const ONDA_E=[
+["Frío","Caliente"],["Feo","Bonito"],["Barato","Caro"],["Aburrido","Divertido"],["Sano","Poco sano"],["Fácil","Difícil"],["Pequeño","Enorme"],["Lento","Rápido"],
+["Asqueroso","Riquísimo"],["Antiguo","Moderno"],["Tranquilo","Ruidoso"],["Inútil","Imprescindible"],["Para niños","Para adultos"],["Infravalorado","Sobrevalorado"],["Da igual","Da muchísimo miedo"],["Cosa de verano","Cosa de invierno"],
+["Huele fatal","Huele de maravilla"],["Nada famoso","Famosísimo"],["Ligero","Pesadísimo"],["Blandito","Durísimo"],["Seco","Mojado"],["Triste","Alegre"],["Normal","Rarísimo"],["Salado","Dulce"],
+["Mala película","Peliculón"],["Mala canción","Temazo"],["Peor deporte","Mejor deporte"],["Peor superpoder","Mejor superpoder"],["Mal regalo","Regalo perfecto"],["Mal plan de domingo","Plan de domingo ideal"],["Mala mascota","Mascota perfecta"],["Mal trabajo","Trabajo soñado"],
+["Ordinario","Elegante"],["Natural","Artificial"],["Seguro","Peligroso"],["Necesario","Capricho"],["Típico de España","Nada típico de España"],["Para hacer solo","Para hacer en grupo"],["Saludable","Engorda muchísimo"],["Se olvida enseguida","Inolvidable"],
+["Lo hago todos los días","No lo he hecho nunca"],["Fácil de dibujar","Imposible de dibujar"],["Fácil de pronunciar","Trabalenguas"],["Silencioso","Ensordecedor"],["Oscuro","Brillante"],["Suave","Áspero"],["Débil","Fortísimo"],["Pacífico","Violento"],
+["Pasado de moda","Muy de moda"],["Mal de Disney","Lo mejor de Disney"],["Villano flojo","Villano temible"],["Héroe flojo","Héroe legendario"],["Comida de diario","Comida de fiesta"],["Bebida de niños","Bebida de mayores"],["Fruta normal","Fruta exótica"],["Plato fácil","Plato de chef"],
+["Animal adorable","Animal que da grima"],["Animal inofensivo","Animal mortal"],["Animal lento","Animal veloz"],["Pequeñito","Gigante"],["Vive poco","Vive muchísimo"],["Doméstico","Salvaje"],["Se ve en la ciudad","Solo en la selva"],["Nada útil","Útil para todo"],
+["Mala excusa","Excusa perfecta"],["Mal sitio para una cita","Cita perfecta"],["Mal sitio para dormir","Sitio perfecto para dormir"],["Vergüenza ajena","Orgullo"],["Pecado leve","Pecado imperdonable"],["Pequeña manía","Manía insoportable"],["Cosa de abuelos","Cosa de adolescentes"],["Cosa de un lunes","Cosa de un viernes"],
+["Mal invento","Mejor invento de la historia"],["Tecnología antigua","Tecnología del futuro"],["Juego aburrido","Juego adictivo"],["Videojuego fácil","Videojuego dificilísimo"],["Serie mala","Serie top"],["Famoso antipático","Famoso encantador"],["Personaje secundario","Protagonista absoluto"],["Final triste","Final feliz"],
+["Lugar aburrido","Lugar alucinante"],["Cerca de casa","En la otra punta del mundo"],["Viaje barato","Viaje carísimo"],["Ciudad pequeña","Gran ciudad"],["Frío de narices","Calor sofocante"],["Seguro de conseguir","Imposible de conseguir"],["Mal momento","Momento épico"],["Normalito","Espectacular"],
+["Comida para el desayuno","Comida para la cena"],["Mejor frío","Mejor caliente"],["Picante suave","Picante infernal"],["Mal olor","Buen olor"],["Ruido molesto","Sonido relajante"],["Cosa que se tira","Cosa que se guarda"],["Barato de mantener","Caro de mantener"],["Se rompe enseguida","Indestructible"],
+["Mal deporte para ver","Deporte emocionante de ver"],["Deporte tranquilo","Deporte extremo"],["Fácil de aprender","Difícil de aprender"],["Afición rara","Afición normal"],["Mal consejo","Consejo de oro"],["Mal nombre de perro","Nombre de perro perfecto"],["Palabra fea","Palabra bonita"],["Idioma fácil","Idioma difícil"],
+["Poco romántico","Romántico total"],["Nada sospechoso","Muy sospechoso"],["Tonto","Genial"],["Cobarde","Valiente"],["Tacaño","Generoso"],["Desordenado","Ordenadísimo"],["Introvertido","Extrovertido"],["Mal perdedor","Buen perdedor"],
+["Mala tapa","Tapa estrella"],["Cosa de Halloween","Cosa de Navidad"],["Para llevar a la playa","Para llevar a la nieve"],["Mal regalo de cumpleaños","Regalo soñado"],["Fácil de olvidar","Imposible de olvidar"],["Peor día de la semana","Mejor día de la semana"],["Mal superhéroe","Superhéroe top"],["Mala profesión","Profesión ideal"]
+];
+// ¿Quién lo ha escrito?: preguntas para contestar en una frase corta (sin nada que pueda doler)
+const ESC_Q=[
+"¿Qué harías primero si te tocara la lotería?","¿Qué superpoder te gustaría tener?","¿Cuál es tu comida favorita?","¿A qué famoso invitarías a cenar?","¿Qué te llevarías a una isla desierta?","¿Cuál es tu peor manía?","¿Qué querías ser de mayor cuando eras pequeño?","¿Cuál fue tu primer móvil (o tu primer juguete favorito)?",
+"¿Qué canción cantas en la ducha?","¿Cuál es tu plan perfecto de domingo?","¿A qué lugar del mundo te irías mañana mismo?","¿Qué serie te verías otra vez desde el principio?","¿Cuál es tu película favorita?","¿Qué animal serías?","¿Qué cosa no soportas?","¿Qué es lo que más te gusta de la Navidad?",
+"¿Cuál es tu golosina favorita?","¿Cuál es tu mayor miedo (de los graciosos)?","¿Qué palabra usas demasiado?","¿Qué te pedirías a los Reyes Magos este año?","¿Qué es lo primero que haces al despertarte?","¿Qué harías si fueras invisible un día?","¿Cuál es tu tapa favorita?","¿Qué personaje de dibujos te gustaría ser?",
+"¿Qué no puede faltar en tu nevera?","¿Cuál es tu excusa favorita para llegar tarde?","¿En qué época histórica te gustaría vivir?","¿Qué cambiarías de tu ciudad?","¿Qué inventarías para hacerte la vida más fácil?","¿Cuál es tu mejor recuerdo del verano?","¿Qué nombre le pondrías a un perro?","¿Qué te hace reír siempre?",
+"¿Cuál es tu deporte favorito para ver?","¿Qué plato cocinas mejor?","¿Cuál es tu emoji más usado?","¿Qué es lo más raro que has comido?","¿Qué te gustaría aprender este año?","¿Qué famoso crees que se parece a ti?","¿Qué harías con un día libre sorpresa?","¿Qué comida odiabas de pequeño?",
+"¿Qué es lo que más echas de menos de ser niño?","¿Qué tres palabras te describen?","¿Qué concierto te gustaría ver?","¿Qué es lo más inútil que has comprado?","¿Qué trabajo no harías nunca?","¿Cuál es tu sabor de helado favorito?","¿Qué te gustaría que inventaran ya?","¿Cuál es tu juego de mesa favorito?",
+"¿Qué serías capaz de comer todos los días?","¿Qué es lo primero que miras de una casa?","¿Qué personaje de película serías?","¿Cuál es tu frase favorita?","¿Qué le dirías a tu yo de 10 años?","¿Qué cosa haces mejor que nadie?","¿A quién le pedirías un autógrafo?","¿Cuál es tu bebida favorita?",
+"¿Qué es lo que más te cuesta hacer por la mañana?","¿Qué harías si fueras alcalde un día?","¿Qué país te gustaría conocer?","¿Cuál es tu canción para darlo todo bailando?","¿Qué es lo mejor de tu semana?","¿Qué regalo te hizo muchísima ilusión?","¿Qué te llevarías si se incendia tu casa (gente y mascotas a salvo)?","¿Qué mote te pondrías?",
+"¿Qué es lo más valiente que has hecho?","¿Qué te gustaría que te regalaran por tu cumpleaños?","¿Cuál es tu programa de la tele favorito?","¿Qué objeto llevas siempre encima?","¿Qué harías si mañana no hubiera que trabajar ni estudiar?","¿Qué es lo que más te gusta de este grupo?","¿Qué te da vergüenza (un poquito)?","¿Qué olor te encanta?",
+"¿Cuál es tu desayuno ideal?","¿Qué récord Guinness intentarías batir?","¿Qué nombre le pondrías a un barco?","¿Qué estarías haciendo ahora si no estuvieras aquí?","¿Qué aplicación del móvil usas más?","¿Qué te gustaría ser en otra vida?","¿Cuál es tu dulce de Navidad favorito?","¿Qué palabra te parece la más bonita?",
+"¿Qué te sale fatal?","¿En qué gastarías 100 euros ahora mismo?","¿Qué personaje histórico invitarías a un café?","¿Qué es lo que más te gusta hacer en vacaciones?","¿Qué famoso sería tu mejor amigo?","¿Cuál es el mejor consejo que te han dado?","¿Qué disfraz te pondrías en Carnaval?","¿Cuál es tu estación del año favorita y por qué?",
+"¿Qué te hace sentir como en casa?","¿Qué te gustaría saber hacer sin haberlo estudiado?","¿Qué comida te comerías ahora mismo?","¿Qué harías si fueras un gato por un día?","¿Qué pondrías en una cápsula del tiempo?","¿Qué es lo más bonito que te han dicho?","¿Qué te gustaría tener en casa que no tienes?","¿Con qué famoso harías un viaje?"
+];
+
+// 7 dic (Laura): más contenido para las pruebas que ya había. Se suma a los bancos de antes sin repetir.
+(()=>{const low=x=>String(x).toLowerCase().trim();
+// --- Lista contrarreloj (y Patata caliente, que usa las listas largas)
+const L=[
+{t:"Pokémon de la primera generación",c:"friki",a:["Pikachu","Charmander","Bulbasaur","Squirtle","Charizard","Blastoise","Venusaur","Ivysaur","Charmeleon","Wartortle","Caterpie","Metapod","Butterfree","Weedle","Pidgey","Rattata","Spearow","Ekans","Arbok","Raichu","Sandshrew","Nidoran","Clefairy","Vulpix","Jigglypuff","Zubat","Oddish","Paras","Diglett","Meowth","Psyduck","Mankey","Growlithe","Arcanine","Poliwag","Abra","Kadabra","Alakazam","Machop","Geodude","Ponyta","Slowpoke","Magnemite","Doduo","Seel","Grimer","Shellder","Gastly","Haunter","Gengar","Onix","Drowzee","Krabby","Voltorb","Cubone","Hitmonlee","Hitmonchan","Lickitung","Koffing","Rhyhorn","Chansey","Tangela","Kangaskhan","Horsea","Goldeen","Staryu","Starmie","Mr. Mime/Mr Mime","Scyther","Jynx","Electabuzz","Magmar","Pinsir","Tauros","Magikarp","Gyarados","Lapras","Ditto","Eevee","Vaporeon","Jolteon","Flareon","Porygon","Omanyte","Kabuto","Aerodactyl","Snorlax","Articuno","Zapdos","Moltres","Dratini","Dragonite","Mewtwo","Mew"]},
+{t:"Personajes de Disney (de cualquier película)",c:"disney",a:["Mickey","Minnie","Donald/Pato Donald","Goofy","Pluto","Daisy","Simba","Mufasa","Scar","Timón/Timon","Pumba","Nala","Rafiki","Ariel","Úrsula/Ursula","Sebastián/Sebastian","Flounder","Bella","Bestia","Gastón/Gaston","Lumière/Lumiere","Aladdín/Aladdin","Jasmín/Jasmine","Genio","Jafar","Abú/Abu","Mulán/Mulan","Mushu","Pocahontas","Hércules/Hercules","Hades","Megara/Meg","Tarzán/Tarzan","Jane","Elsa","Anna","Olaf","Kristoff","Sven","Hans","Rapunzel","Flynn Rider/Eugene","Pascal","Moana/Vaiana","Maui","Blancanieves","Cenicienta","Aurora","Maléfica/Malefica","Peter Pan","Campanilla","Garfio/Capitán Garfio","Wendy","Pinocho","Pepito Grillo","Dumbo","Bambi","Tambor","Baloo","Mowgli","Bagheera","Shere Khan","Alicia","Sombrerero Loco","Gato de Cheshire","Reina de Corazones","Cruella","Lilo","Stitch","Quasimodo","Esmeralda","Mirabel","Bruno","Tiana","Mérida/Merida","Raya","Asha","Robin Hood","Winnie the Pooh","Tigger"]},
+{t:"Personajes de Pixar",c:"disney",a:["Woody","Buzz Lightyear/Buzz","Jessie","Rex","Hamm","Slinky","Sr. Patata/Señor Patata/Mr. Potato","Bo Peep","Forky","Lotso","Nemo","Marlin","Dory","Gill","Sully/Sulley","Mike Wazowski/Mike","Boo","Randall","Rayo McQueen/McQueen","Mate","Sally","Doc Hudson","WALL-E/Wall-e","EVA/Eve","Remy","Linguini","Carl","Russell","Dug","Mr. Increíble/Señor Increíble","Elastigirl","Violeta","Dash","Jack-Jack","Frozono","Edna Moda/Edna","Mérida/Merida","Alegría","Tristeza","Ira","Asco","Miedo","Ansiedad","Bing Bong","Riley","Miguel","Héctor/Hector","Dante","Joe Gardner","22","Luca","Alberto","Mei","Ember","Wade","Ian","Barley","Arlo","Flik","Hopper"]},
+{t:"Personajes de Los Vengadores y X-Men",c:"friki",a:["Iron Man","Capitán América/Capitan America","Thor","Hulk","Viuda Negra","Ojo de Halcón/Ojo de Halcon","Spider-Man/Spiderman","Pantera Negra","Doctor Strange","Bruja Escarlata","Visión/Vision","Ant-Man","La Avispa/Avispa","Capitana Marvel","Falcon","Soldado de Invierno","Star-Lord","Gamora","Drax","Rocket","Groot","Nebula","Loki","Thanos","Ultrón/Ultron","Nick Fury","Wolverine/Lobezno","Tormenta","Cíclope/Ciclope","Jean Grey","Profesor X/Charles Xavier","Magneto","Mística/Mistica","Pícara/Picara","Bestia","Gambito","Coloso","Rondador Nocturno","Deadpool","Hombre de Hielo","Kitty Pryde","Daredevil","Punisher","Ms. Marvel","Shang-Chi","Quicksilver/Mercurio"]},
+{t:"Cosas que hay en un cuarto de baño",c:"casa",a:["Lavabo","Váter/Inodoro/WC","Bañera","Ducha","Espejo","Toalla","Toallero","Jabón","Champú","Gel","Cepillo de dientes","Pasta de dientes/Dentífrico","Papel higiénico","Secador","Peine","Cepillo","Bidé/Bide","Grifo","Alfombrilla","Cortina","Mampara","Esponja","Báscula/Bascula","Desodorante","Colonia/Perfume","Cuchilla/Maquinilla","Crema","Tijeras","Bastoncillos","Algodón","Escobilla","Papelera","Armario","Enchufe","Luz","Radiador","Suavizante","Acondicionador","Mascarilla","Hilo dental","Enjuague bucal","Pinzas","Lima","Albornoz","Gorro de ducha","Laca","Gomina","Maquillaje","Rímel/Rimel","Pintalabios","Cotonetes"]},
+{t:"Cosas que hay en un colegio",c:"casa",a:["Pizarra","Tiza","Pupitre","Mesa","Silla","Libro","Cuaderno","Lápiz","Bolígrafo/Boli","Goma","Sacapuntas","Regla","Compás","Estuche","Mochila","Profesor/Profe","Alumno","Director","Recreo","Patio","Gimnasio","Comedor","Biblioteca","Laboratorio","Aula/Clase","Pasillo","Timbre","Examen","Deberes","Nota","Boletín","Mapa","Globo terráqueo","Calculadora","Diccionario","Tijeras","Pegamento","Rotulador","Ceras","Papelera","Ordenador","Proyector","Corcho","Horario","Agenda","Uniforme","Conserje","Secretaría","Tutoría","Baño","Canasta","Portería","Balón","Taquilla","Excursión"]},
+{t:"Instrumentos musicales (de cualquier tipo)",c:"musica",a:["Guitarra","Piano","Violín/Violin","Batería/Bateria","Flauta","Trompeta","Saxofón/Saxo/Saxofon","Clarinete","Violonchelo/Chelo","Contrabajo","Arpa","Bajo","Teclado","Órgano/Organo","Acordeón/Acordeon","Armónica/Armonica","Gaita","Castañuelas","Pandereta","Tambor","Bombo","Platillos","Triángulo/Triangulo","Xilófono/Xilofono","Ukelele","Banjo","Mandolina","Laúd/Laud","Bandurria","Cajón/Cajon flamenco","Maracas","Trombón/Trombon","Tuba","Trompa","Oboe","Fagot","Flautín","Timbales","Bongós/Bongos","Zambomba","Sintetizador","Viola","Clave","Didgeridoo","Sitar","Gong","Campanas","Cencerro","Txalaparta","Dulzaina","Charango","Guiro/Güiro","Kalimba","Theremín/Theremin","Clavicémbalo/Clavecín"]},
+{t:"Cosas que llevas en un bolso o mochila",c:"casa",a:["Móvil/Movil","Cartera","Llaves","Pañuelos","Gafas de sol","Gafas","Cargador","Auriculares","Pintalabios","Cacao","Crema de manos","Botella de agua","Chicles","Caramelos","Monedero","Agenda","Libreta","Bolígrafo/Boli","Paraguas","Peine","Cepillo","Espejo","Gomas del pelo","Horquillas","Tiritas","Ibuprofeno/Paracetamol","Mascarilla","Gel desinfectante","Batería externa","Tarjetas","DNI","Abono transporte","Tique/Ticket","Libro","Ebook/Kindle","Bocadillo","Fruta","Toallitas","Compresa/Tampón","Perfume","Desodorante","Maquillaje","Colirio","Lima","Mechero","Abanico","Pañuelo","Bufanda","Rebeca/Chaqueta","Ordenador/Portátil","Tablet","Táper/Tupper","Galletas","Mapa","Entradas"]},
+{t:"Animales que empiezan por C",c:"natu",a:["Caballo","Cabra","Camello","Canguro","Cangrejo","Caracol","Castor","Cebra","Cerdo","Chimpancé/Chimpance","Ciervo","Cigüeña/Cigüena","Cisne","Cocodrilo","Codorniz","Colibrí/Colibri","Comadreja","Conejo","Coral","Cordero","Cucaracha","Cuervo","Chinche","Chinchilla","Chacal","Cachalote","Calamar","Camaleón/Camaleon","Canario","Capibara","Caracal","Carpa","Casuario","Cernícalo/Cernicalo","Chita/Guepardo","Cobra","Coati/Coatí","Cóndor/Condor","Corzo","Coyote","Cuco","Cocker","Cotorra","Ciempiés/Ciempies","Cigarra","Correcaminos","Caballito de mar","Cormorán/Cormoran","Cangrejo ermitaño"]},
+{t:"Palabras que empiezan por «des-»",c:"lengua",a:["Desayuno/Desayunar","Despertador/Despertar","Deshacer","Descansar","Descubrir","Desordenar/Desorden","Desaparecer","Desastre","Descalzo","Desconocido","Descuento","Desierto","Despacio","Despedida/Despedir","Destino","Destornillador","Desván/Desvan","Desmayo","Desnudo","Desperdicio","Desfile","Deseo/Desear","Desgracia","Deshielo","Desodorante","Desatar","Desabrochar","Descolgar","Desconfiar","Descongelar","Descontrol","Describir","Desempate","Desenchufar","Desenredar","Desesperar","Desobedecer","Despegar/Despegue","Despeinado","Despistado/Despiste","Destapar","Desvestir","Desviar/Desvío","Desafío/Desafio","Desagüe/Desague","Desahogo","Desalojar","Desanimar","Desarrollo"]},
+{t:"Cosas que se pueden abrir y cerrar",c:"casa",a:["Puerta","Ventana","Libro","Caja","Botella","Grifo","Paraguas","Ojos","Boca","Mano","Cajón/Cajon","Armario","Nevera","Horno","Maleta","Mochila","Bolso","Cremallera","Persiana","Cortina","Tarro","Lata","Sobre","Carta","Regalo","Portátil/Ordenador","Aplicación/App","Pestaña","Archivo","Cuenta del banco","Tienda","Bar","Candado","Cerradura","Abanico","Paréntesis/Parentesis","Comillas","Grifo del gas","Válvula/Valvula","Ostra","Almeja","Mejillón/Mejillon","Flor","Cuaderno","Agenda","Puerta del coche","Maletero","Capó/Capo","Tapa","Ventanilla","Buzón/Buzon","Garaje"]},
+{t:"Platos y comidas de otros países",c:"comida",a:["Pizza","Lasaña/Lasagna","Risotto","Espaguetis/Spaghetti","Sushi","Ramen","Tempura","Gyozas","Tacos","Burrito","Nachos","Quesadilla","Guacamole","Enchiladas","Fajitas","Hamburguesa","Hot dog/Perrito caliente","Kebab","Falafel","Hummus","Cuscús/Cuscus","Tajín/Tajine","Curry","Pollo tikka masala","Naan","Pad thai","Rollitos de primavera","Arroz tres delicias","Pato pekinés","Dim sum","Fondue","Raclette","Crepes/Crêpes","Croissant","Quiche","Ratatouille","Goulash/Gulash","Strudel","Salchichas","Fish and chips","Ceviche","Empanadas","Arepas","Moussaka/Musaka","Souvlaki","Borscht","Pierogi","Bagel","Brownie","Cheesecake","Pancakes/Tortitas","Poke","Bibimbap","Kimchi","Pho","Feijoada","Poutine","Tiramisú/Tiramisu","Panna cotta"]},
+{t:"Cosas de Navidad",c:"fiesta",a:["Árbol/Arbol","Belén/Belen","Papá Noel/Papa Noel","Reyes Magos","Turrón/Turron","Polvorones","Mazapán/Mazapan","Roscón/Roscon","Villancicos","Regalos","Lotería/Loteria","Campanadas","Uvas","Nochebuena","Nochevieja","Año Nuevo","Cabalgata","Estrella","Espumillón/Espumillon","Bolas","Luces","Nieve","Reno","Trineo","Duendes","Calcetín/Calcetin","Chimenea","Cava","Cordero","Pavo","Langostinos","Marisco","Zambomba","Pandereta","Muérdago/Muerdago","Acebo","Corona","Calendario de Adviento","Pastores","Camellos","Oro","Incienso","Mirra","Carta","Carbón/Carbon","Vacaciones","Abrazos","Cena","Cotillón/Cotillon","Belén viviente","Pesebre","Ángel/Angel","Misa del Gallo","Bufanda","Jersey navideño"]},
+{t:"Cosas de Halloween y del terror",c:"fiesta",a:["Calabaza","Fantasma","Bruja","Vampiro","Zombi/Zombie","Momia","Esqueleto","Calavera","Murciélago/Murcielago","Araña/Arana","Telaraña/Telarana","Gato negro","Escoba","Caldero","Hombre lobo","Frankenstein","Drácula/Dracula","Ataúd/Ataud","Cementerio","Tumba","Lápida/Lapida","Castillo","Casa encantada","Disfraz","Caramelos","Truco o trato","Vela","Luna llena","Sangre","Colmillos","Capa","Ojo","Cuervo","Búho/Buho","Monstruo","Demonio/Diablo","Payaso","Muñeca/Muñeco diabólico","Hacha","Motosierra","Grito","Niebla","Sótano/Sotano","Ouija","Exorcismo","Pesadilla","Espantapájaros/Espantapajaros","Hechizo","Poción/Pocion","Varita","Sombrero de bruja","Linterna","Huesos"]},
+{t:"Cosas del verano",c:"fiesta",a:["Playa","Piscina","Sol","Calor","Bañador","Bikini","Toalla","Sombrilla","Crema solar","Gafas de sol","Chanclas","Helado","Granizado","Horchata","Sandía/Sandia","Melón/Melon","Gazpacho","Vacaciones","Viaje","Camping","Pueblo","Fiestas","Verbena","Barbacoa","Siesta","Abanico","Ventilador","Aire acondicionado","Mosquitos","Moreno","Quemaduras","Castillo de arena","Cubo","Pala","Flotador","Colchoneta","Gorra","Sombrero","Pareo","Tumbona","Chiringuito","Paella","Sardinas","Tinto de verano","Insolación","Ola de calor","Tormenta","Noche de San Juan","Hoguera","Feria","Cine de verano","Terraza","Hamaca","Mar","Barco","Snorkel","Surf","Bicicleta"]},
+{t:"Cosas que se hacen con un móvil",c:"tecno",a:["Llamar","Mandar mensajes/Mensajes","WhatsApp","Hacer fotos/Fotos","Grabar vídeos/Videos","Selfi/Selfie","Escuchar música/Música","Ver series","Jugar","Navegar","Buscar en Google","Mirar el correo/Correo","Pagar","Hacer transferencias/Bizum","Mapas/GPS","Despertador/Alarma","Calculadora","Linterna","Cronómetro","Agenda/Calendario","Notas","Leer","Redes sociales","Instagram","TikTok","Videollamada","Comprar","Pedir comida","Pedir un taxi","Escanear QR","Traducir","Grabar audios","Ver el tiempo","Hacer deporte","Contar pasos","Ligar","Ver la tele","Escuchar la radio","Podcast","Banco","Hacer la compra","Reservar","Sacar entradas","Tarjeta de embarque","Firmar","Escanear documentos","Editar fotos","Stickers","Memes","Reloj","Grabadora","Brújula/Brujula","Nivel","Mando de la tele"]},
+{t:"Profesiones que llevan uniforme",c:"oficios",a:["Policía/Policia","Bombero","Médico/Medico","Enfermero/Enfermera","Piloto","Azafato/Azafata/Auxiliar de vuelo","Militar/Soldado","Guardia Civil","Cocinero","Camarero","Cartero","Juez","Árbitro/Arbitro","Futbolista","Barrendero","Basurero","Socorrista","Guardia de seguridad/Vigilante","Conductor de autobús","Revisor","Mecánico/Mecanico","Repartidor","Dependiente","Cajero","Farmacéutico/Farmaceutico","Dentista","Veterinario","Cirujano","Astronauta","Marinero","Capitán/Capitan","Jockey","Torero","Bailarina","Monja","Cura","Estudiante","Pastelero","Panadero","Carnicero","Pescadero","Peluquero","Esteticista","Pintor","Obrero/Albañil","Electricista","Fontanero","Jardinero","Recepcionista","Botones","Chófer/Chofer","Conserje","Portero","Agente forestal","Ambulanciero"]},
+{t:"Objetos redondos",c:"variado",a:["Pelota/Balón","Moneda","Rueda","Plato","Reloj","Sol","Luna","Botón/Boton","Anillo","Galleta","Pizza","Naranja","Tomate","Bola","Globo","Disco/CD","Donut","Rosquilla","Tapa","Vaso","Tarta","Lenteja","Garbanzo","Canica","Ojo","Pupila","Planeta","Tierra","Volante","Diana","Neumático/Neumatico","Pendiente","Pulsera","Collar","Brújula/Brujula","Lupa","Espejo redondo","Cebolla","Melón/Melon","Sandía/Sandia","Uva","Cereza","Guisante","Perla","Burbuja","Hula hoop/Aro","Frisbee","Tambor","Platillo","Plato de ducha","Sartén/Sarten","Olla","Pomo","Sello","Sombrero","Señal de tráfico","Semáforo","Rueda de la noria/Noria"]},
+{t:"Cosas que hay en un aeropuerto",c:"viajes",a:["Avión/Avion","Pista","Terminal","Puerta de embarque","Tarjeta de embarque","Pasaporte","DNI","Maleta","Equipaje de mano","Mostrador de facturación/Facturación","Cinta de equipaje","Control de seguridad","Escáner/Escaner","Policía/Policia","Aduana","Duty free/Tiendas libres de impuestos","Cafetería/Cafeteria","Pantallas","Retrasos","Piloto","Azafata/Azafato","Torre de control","Carrito","Taxi","Autobús/Autobus","Aparcamiento/Parking","Baños","Sala VIP","Asientos","Altavoz","Megafonía","Billete","Reloj","Cambio de moneda","Alquiler de coches","Pasarela/Finger","Escaleras mecánicas","Cinta transportadora","Perro policía","Objetos perdidos","Información","Enchufes","Wifi","Turistas","Viajeros","Despegue","Aterrizaje","Escala","Vuelo","Destino","Hélice/Helice","Ala","Cola","Motor","Combustible/Queroseno"]},
+{t:"Equipos de fútbol de LaLiga (de ahora o de antes)",c:"futbol",a:["Real Madrid","Barcelona/Barça","Atlético de Madrid/Atletico","Sevilla","Betis/Real Betis","Valencia","Villarreal","Athletic/Athletic de Bilbao","Real Sociedad","Celta/Celta de Vigo","Osasuna","Getafe","Rayo Vallecano/Rayo","Mallorca","Girona","Las Palmas","Alavés/Alaves","Espanyol","Valladolid","Leganés/Leganes","Cádiz/Cadiz","Granada","Almería/Almeria","Elche","Levante","Eibar","Huesca","Deportivo/Deportivo de La Coruña/Depor","Málaga/Malaga","Zaragoza/Real Zaragoza","Sporting/Sporting de Gijón","Racing/Racing de Santander","Oviedo/Real Oviedo","Tenerife","Numancia","Recreativo/Recreativo de Huelva","Córdoba/Cordoba","Hércules/Hercules","Xerez","Murcia","Albacete","Logroñés/Logrones","Mérida/Merida","Compostela","Extremadura","Salamanca","Burgos","Castellón/Castellon","Sabadell","Lleida/Lérida"]},
+{t:"Cosas que se encuentran en la naturaleza",c:"natu",a:["Árbol/Arbol","Flor","Río/Rio","Montaña/Montana","Piedra","Roca","Hoja","Rama","Tronco","Seta","Hierba","Musgo","Lago","Cascada","Cueva","Bosque","Arena","Mar","Ola","Nube","Arcoíris/Arcoiris","Volcán/Volcan","Valle","Colina","Playa","Isla","Desierto","Nieve","Hielo","Glaciar","Selva","Pradera","Charco","Barro","Tierra","Fuente","Manantial","Arroyo","Pájaro/Pajaro","Insecto","Nido","Huevo","Concha","Piña/Piña de pino","Bellota","Castaña","Mora","Frambuesa","Espino","Cactus","Helecho","Liquen","Estrella","Luna","Sol","Viento","Lluvia","Rayo","Niebla","Rocío/Rocio"]},
+{t:"Palabras en inglés que usamos en español",c:"lengua",a:["OK/Okey","Wifi","Email/E-mail","Selfie/Selfi","Like","Online","Pack","Show","Bar","Parking","Camping","Footing","Fútbol/Football","Hobby","Look","Fashion","Marketing","Ranking","Casting","Spoiler","Streaming","Influencer","Youtuber","Gamer","Hashtag","Post","Blog","Chat","Link","Password","Smartphone","Tablet","Software","Hardware","Pendrive","Router","Click/Clic","Stop","Sándwich/Sandwich","Kétchup/Ketchup","Hot dog","Brunch","Snack","Cupcake","Muffin","Cookie","Bacon/Beicon","Sexy","Cool","Friki/Freak","Crack","Fan","Top","Best seller","Light","Happy hour","After","Feedback","Meeting","Coach","Running","Stand","Hall","Living","Babysitter","Ticket/Tique","Shopping","Outlet","Back to school"]},
+{t:"Cosas de color rojo",c:"variado",a:["Fresa","Cereza","Tomate","Sangre","Corazón/Corazon","Rosa","Amapola","Fuego","Semáforo en rojo/Semáforo","Coche de bomberos","Papá Noel/Papa Noel","Mariquita","Pimiento rojo","Sandía/Sandia","Frambuesa","Granada","Manzana","Pintalabios","Ketchup/Kétchup","Rubí/Rubi","Camiseta de España","Bandera de China","Bandera de Japón","Buzón de Correos","Cabina telefónica de Londres","Autobús de Londres","Ferrari","Lata de Coca-Cola","Señal de stop/Stop","Tarjeta roja","Alfombra roja","Langosta cocida","Gamba cocida","Cangrejo","Pez rojo","Rábano/Rabano","Remolacha","Vino tinto","Chile/Guindilla","Pimentón/Pimenton","Chorizo","Sobrasada","Lava","Marte","Mario Bros","Caperucita Roja","Capa de Superman","Spider-Man/Spiderman","Elmo","Clifford","Rayo McQueen/McQueen","Cruz Roja"]},
+{t:"Juegos de patio y de toda la vida",c:"variado",a:["Escondite","Pilla pilla/Pillar","Rayuela","Comba/Saltar a la comba","Goma/Gomas/Elástico","Canicas","Peonza","Chapas","Cromos","Balón prisionero/Brilé","Fútbol/Futbol","Baloncesto","Polis y cacos","Corro de la patata","Sillas musicales","Gallinita ciega","Pañuelo","Tres en raya","Piedra, papel o tijera","Veo veo","Un, dos, tres, al escondite inglés/Escondite inglés","Teléfono escacharrado","Stop","Ahorcado","Tabas","Diábolo/Diabolo","Yoyó/Yoyo","Patines","Bicicleta","Columpio","Tobogán/Tobogan","Cometa","Burro/Pídola/Churro media manga","Cuerda","Sambori","Tula","Bote bote","Zapatito inglés","Hundir la flota","Cartas","Parchís/Parchis","Oca","Dominó/Domino","Pelota","Frontón/Fronton","Carreras de sacos","Mímica/Mimica","Juego de las palmas","Chocolate inglés","Twister","Gincana/Yincana"]},
+{t:"Frutos secos, semillas y legumbres",c:"comida",a:["Almendra","Nuez","Avellana","Cacahuete","Pistacho","Anacardo","Piñón/Pinon","Castaña","Pipa de girasol/Pipas","Pipa de calabaza","Macadamia","Nuez de Brasil","Pecana/Nuez pecana","Bellota","Dátil/Datil","Pasa/Uva pasa","Orejón/Orejon","Higo seco","Ciruela pasa","Garbanzo","Lenteja","Alubia/Judía/Frijol","Habas","Guisante","Soja","Altramuz","Chía/Chia","Lino","Sésamo/Sesamo","Quinoa","Amapola","Cáñamo","Maíz/Maiz","Arroz","Trigo","Avena","Cebada","Centeno","Mijo","Kikos/Quicos","Coco","Edamame","Azuki","Fabes","Pochas","Judiones","Garrofón/Garrofon","Chufa","Pipa de melón"]}
+];
+const seenL=new Set(LIS_B.map(x=>low(x.t)));L.forEach(x=>{if(!seenL.has(low(x.t))){LIS_B.push(x);seenL.add(low(x.t))}});
+// --- ¡Stop!: más categorías
+["Cosa del baño","Cosa de Navidad","Animal del mar","Algo que vuela","Algo frío","Comida rápida","Cosa del cole","Nombre de chico","Nombre de chica","Cosa de la oficina","Algo que se rompe","Pájaro","Postre","Cosa que se enchufa","Deporte con pelota","Cosa de Halloween","Algo que se lleva en los pies","Monumento o lugar famoso"].forEach(c=>{if(!STOP_CATS.includes(c))STOP_CATS.push(c)});
+// --- Mente colmena
+const C=["Un postre de abuela","Algo que hay en la playa y no es arena","Un sitio donde pierdes las llaves","Algo que se hace en la sobremesa","Algo que siempre falta en casa","Un sabor de yogur","Un ruido que molesta de noche","Algo que llevas a una boda","Una cosa que da pereza","Un animal que da asco","Un animal que dibujan los niños","Una fruta que se pela","Un objeto de la mesilla de noche","Algo que hay en una fiesta de cumpleaños infantil","Algo que se hace en el ascensor","Algo que da sueño","Una cosa que se pierde en la lavadora","Algo que comes en verano","Una cosa típica de los domingos","Un juego de cartas","Una red social que usaban tus padres","Algo que se hace cuando te aburres","Algo que se lleva en la cabeza","Una prenda que se plancha","Un regalo que nadie quiere","Algo que da envidia","Un personaje con capa","Algo que se oye en la calle","Algo que se dice al teléfono","Una palabra que dice mucho un profesor","Una cosa de la que se quejan los padres","Una comida que mancha","Algo que se hace en Reyes","Un instrumento que suena muy fuerte","Algo que te encuentras en un hotel","Una cosa que se pide en una heladería","Un plato que lleva huevo","Algo que pica en la boca","Una cosa que se hace en la playa","Una cosa que se hace en la nieve","Algo que se pone en una tostada","Algo que se moja","Algo que se cuelga en la pared","Un animal con pico","Un animal con caparazón","Algo que tiene agujeros","Algo que se lleva en la muñeca","Algo que hay en un parque infantil","Una cosa del espacio","Una palabra relacionada con el amor","Una cosa que se pinta","Algo que se mete en el horno","Un electrodoméstico ruidoso","Un objeto que se lleva al gimnasio","Un lugar para una primera cita","Una cosa que se dice al brindar","Algo que haces nada más llegar a casa","Algo que se come con palillos","Una cosa típica de un pueblo","Una fiesta de España","Algo que se ve desde un avión","Un monumento de España","Una cosa que hay en un museo","Algo que tiene cuerdas","Algo que tiene pinchos","Algo que tiene escamas","Algo que da calor","Algo que se derrama","Una bebida que se toma fría","Algo que llevan los piratas","Algo que llevan los magos","Una cosa de los años 90","Una canción que todo el mundo sabe","Un dibujo animado de ahora","Algo de color morado","Algo de color marrón","Algo de color gris","Algo que se hace en el coche","Una cosa que se compra en el chino","Algo que se olvida en la playa","Algo que se pide por Navidad a los abuelos","Una palabra que dicen los bebés","Una cosa que hacen los gatos","Una cosa que hacen los perros","Algo que se lava a mano","Algo que se tira a la basura","Algo que se recicla","Algo que se hereda","Un sitio para esconderse","Una cosa que hay debajo de la cama","Algo que se encuentra en el sofá","Un juego de la consola","Un deporte olímpico","Un piloto de Fórmula 1","Un cantante de reguetón","Un actor español","Una presentadora de la tele","Un programa de cocina","Una película de superhéroes","Un sitio de la casa donde se discute","Algo que da vergüenza hacer en público","Algo que haces con los ojos cerrados","Algo que haces a escondidas","Una cosa que coleccionabas de pequeño","Un instrumento del cole","Una cosa que se dice cuando hace frío","Una cosa que se dice cuando hace calor","Un animal muy grande","Un animal muy ruidoso","Un animal que nada","Algo que se pone en la ensalada","Un tipo de sopa","Un tipo de queso","Un tipo de zapato","Un tipo de sombrero","Una forma de ir al trabajo"];
+const sc=new Set(COL_Q.map(low));C.forEach(q=>{if(!sc.has(low(q))){COL_Q.push(q);sc.add(low(q))}});
+// --- Palabras prohibidas
+const W=[["lavavajillas",["platos","fregar","cocina","agua"]],["microondas",["calentar","cocina","minutos","comida"]],["sofá",["sentarse","salón","cojín","tele"]],["escalera mecánica",["subir","centro comercial","bajar","escalones"]],["parque de atracciones",["montaña rusa","noria","feria","subir"]],["montaña rusa",["atracción","vértigo","subir","miedo"]],["noria",["girar","feria","alto","atracción"]],["tobogán",["deslizar","parque","bajar","piscina"]],["columpio",["parque","balancear","niños","sentarse"]],["paracaídas",["saltar","avión","caer","tela"]],["semáforo en rojo",["parar","coche","verde","calle"]],["bombilla",["luz","lámpara","encender","idea"]],["enchufe",["electricidad","pared","cable","cargar"]],["mando a distancia",["tele","botones","pilas","canal"]],["cargador",["móvil","batería","enchufe","cable"]],["auriculares",["música","oídos","escuchar","cable"]],["ordenador",["teclado","pantalla","ratón","internet"]],["impresora",["papel","imprimir","tinta","folio"]],["contraseña olvidada",["clave","entrar","recordar","cuenta"]],["videollamada",["cámara","pantalla","llamar","móvil"]],["influencer",["Instagram","seguidores","redes","famoso"]],["TikTok",["vídeos","bailes","redes","móvil"]],["hashtag",["almohadilla","redes","Twitter","etiqueta"]],["emoji",["cara","WhatsApp","icono","sonrisa"]],["Bizum",["dinero","móvil","enviar","pagar"]],["cajero automático",["dinero","banco","tarjeta","sacar"]],["tarjeta de crédito",["pagar","banco","plástico","número"]],["hucha",["ahorrar","monedas","cerdito","dinero"]],["rebajas",["descuento","tienda","enero","precio"]],["probador",["ropa","tienda","espejo","cortina"]],["peluquería",["pelo","cortar","tijeras","peinado"]],["gimnasio",["pesas","deporte","entrenar","músculos"]],["yoga",["estirar","relajarse","esterilla","postura"]],["dieta",["comer","adelgazar","kilos","verdura"]],["resaca",["beber","alcohol","cabeza","fiesta"]],["despedida de soltero",["boda","fiesta","amigos","casarse"]],["luna de miel",["boda","viaje","recién casados","pareja"]],["suegra",["madre","pareja","familia","marido"]],["mellizos",["gemelos","hermanos","dos","nacer"]],["abuelo",["nieto","mayor","padre","viejo"]],["bebé",["pañal","llorar","pequeño","biberón"]],["guardería",["niños","bebés","pequeños","cole"]],["chupete",["bebé","boca","chupar","biberón"]],["pañal",["bebé","cambiar","caca","culete"]],["recreo",["colegio","patio","jugar","bocadillo"]],["examen",["estudiar","nota","preguntas","aprobar"]],["suspenso",["nota","examen","aprobar","mal"]],["vacaciones de Navidad",["diciembre","colegio","fiestas","Reyes"]],["Papá Noel",["Navidad","regalos","barba","rojo"]],["villancico",["Navidad","cantar","canción","pandereta"]],["polvorón",["Navidad","dulce","almendra","harina"]],["belén",["Navidad","pesebre","figuras","Niño Jesús"]],["cabalgata",["Reyes","caramelos","desfile","carroza"]],["disfraz",["Carnaval","vestirse","Halloween","fiesta"]],["confeti",["papelitos","fiesta","lanzar","colores"]],["piñata",["romper","caramelos","palo","cumpleaños"]],["velas de cumpleaños",["soplar","tarta","años","deseo"]],["sorpresa",["inesperado","regalo","asustar","fiesta"]],["campamento",["verano","niños","tienda","monitores"]],["linterna",["luz","oscuridad","pilas","noche"]],["mapa",["calles","perderse","país","GPS"]],["GPS",["coche","mapa","ruta","perderse"]],["gasolina",["coche","depósito","gasolinera","llenar"]],["atasco",["coches","tráfico","carretera","parados"]],["rotonda",["coches","girar","carretera","círculo"]],["autopista",["carretera","coches","peaje","velocidad"]],["radar",["multa","velocidad","foto","carretera"]],["taxi",["coche","conductor","pagar","amarillo"]],["metro",["tren","subterráneo","estación","Madrid"]],["tranvía",["raíles","ciudad","eléctrico","tren"]],["crucero",["barco","viaje","mar","vacaciones"]],["submarinismo",["bucear","mar","oxígeno","peces"]],["snorkel",["tubo","bucear","gafas","agua"]],["socorrista",["piscina","playa","salvar","silbato"]],["flotador",["agua","piscina","niños","hinchar"]],["chanclas",["playa","pies","verano","piscina"]],["crema solar",["sol","playa","quemarse","piel"]],["sombrilla",["playa","sol","sombra","arena"]],["helado de chocolate",["frío","cucurucho","postre","verano"]],["granizado",["hielo","limón","verano","frío"]],["horchata",["chufa","Valencia","fartons","blanca"]],["sangría",["vino","fruta","verano","jarra"]],["calimocho",["vino","Coca-Cola","botellón","mezcla"]],["vermú",["aperitivo","domingo","bar","aceitunas"]],["aceituna",["olivo","aceite","verde","aperitivo"]],["aceite de oliva",["olivo","cocinar","Jaén","botella"]],["ajo",["oler","vampiro","cocina","diente"]],["cebolla",["llorar","pelar","tortilla","capas"]],["patatas bravas",["salsa","picante","tapa","bar"]],["calamares",["fritos","bocadillo","Madrid","rabas"]],["gambas al ajillo",["marisco","aceite","cazuela","tapa"]],["fabada",["Asturias","alubias","chorizo","morcilla"]],["pulpo a la gallega",["Galicia","pimentón","tentáculos","feria"]],["salmorejo",["Córdoba","tomate","frío","pan"]],["migas",["pan","pastor","ajo","chorizo"]],["cocido madrileño",["garbanzos","sopa","Madrid","puchero"]],["bocadillo de jamón",["pan","merienda","cerdo","barra"]],["café con leche",["desayuno","taza","cafetera","bar"]],["churros con chocolate",["desayuno","freír","porras","taza"]],["magdalena",["desayuno","bollo","horno","papel"]],["mermelada",["fruta","tostada","fresa","bote"]],["cereales",["leche","desayuno","tazón","copos"]],["nutella",["chocolate","avellanas","untar","bote"]],["kétchup",["tomate","patatas","rojo","salsa"]],["mayonesa",["huevo","salsa","aceite","blanca"]],["mostaza",["salsa","amarilla","perrito","picante"]],["pimienta",["especia","negra","picante","molinillo"]],["sal",["salado","mar","comida","salero"]],["azúcar",["dulce","café","blanco","caramelo"]],["miel",["abeja","dulce","oso","panal"]],["leche",["vaca","blanca","vaso","desayuno"]],["mantequilla",["untar","tostada","grasa","leche"]],["yogur",["leche","cuchara","nevera","sabor"]]];
+const sp=new Set(PROH_W.map(x=>low(x[0])));W.forEach(x=>{if(!sp.has(low(x[0]))){PROH_W.push(x);PROH_F[x[0]]=x[1];sp.add(low(x[0]))}});
+// --- Dibuja y adivina
+[[1,["luna llena","semáforo","mano","nube con lluvia","caramelo","barco de papel","dado","cubo de playa","pala","manzana mordida","sandía","plátano","cebolla","zanahoria","huevo frito","salchicha","seta","hoja de árbol","girasol","tulipán","cactus","palmera","casa con chimenea","iglú","tienda de campaña","cometa","globo","coche de carreras","camión de bomberos","tractor","submarino","cohete","ovni","estrella fugaz","planeta","sol con gafas","rayo","gota de agua","fuego","vela","bombilla","linterna","llave","candado","reloj de pared","despertador","teléfono","gafas de sol","corbata","calcetín","zapatilla","guante","sombrero de mago","corona","espada","escudo","flecha","diana","pelota de playa","balón de fútbol","raqueta","bate","patín","monopatín","silbato","trompeta","tambor","guitarra","micrófono","auriculares","libro abierto","lápiz","tijeras","regla","pincel","paleta de pintor","caballete","tiza","pizarra"]],
+ [2,["dragón","unicornio","sirena","pirata","fantasma","vampiro","robot","extraterrestre","astronauta","rey","reina","princesa","caballero","bruja","mago","hada","duende","gigante","enano","momia","esqueleto","zombi","superhéroe","ninja","vaquero","indio","policía","bombero","médico","cocinero","payaso","malabarista","equilibrista","domador","pescador","jardinero","pintor","fotógrafo","futbolista","tenista","nadador","esquiador","ciclista","boxeador","karateca","bailarín","cantante","guitarrista","batería","director de orquesta","camarero","cartero","basurero","granjero","pastor","leñador","carpintero","fontanero","electricista","mecánico"]],
+ [3,["Mona Lisa","Titanic","Superman","Harry Potter","Pac-Man","Mario Bros","Pikachu","Bob Esponja","Mickey Mouse","Batman","Spider-Man","Darth Vader","Shrek","Nemo","Olaf","el Grinch","Godzilla","King Kong","Frankenstein","Drácula","Cenicienta","Caperucita Roja","Blancanieves","Pinocho","Peter Pan","Rapunzel","la Sirenita","el Rey León","Toy Story","Los Simpson","Star Wars","E.T.","Tiburón","Jurassic Park","Indiana Jones","James Bond","Sherlock Holmes","Don Quijote","Romeo y Julieta","la Última Cena","el Pensador","la Torre Eiffel","la Estatua de la Libertad","el Big Ben","la Gran Muralla","las pirámides","la Sagrada Familia","el Coliseo","Stonehenge","el Taj Mahal"]]
+].forEach(([l,ws])=>{const all=new Set([1,2,3].flatMap(k=>DIB_W[k]).map(low));ws.forEach(w=>{if(!all.has(low(w))){DIB_W[l].push(w);all.add(low(w))}})});
+// --- ¿Quién de nosotros…?
+["¿Quién sería el primero en apuntarse a un viaje improvisado?","¿Quién tiene más probabilidades de hacerse millonario?","¿Quién es el que más tarda en pedir en un restaurante?","¿Quién se pondría a bailar sin música?","¿Quién se come las sobras de todo el mundo?","¿Quién se compraría un unicornio hinchable para la piscina?","¿Quién se sabe de memoria más películas?","¿Quién da los mejores abrazos?","¿Quién se perdería en su propio barrio?","¿Quién sería el mejor concursante de un concurso de la tele?","¿Quién ganaría una pelea de almohadas?","¿Quién tiene más ropa sin estrenar?","¿Quién cantaría en un karaoke sin que se lo pidan?","¿Quién se enteraría de todo lo que pasa en el barrio?","¿Quién sería capaz de dormir en cualquier sitio?","¿Quién tardaría menos en hacer amigos en otro país?","¿Quién sería el mejor cocinero de un programa de la tele?","¿Quién tiene la mejor memoria?","¿Quién se pasa más tiempo con el móvil?","¿Quién pondría la música en una fiesta?","¿Quién sería el primero en ponerse a hablar con una vaca?","¿Quién se llevaría el perro más grande a vivir a un piso?","¿Quién ganaría un concurso de chistes malos?","¿Quién tiene más paciencia con los niños?","¿Quién sería el líder en un apocalipsis zombi?","¿Quién sería el primero en caer en un apocalipsis zombi?","¿Quién se apuntaría a clases de baile?","¿Quién tiene la letra más bonita?","¿Quién se comería un helado en pleno invierno?","¿Quién organizaría mejor un viaje?","¿Quién saludaría a la cámara en un partido de fútbol?","¿Quién llevaría el disfraz más currado en Carnaval?","¿Quién se pediría siempre el postre más grande?","¿Quién se emociona más en las bodas?","¿Quién se ríe más alto?","¿Quién sería un buen presentador de la tele?","¿Quién tendría una granja de animales?","¿Quién se olvida siempre de algo al salir de casa?","¿Quién sería capaz de vivir sin móvil una semana?","¿Quién escribiría el mejor mensaje de felicitación?","¿Quién se apuntaría a un viaje a la Luna?","¿Quién se compraría un coche antiguo?","¿Quién sería el mejor jugador de cartas?","¿Quién se levanta de mejor humor?","¿Quién tiene más fotos de comida en el móvil?","¿Quién dormiría hasta las tantas un domingo?","¿Quién sería el primero en probar un deporte extremo?","¿Quién tiene la mejor colección de algo?","¿Quién aprendería antes un idioma nuevo?","¿Quién sería el más elegante en una gala?","¿Quién conseguiría un descuento en cualquier tienda?","¿Quién sería el mejor contando cuentos?","¿Quién se ofrecería a llevar a todos en coche?","¿Quién se emociona más con un gol?","¿Quién tiene más plantas en casa?","¿Quién sería más feliz viviendo en el campo?","¿Quién se apuntaría a cualquier excursión de montaña?","¿Quién es más probable que adopte un animal raro?","¿Quién sería un gran inventor?","¿Quién sabe más de cotilleos de famosos?"].forEach(q=>{if(!QUI_Q.includes(q))QUI_Q.push(q)});
+})();
+
+const MIMM="Mímica y tarareo",IMPM="El impostor",ONDM="En la misma onda",ESCM="¿Quién lo ha escrito?",ESCV="¿Quién lo ha escrito? · Votación",PATM="Patata caliente";
+const J5={IMP_DUR:150,OND_DUR:60,ESC_W:50,ESC_V:60,PAT_DUR:60,PAT_MIN:20,PAT_MAX:45,ESC_MAX:3};
+[[MIMM,"txt","Pistas","🎭","Mímica o tarareo","A una persona le sale algo secreto en el móvil: una película, un animal, una profesión… para hacer con mímica (sin hablar), o una canción para tararear (sin decir la letra). Los demás escriben en el móvil qué es, todas las veces que quieran. Cuanto antes lo adivines, más puntos (de 5 a 2), y quien actúa gana 2 por cada persona que acierta (hasta 6)."],
+ [IMPM,"opt","Emojis","🕵️","Descubre al impostor","Todos reciben en el móvil la misma palabra secreta… menos uno: el impostor, que solo sabe la categoría. Por turnos, cada uno dice en voz alta UNA palabra relacionada (sin decir la secreta). Después votad en el móvil quién es el impostor. Si le pilláis, +3 a quien le votó; si se escapa, +6 para él; y si el impostor adivina la palabra secreta, +3."],
+ [ONDM,"num","Acércate","📡","Adivina el punto de la escala","Sale una escala con dos extremos, como «Frío ↔ Caliente». Una persona ve en su móvil un punto secreto de la escala y dice en voz alta algo que crea que está ahí. Los demás mueven el deslizador en el móvil. 4 puntos en la diana, 3 si te acercas y 2 si vas algo lejos; quien da la pista gana la media de los demás."],
+ [ESCM,"txt","Letras","✍️","Responde y adivina quién fue","Sale una pregunta sobre vosotros. Cada uno escribe su respuesta en el móvil, sin que nadie la vea. Después la pantalla las enseña sin nombre y votáis quién ha escrito cada una. +2 por cada autor que aciertes y +1 por cada persona que no adivine la tuya (hasta 3)."],
+ [ESCV,"opt","Letras","✍️","¿Quién ha escrito cada una?","Vota quién ha escrito cada respuesta."],
+ [PATM,"txt","Letras","💣","Que no te explote","Sale una lista (por ejemplo, «Frutas») y una bomba. Quien la tiene escribe en su móvil algo de la lista que no haya salido y la bomba pasa a otra persona. Explota entre los 20 y los 45 segundos, sin avisar: a quien la tenga, −3 puntos; los demás, +2."]
+].forEach(([m,k,c,e,d,h])=>{KIND[m]=k;MK[m]=c;EICON[m]=e;ICON[m]=`<span class="eic" aria-hidden="true">${e}</span>`;MECDESC[m]=d;HOWTO[m]=h});
+const j5Mine=R=>!!R&&!!(R.imp||R.onda||R.esc||R.pat);
+const j5Type=R=>!R?"":R.mim?"mim":R.imp?"imp":R.onda?"onda":R.esc?"esc":R.pat?"pat":"";
+const j5ph=()=>(H.order||[]).filter(id=>H.players[id]&&!H.players[id].nm&&alive(id));
+const j5n=()=>980000+Math.floor(Math.random()*9999);
+const j5css=document.createElement("style");j5css.textContent=`
+.j5big{display:grid;gap:10px;place-items:center;text-align:center;padding:6px}.j5big .e{font-size:clamp(3rem,8vw,6rem);line-height:1}
+.j5cat{display:inline-block;background:rgba(255,210,90,.18);border:1.5px solid var(--sun);border-radius:99px;padding:3px 14px;font-weight:900}
+.j5word{font-family:var(--display);font-size:2.2em;color:var(--sun);letter-spacing:.03em;text-align:center;line-height:1.1}
+.j5ord{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}.j5ord span{background:rgba(255,255,255,.08);border-radius:12px;padding:4px 12px;font-weight:800}
+.ondw{display:grid;gap:8px;width:100%}.ondlab{display:flex;justify-content:space-between;gap:10px;font-weight:900;font-size:clamp(1rem,2.2vw,1.7rem)}
+.ondlab span:first-child{color:#7cc8ff}.ondlab span:last-child{color:var(--coral);text-align:right}
+.ondbar{position:relative;height:clamp(46px,7vh,80px);border-radius:16px;background:linear-gradient(90deg,#3a7bd5,#8e6bd8,#ff4f78);box-shadow:0 0 0 3px rgba(255,255,255,.15)}
+.ondbar .zone{position:absolute;top:0;bottom:0;background:rgba(255,255,255,.22);border-left:2px dashed #fff;border-right:2px dashed #fff}
+.ondbar .zone.z4{background:rgba(255,210,90,.75)}.ondbar .tg{position:absolute;top:-8px;bottom:-8px;width:6px;margin-left:-3px;background:var(--sun);border-radius:4px;box-shadow:0 0 14px var(--sun)}
+.ondbar .pv{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:clamp(1.3rem,3vw,2.2rem);filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.ondbar .pv b{position:absolute;top:100%;left:50%;transform:translateX(-50%);font-size:.45em;white-space:nowrap;background:rgba(0,0,0,.55);border-radius:6px;padding:0 4px}
+.ondsl{width:100%;height:44px;accent-color:var(--sun)}.ondval{text-align:center;font-weight:900;font-size:1.3em}
+.escl{display:grid;gap:8px;counter-reset:e}.escl div{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.07);border-radius:12px;padding:8px 12px;font-size:clamp(1rem,2vw,1.5rem);font-weight:800}
+.escl div::before{counter-increment:e;content:counter(e);display:inline-grid;place-items:center;min-width:1.6em;height:1.6em;border-radius:50%;background:var(--sun);color:var(--night);font-weight:900}
+.escl small{margin-left:auto;font-weight:700;opacity:.85;white-space:nowrap}
+.patbomb{font-size:clamp(4rem,11vw,8rem);line-height:1;animation:patb 1s ease-in-out infinite}@keyframes patb{0%,100%{transform:scale(1) rotate(-6deg)}50%{transform:scale(1.12) rotate(6deg)}}
+.pathold{font-size:clamp(1.4rem,3vw,2.4rem);font-weight:900}
+body.j5pat #clk{visibility:hidden}.ppat .timer{display:none}
+`;document.head.appendChild(j5css);
+
+/* ---------------- Tarjetas ---------------- */
+const MIM_CAT={};MIM_W.forEach(([w,c])=>MIM_CAT[w]=c);const TAR_AR={};TAR_W.forEach(([w,a])=>TAR_AR[w]=a);
+function mimPick(t,not){return t==="t"?j4pick(TAR_W.filter(x=>x[0]!==not),"rp3_tar",x=>x[0])[0]:j4pick(MIM_W.filter(x=>x[0]!==not),"rp3_mim",x=>x[0])[0]}
+function mimCard(){const k=store.get("rp3_mimc",0);store.set("rp3_mimc",k+1);const t=k%2?"t":"m";const w=mimPick(t);
+  return {R:{n:j5n(),tema:t==="t"?"🎵 Tarareo":"🎭 Mímica",mec:MIMM,cat:"variado",dib:1,mim:t,mimCat:t==="t"?"Canción":MIM_CAT[w],ins:"Uno actúa y los demás adivinan.",rows:[{q:"¿Qué es?",letters:""}]},S:{w:[w]}}}
+function impCard(){const x=j4pick(IMP_W,"rp3_imp",p=>p[0]);
+  return {R:{n:j5n(),tema:"🕵️ El impostor",mec:IMPM,cat:"variado",imp:1,impCat:x[1],ins:"Hay un impostor entre vosotros.",rows:[{q:"¿Quién es el impostor?",opts:[]}],ids:[],ord:[]},S:{w:[x[0]],k:[-1],cat:x[1]}}}
+function ondaCard(){const x=j4pick(ONDA_E,"rp3_onda",p=>p.join("|"));const v=8+Math.floor(Math.random()*85);
+  return {R:{n:j5n(),tema:"📡 En la misma onda",mec:ONDM,cat:"variado",onda:1,izq:x[0],der:x[1],ins:"Una persona da la pista; los demás mueven el deslizador.",rows:[{q:`${x[0]} ↔ ${x[1]}`,unit:""}]},S:{v:[v],tol:[0]}}}
+function escCard(){const q=j4pick(ESC_Q,"rp3_esc",x=>x);
+  return {R:{n:j5n(),tema:"✍️ ¿Quién lo ha escrito?",mec:ESCM,cat:"variado",esc:1,st:"w",prompt:q,ins:"Escribe tu respuesta: luego habrá que adivinar quién ha escrito cada una.",rows:[{q,letters:""}],ids:[]},S:{w:[""],auth:[],k:[]}}}
+const PAT_L=()=>LIS_B.filter(x=>x.a.length>=40);
+function patCard(){const L=j4pick(PAT_L(),"rp3_pat",x=>x.t);const items=L.a.map(x=>x.split("/").map(y=>y.trim()));
+  return {R:{n:j5n(),tema:"💣 Patata caliente",mec:PATM,cat:"variado",pat:1,ins:`Quien tiene la bomba escribe algo de la lista: ${L.t}.`,rows:[{q:L.t,letters:""}],patBy:null,patName:"",patUsed:[]},S:{w:[items[0][0]],items}}}
+const J5_MK={mim:mimCard,imp:impCard,onda:ondaCard,esc:escCard,pat:patCard};
+const curR5=()=>{const c=H.cards&&H.cards[H.ri];return c&&c.R};
+
+/* ---------------- En la categoría 🧩 ---------------- */
+["mim","imp","onda","esc","pat"].forEach(t=>{if(!GRP.T.includes(t))GRP.T.push(t)});
+Object.assign(GRP.NAME,{mim:"Mímica y tarareo",imp:"El impostor",onda:"En la misma onda",esc:"¿Quién lo ha escrito?",pat:"Patata caliente"});
+const J5_MIN={mim:2,imp:4,onda:2,esc:4,pat:3};
+const grpTypes0_j5=grpTypes;
+grpTypes=function(){const ph=(H.order||[]).filter(id=>H.players[id]&&!H.players[id].nm).length;return grpTypes0_j5.apply(this,arguments).filter(t=>!J5_MIN[t]||ph>=J5_MIN[t])};
+const grpMake0_j5=grpMake;
+grpMake=function(t){if(!J5_MK[t])return grpMake0_j5.apply(this,arguments);const x=J5_MK[t]();x.R.cat=GRP.id;
+  const used=new Set((H.cards||[]).map(c=>c&&c.R&&c.R.n));while(used.has(x.R.n))x.R.n++;return x};
+const grpAvail0_j5=grpAvail;
+grpAvail=function(cats,dif){const n=grpAvail0_j5.apply(this,arguments);return n?n+MIM_W.length+TAR_W.length+IMP_W.length+ONDA_E.length+ESC_Q.length+PAT_L().length:0};
+const nueSpecial0_j5=nueSpecial;
+nueSpecial=function(i){const R=H.cards&&H.cards[i]&&H.cards[i].R;return nueSpecial0_j5.apply(this,arguments)||j5Mine(R)||!!(R&&R.mim)};
+const medSub0_j5=medSub;
+medSub=function(i){const R=H.cards&&H.cards[i]&&H.cards[i].R;const t=j5Type(R);if(t)return grpMake(grpTypes().includes(t)?t:"cif");return medSub0_j5.apply(this,arguments)};
+// si no hay bastantes móviles para la prueba que toca, se cambia por otra de la categoría
+function j5swap(t){const ok=grpTypes().filter(x=>x!==t&&!["imp","esc","pat"].includes(x));H.cards[H.ri]=grpMake(ok.length?rnd(ok):"cif")}
+
+/* ---------------- Mímica y tarareo: se monta sobre «Dibuja y adivina» ---------------- */
+const dibPick0_j5=dibPick;
+dibPick=function(not){const R=curR5();if(R&&R.mim){const w=mimPick(R.mim,not);R.mimCat=R.mim==="t"?"Canción":MIM_CAT[w];return w}return dibPick0_j5.apply(this,arguments)};
+const priv0_j5=priv;
+priv=function(pid,o){if(o&&o.t==="dibw"){const R=curR5();if(R&&R.mim){o.mt=R.mim;o.mc=R.mimCat||"";if(R.mim==="t")o.ar=TAR_AR[o.w]||""}}return priv0_j5.apply(this,arguments)};
+const chyPush0_j5=chyPush;
+chyPush=function(t){const R=H.cards&&H.phase&&curR5();if(R&&R.mim&&typeof t==="string"&&/^✏️ ¡Dibuja /.test(t))t=`${R.mim==="t"?"🎵 ¡Tararea":"🎭 ¡Mímica de"} ${R.dibName}! Los demás, a adivinar en el móvil`;return chyPush0_j5.call(this,t)};
+
+/* ---------------- Al empezar cada tarjeta ---------------- */
+function j5who(ph,key){const mn=Math.min(...ph.map(id=>H.players[id][key]||0));const w=rnd(ph.filter(id=>(H.players[id][key]||0)===mn));H.players[w][key]=(H.players[w][key]||0)+1;return w}
+function impSend(id){const c=H.cards[H.ri];if(!c||!c.R.imp)return;const S=c.S;priv(id,{t:"impw",g:H.game,r:H.ri+1,w:id===S.imp?"":S.w[0],imp:id===S.imp?1:0,cat:S.cat})}
+function ondSend(id){const c=H.cards[H.ri];if(!c||!c.R.onda)return;priv(id,{t:"ondw",g:H.game,r:H.ri+1,v:c.S.v[0]})}
+const startQ0_j5=startQ;
+startQ=function(){H.j5k=null;H.patLoser=null;clearInterval(H.patT);document.body.classList.remove("j5pat");
+  const cur=H.cards&&H.cards[H.ri];const R=cur&&cur.R;const ph=j5ph();
+  if(R&&j5Mine(R)&&ph.length<(J5_MIN[j5Type(R)]||2)-(R.imp?1:0)){j5swap(j5Type(R));return startQ.apply(this,arguments)}
+  if(R&&R.imp){R.ids=ph.slice();R.rows[0].opts=ph.map(id=>H.players[id].name);const w=j5who(ph,"impN");cur.S.imp=w;cur.S.k=[ph.indexOf(w)];R.ord=shuffle(ph.slice()).map(id=>H.players[id].name)}
+  if(R&&R.onda){const w=j5who(ph,"ondN");R.by=w;R.byName=H.players[w].name;R.rows[0].q=`¿Dónde lo pondría ${R.byName}?`;R.ins=`📡 ${R.byName} ve un punto secreto entre «${R.izq}» y «${R.der}» y da una pista en voz alta. ¡Mueve el deslizador!`}
+  if(R&&R.esc&&R.st!=="w"){/* reanudada */}
+  if(R&&R.pat){const w=rnd(ph);R.patBy=w;R.patName=H.players[w].name;R.patUsed=[];H.patI=[];H.patN={};H.patFuse=J5.PAT_MIN+Math.random()*(J5.PAT_MAX-J5.PAT_MIN)}
+  const r=startQ0_j5.apply(this,arguments);
+  try{const R2=curR5();
+    if(R2&&R2.mim&&R2.dibBy){R2.rows[0].q=R2.mim==="t"?`¿Qué canción tararea ${R2.dibName}?`:`¿Qué está haciendo ${R2.dibName}?`;
+      R2.ins=R2.mim==="t"?`🎵 ${R2.dibName} tararea una canción (sin letra). ¡Adivinad cuál es en el móvil!`:`🎭 ${R2.dibName} hace mímica: ${R2.mimCat||""}. ¡Adivinadlo en el móvil!`;H.renderedR=-1;renderHost();pub()}
+    if(R2&&R2.imp){R2.ids.forEach(impSend);setTimeout(()=>chyPush(`🕵️ Hay un impostor… Empieza ${R2.ord[0]}: ¡una palabra cada uno!`),500)}
+    if(R2&&R2.onda){H.done[R2.by]=0;ondSend(R2.by);setTimeout(()=>chyPush(`📡 ¡${R2.byName} da la pista! Los demás, al deslizador`),500);renderHost();pub()}
+    if(R2&&R2.pat){document.body.classList.add("j5pat");setTimeout(()=>chyPush(`💣 ¡La bomba la tiene ${R2.patName}!`),500);
+      H.patT=setInterval(patTick,200)}
+  }catch(e){console.error(e)}
+  return r};
+function patTick(){const c=H.cards&&H.cards[H.ri];if(!c||!c.R.pat||H.phase!=="q"){clearInterval(H.patT);return}if(H.paused)return;
+  const el=(qNow()-H.qStart)/1000;const s=Math.floor(el);if(s!==H.patS){H.patS=s;try{SND.tic(s%2===0)}catch(e){}}
+  if(el>=H.patFuse){clearInterval(H.patT);H.patLoser=c.R.patBy;try{SND.alert()}catch(e){}chyPush(`💥 ¡BOOM! A ${c.R.patName} le ha explotado la bomba`);reveal()}}
+// tiempo de cada prueba
+const pub0_j5=pub;
+pub=function(){if(H.phase==="q"&&H.cards&&H.cards[H.ri]&&H.ri!==H.pen){const R=H.cards[H.ri].R;if(j5Mine(R)){const k=H.ri+"|"+H.game+"|"+(R.st||"");
+    if(H.j5k!==k){H.j5k=k;H.j5d=R.imp?J5.IMP_DUR:R.onda?J5.OND_DUR:R.esc?(R.st==="v"?J5.ESC_V:J5.ESC_W):J5.PAT_DUR}H.qDur=H.j5d}}
+  return pub0_j5.apply(this,arguments)};
+["j5k","j5d","patLoser","patFuse","patI","patN"].forEach(k=>{if(!HKEYS.includes(k))HKEYS.push(k)});
+// partida retomada a medias con la bomba en marcha
+const startGame0_j5=startGame;
+startGame=function(){const r=startGame0_j5.apply(this,arguments);try{if(H.duel>=0&&H.cards[H.duel]&&(j5Mine(H.cards[H.duel].R)||H.cards[H.duel].R.mim))H.duel=-1}catch(e){}return r};
+
+/* ---------------- Mensajes de los móviles ---------------- */
+const hostMsg0_j5=hostMsg;
+hostMsg=function(pid,m){const cur=H.cards&&H.cards[H.ri];const R=cur&&cur.R;
+  if(m&&["impq","ondq","pat"].includes(m.t)){const p=H.players[pid];if(!p||typeof m.tok!=="string"||p.tok!==m.tok||!H.order.includes(pid))return;p.seen=Date.now();
+    if(!R||H.phase!=="q"||m.g!==H.game||m.r!==H.ri+1)return;
+    if(m.t==="impq"&&R.imp&&R.ids.includes(pid))impSend(pid);
+    if(m.t==="ondq"&&R.onda&&R.by===pid)ondSend(pid);
+    if(m.t==="pat"&&R.pat)patWord(pid,m);
+    return}
+  return hostMsg0_j5.apply(this,arguments)};
+function patWord(pid,m){const cur=H.cards[H.ri];const R=cur.R,S=cur.S;if(H.paused||R.patBy!==pid||H.patLoser)return;
+  const w=String(m.w||"").replace(/\s+/g," ").trim().slice(0,30);if(!w)return;const base={t:"patno",g:H.game,r:H.ri+1,w};
+  const i=lisIdx(S,w);if(i<0){priv(pid,Object.assign(base,{why:"no vale para esta lista"}));return}
+  if((H.patI||[]).includes(i)){priv(pid,Object.assign(base,{why:"ya ha salido"}));return}
+  (H.patI||(H.patI=[])).push(i);R.patUsed.push(S.items[i][0]);H.patN[pid]=(H.patN[pid]||0)+1;
+  const ph=j5ph().filter(id=>id!==pid);const on=ph.filter(id=>!H.players[id].off);const nx=rnd(on.length?on:ph.length?ph:[pid]);
+  R.patBy=nx;R.patName=H.players[nx].name;try{SND.whoosh()}catch(e){}
+  chyPush(`💣 «${S.items[i][0]}» · ¡ahora la tiene ${R.patName}!`);H.renderedR=-1;renderHost();pub()}
+const validAnswer0_j5=validAnswer;
+validAnswer=function(R,a){if(R&&R.imp)return Array.isArray(a)&&(a.length===1||a.length===2)&&Number.isInteger(a[0])&&a[0]>=-1&&a[0]<R.ids.length&&(a.length===1||typeof a[1]==="string"&&a[1].length<=40);
+  if(R&&R.pat)return false;
+  return validAnswer0_j5.apply(this,arguments)};
+const trucoMsg0_j5=trucoMsg;
+trucoMsg=function(pid,m){const R=curR5();if((j5Mine(R)||(R&&R.mim))&&m&&(m.k==="pista"||m.k==="pub"))return;return trucoMsg0_j5.apply(this,arguments)};
+
+/* ---------------- Corregir ---------------- */
+const hitsOf0_j5=hitsOf;
+hitsOf=function(R,S,a,ex){if(!j5Mine(R))return hitsOf0_j5.apply(this,arguments);const n=(R.rows||[]).length;return n>1?Array(n).fill(true):[false]};
+const score0_j5=score;
+score=function(o){const R=o&&o.R;if(!j5Mine(R))return score0_j5.apply(this,arguments);return {t:0,pleno:false,streak:o.streakBefore,br:[]}};
+const ondPts=d=>d<=5?4:d<=12?3:d<=20?2:0;
+// pone los puntos de verdad a cada jugador: h aciertos, t0 puntos, br desglose, win (para Doble o nada)
+function j5Set(id,h,t0,br,win,extra){const x=H.res[id],p=H.players[id];if(!x||!p||x.sk)return;
+  const an=H.ans[id]||{};let t=t0;br=br.slice();
+  if(an.doble){if(win&&t>0){br.push(["Doble o nada ×2",t]);t*=2}else{br.push(["Doble o nada: fallaste",REGLAS.DOBLE_FALLO]);t+=REGLAS.DOBLE_FALLO}}
+  if(H.ri===H.sorp&&t>0){br.push(["Tarjeta sorpresa ×2",t]);t*=2}
+  if(isGran()&&t>0){br.push(["Gran Reto ×3",t*2]);t*=3}
+  if(an.bet){br.push([win?"💰 Apuesta ganada":"💰 Apuesta perdida",win?an.bet:-an.bet]);t+=win?an.bet:-an.bet}
+  p.score+=t-(x.t||0);p.aci=(p.aci||0)+h-(x.h||0);
+  H.res[id]=Object.assign({},x,{h,t,b:h?"1":"0",br,pl:0,half:1,sk:0},extra||{})}
+function j5Fix(R,S){const act=activeIds();const ok=id=>H.ans[id]&&!H.ans[id].skip;
+  if(R.imp){const n=R.ids.length;const votes=Array(n).fill(0),voters=Array.from({length:n},()=>[]);
+    act.forEach(id=>{if(!ok(id))return;const v=H.ans[id].a[0];if(Number.isInteger(v)&&v>=0&&v<n){votes[v]++;voters[v].push(id)}});
+    const ii=S.k[0];const mx=Math.max(0,...votes);S.votes=votes;S.voters=voters;S.caught=mx>0&&votes[ii]===mx&&votes.filter(v=>v===mx).length===1;
+    const g=ok(S.imp)?String(H.ans[S.imp].a[1]||"").trim():"";S.guess=g.slice(0,40);S.gok=!!g&&dibMatch(g,S.w[0])===2;
+    act.forEach(id=>{if(!H.res[id])return;if(id===S.imp){const br=[];let t=0;
+        if(S.caught)br.push(["🕵️ Te han pillado",0]);else{t=6;br.push(["🕵️ ¡Te has escapado sin que te pillen!",6])}
+        if(S.gok){t+=3;br.push([`🎯 Has adivinado la palabra: «${S.w[0]}»`,3])}else if(g)br.push([`🎯 No era «${S.guess}»`,0]);
+        j5Set(id,t>0?1:0,t,br,t>0,{impx:1});return}
+      if(!R.ids.includes(id)){j5Set(id,0,0,[["🕵️ Sin móvil no se puede votar",0]],false);return}
+      const v=ok(id)?H.ans[id].a[0]:-1;const right=v===ii;
+      j5Set(id,right?1:0,right&&S.caught?3:0,[[right?(S.caught?"🕵️ ¡Has votado al impostor y le habéis pillado!":"🕵️ Le has votado, pero se ha escapado"):v>=0?"🕵️ No era el impostor":"🕵️ Sin voto",right&&S.caught?3:0]],right)})}
+  if(R.onda){const v=S.v[0];const pts={};
+    act.forEach(id=>{if(id===R.by||!H.res[id])return;const a=ok(id)?H.ans[id].a[0]:null;const has=typeof a==="number"&&Number.isFinite(a);const d=has?Math.abs(Math.max(0,Math.min(100,a))-v):null;const p=has?ondPts(d):0;pts[id]=p;
+      j5Set(id,p>0?1:0,p,[[has?(p===4?"🎯 ¡En la diana!":p===3?"📡 ¡Muy cerca!":p===2?"📡 Algo lejos":"📡 Demasiado lejos"):"📡 Sin respuesta",p]],p>=3,{ov:has?Math.round(a):null})});
+    if(H.res[R.by]){const ps=Object.values(pts);const avg=ps.length?Math.round(ps.reduce((a,b)=>a+b,0)/ps.length):0;
+      j5Set(R.by,avg>0?1:0,avg,[[`📡 Tu pista: los demás sacan ${avg} de media`,avg]],avg>=3,{ond:1})}}
+  if(R.esc){if(R.st!=="v"){act.forEach(id=>j5Set(id,0,0,[["✍️ No hay bastantes respuestas para votar",0]],false));return}
+    const n=R.rows.length;const right=Array(n).fill(0),wrong=Array(n).fill(0);
+    act.forEach(id=>{if(!H.res[id])return;const a=ok(id)?H.ans[id].a:[];let c=0;
+      for(let i=0;i<n;i++){const au=R.ids[S.auth[i]];if(au===id)continue;const v=a[i];if(v===S.auth[i]){c++;right[i]++}else if(ok(id))wrong[i]++}
+      H.res[id].ec=c});
+    act.forEach(id=>{if(!H.res[id])return;const c=H.res[id].ec||0;const br=[[c?`✍️ Has acertado ${c} ${c===1?"autor":"autores"}`:"✍️ No has acertado ningún autor",2*c]];let t=2*c;
+      const mi=S.auth.findIndex((k,i)=>R.ids[k]===id);if(mi>=0){const f=Math.min(J5.ESC_MAX,wrong[mi]);if(f){t+=f;br.push([`🤫 ${f} ${f===1?"persona no ha adivinado":"personas no han adivinado"} la tuya`,f])}}
+      j5Set(id,c,t,br,c>=1)});S.right=right}
+  if(R.pat){const L=H.patLoser||R.patBy;S.loser=L;S.used=R.patUsed.slice();
+    act.forEach(id=>{if(!H.res[id])return;if(H.players[id].nm){j5Set(id,0,0,[["💣 Sin móvil no se juega",0]],false);return}const nw=(H.patN||{})[id]||0;
+      if(id===L)j5Set(id,0,-3,[["💥 ¡Te ha explotado la bomba!",-3]],false,{pw:nw});else j5Set(id,1,2,[[`😅 Te has librado${nw?` (has pasado la bomba ${nw} ${nw===1?"vez":"veces"})`:""}`,2]],true,{pw:nw})})}}
+const reveal0_j5=reveal;
+reveal=function(){const cur=H.cards&&H.cards[H.ri];const R=cur&&cur.R;const go=H.phase==="q"&&cur&&H.ri!==H.pen;
+  // ¿Quién lo ha escrito?: al acabar de escribir no se corrige: empieza la votación
+  if(go&&R.esc&&R.st==="w"){const act=activeIds();const au=act.filter(id=>H.ans[id]&&!H.ans[id].skip&&String((H.ans[id].a||[])[0]||"").trim());
+    if(au.length>=3){const list=shuffle(au.map(id=>({id,t:String(H.ans[id].a[0]).replace(/\s+/g," ").trim().slice(0,40)})));
+      R.ids=au.slice();R.st="v";R.mec=ESCV;R.n+=100000;R.rows=list.map(x=>({q:x.t,opts:au.map(id=>H.players[id].name)}));cur.S.auth=list.map(x=>au.indexOf(x.id));cur.S.k=cur.S.auth.slice();
+      R.ins=`¿Quién ha escrito cada respuesta? Vota un nombre en cada una (la tuya no sale). +2 por cada autor que aciertes.`;
+      H.ans={};H.done={};H.res={};clearTimeout(H.closeT);H.closing=false;H.qStart=Date.now();H.lastTic=null;H.j5k=null;H.renderedR=-1;
+      chyPush("🗳️ ¿Quién ha escrito cada una? ¡A votar en el móvil!");try{SND.whoosh()}catch(e){}renderHost();pub();return}
+    R.st="x"}
+  if(go&&R.pat){clearInterval(H.patT);document.body.classList.remove("j5pat")}
+  const r=reveal0_j5.apply(this,arguments);if(!go)return r;
+  try{if(j5Mine(R)){j5Fix(R,cur.S);H.stats=H.stats.filter(s=>s.ri!==H.ri);if(H.awards){H.awards.cere=[];H.awards.casi=[];H.awards.rayo=null}
+      if(R.imp){const S=cur.S;const im=H.players[S.imp];setTimeout(()=>chyPush(im?(S.caught?`🕵️ ¡Pillado! ${im.name} era el impostor`:`🕵️ ¡${im.name} era el impostor y se ha escapado!`):""),900)}
+      if(R.onda)setTimeout(()=>chyPush(`📡 El punto estaba en el ${cur.S.v[0]} %`),900);
+      if(R.esc&&R.st==="v")setTimeout(()=>chyPush("✍️ ¡Ya sabemos quién ha escrito cada una!"),900)}
+    if(R.mim&&R.dibBy&&H.res[R.dibBy])H.res[R.dibBy].br.forEach(b=>{b[0]=String(b[0]).replace("✏️ Has dibujado",R.mim==="t"?"🎵 Has tarareado":"🎭 Has hecho la mímica de")});
+    pub();renderHost()}catch(e){console.error(e)}
+  return r};
+const chyReveal0_j5=chyReveal;
+chyReveal=function(){const R=curR5();if(j5Mine(R)&&H.awards){H.awards.rayo=null;H.awards.cere=[];H.awards.casi=[]}if(j5Mine(R))return;return chyReveal0_j5.apply(this,arguments)};
+
+/* ---------------- Pantalla grande ---------------- */
+const pl5=id=>{const p=H.players[id];return p?`${avc(p.av,p.bg,"wav")}<b>${esc(p.name)}</b>`:""};
+function ondBar(R,S,rev){const z=rev?[[20,""],[12,""],[5," z4"]].map(([w,c])=>`<span class="zone${c}" style="left:${Math.max(0,S.v[0]-w)}%;right:${Math.max(0,100-S.v[0]-w)}%"></span>`).join("")+`<span class="tg" style="left:${S.v[0]}%"></span>`:"";
+  const pv=rev?H.order.filter(id=>H.res[id]&&H.res[id].ov!=null).map(id=>{const p=H.players[id];return `<span class="pv" style="left:${Math.max(0,Math.min(100,H.res[id].ov))}%">${esc(avOk(p.av))}<b>${esc(p.name)}</b></span>`}).join(""):"";
+  return `<div class="ondw"><div class="ondlab"><span>◀ ${esc(R.izq)}</span><span>${esc(R.der)} ▶</span></div><div class="ondbar">${z}${pv}</div></div>`}
+const cardBody0_j5=cardBody;
+cardBody=function(R){
+  if(R&&R.mim){const p=H.players[R.dibBy]||{};return `<div class="dibw"><div class="j5big"><span class="e">${R.mim==="t"?"🎵":"🎭"}</span><p class="dibwho">${R.mim==="t"?"Tararea":"Mímica de"} ${p.av?avc(p.av,p.bg,"wav"):""} <b>${esc(R.dibName||"")}</b></p>${R.mim==="m"&&R.mimCat?`<span class="j5cat">${esc(R.mimCat)}</span>`:""}<p class="diblen">${esc(R.len||"")}</p>
+    <p class="muted" style="margin:0">${R.mim==="t"?"Sin decir la letra: solo «na-na-na»":"Sin hablar ni hacer ruidos"} · escribid en el móvil qué es</p></div><div class="dibside"><div class="dibg" id="dibg">${dibGuessH()}</div></div></div>`}
+  if(R&&R.imp)return `<div class="j5big"><span class="e">🕵️</span><p class="pulq" style="margin:0">Hay un impostor entre vosotros</p><span class="j5cat">Categoría: ${esc(R.impCat)}</span>
+    <p class="palrul">Por turnos, cada uno dice <b>una palabra</b> relacionada con la palabra secreta (sin decirla). Luego, votad en el móvil quién es el impostor.</p>
+    <div class="j5ord">${(R.ord||[]).map((n,i)=>`<span>${i+1}. ${esc(n)}</span>`).join("")}</div>
+    <p class="palrul">Si le pilláis, <b>+3</b> a quien le votó · si se escapa, <b>+6</b> para él · si adivina la palabra, <b>+3</b></p></div>`;
+  if(R&&R.onda){const p=H.players[R.by]||{};return `<p class="dibwho" style="text-align:center">📡 Da la pista ${p.av?avc(p.av,p.bg,"wav"):""} <b>${esc(R.byName||"")}</b></p>${ondBar(R,null,false)}
+    <p class="palrul">${esc(R.byName||"")} ve un punto secreto y dice en voz alta algo que esté ahí · mueve el deslizador en el móvil · diana <b>4</b> · cerca 3 · algo lejos 2</p>`}
+  if(R&&R.esc){if(R.st==="v")return `<p class="pulq">✍️ ${esc(R.prompt)}</p><div class="escl">${R.rows.map(r=>`<div>${esc(r.q)}</div>`).join("")}</div><p class="palrul">¿Quién ha escrito cada una? Votad en el móvil · <b>+2</b> por cada autor que acertéis</p>`;
+    return `<p class="pulq">✍️ ${esc(R.prompt)}</p><p class="palrul">Escribid vuestra respuesta en el móvil, sin que nadie la vea. Luego habrá que adivinar quién ha escrito cada una.</p>`}
+  if(R&&R.pat){const p=H.players[R.patBy]||{};return `<div class="j5big"><span class="patbomb">💣</span><p class="pulq" style="margin:0">${esc(R.rows[0].q)}</p><p class="pathold">La tiene ${p.av?avc(p.av,p.bg,"wav"):""} ${esc(R.patName||"")}</p>
+    <p class="palrul">Escribe algo de la lista en el móvil para pasar la bomba · explota entre los ${J5.PAT_MIN} y los ${J5.PAT_MAX} segundos: a quien la tenga, <b>−3</b>; los demás, <b>+2</b></p>
+    <div class="j4chips">${(R.patUsed||[]).map(w=>`<span>${esc(w)}</span>`).join("")}</div></div>`}
+  return cardBody0_j5.apply(this,arguments)};
+const solBody0_j5=solBody;
+solBody=function(R,S,counts,n,who){
+  if(R&&R.mim){const g=H.order.filter(id=>H.res[id]&&H.res[id].ms!=null).sort((a,b)=>H.res[a].ms-H.res[b].ms);
+    return `<div class="dibw"><div class="j5big"><span class="e">${R.mim==="t"?"🎵":"🎭"}</span><p class="kicker">Era</p><p class="dibans">${esc(S.w[0].toUpperCase())}</p>${R.mim==="t"&&TAR_AR[S.w[0]]?`<p class="muted" style="margin:0">${esc(TAR_AR[S.w[0]])}</p>`:R.mimCat?`<span class="j5cat">${esc(R.mimCat)}</span>`:""}</div>
+      <div class="dibside"><p class="kicker">Lo han adivinado</p>${g.map(id=>`<div class="it ok">${pl5(id)} <small class="muted">en ${Math.max(1,Math.round(H.res[id].ms/1000))} s</small> <b>+${H.res[id].t}</b></div>`).join("")||'<p class="muted">¡Nadie! Era difícil…</p>'}
+      ${H.res[R.dibBy]?`<p class="status">${R.mim==="t"?"🎵":"🎭"} ${esc(R.dibName)} gana ${H.res[R.dibBy].t} por su actuación.</p>`:""}</div></div>`}
+  if(R&&R.imp){const v=S.votes||[];const mx=Math.max(1,...v);const ord=R.ids.map((id,i)=>i).sort((a,b)=>(v[b]||0)-(v[a]||0));
+    return `<div class="j5big"><p class="kicker" style="margin:0">La palabra secreta era</p><p class="dibans" style="margin:0">${esc(S.w[0].toUpperCase())}</p>
+      <p class="pulq" style="margin:0">🕵️ El impostor era ${pl5(S.imp)} · ${S.caught?"¡le habéis pillado!":"¡se ha escapado!"}</p>${S.guess?`<p class="status" style="margin:0">Su intento: «${esc(S.guess)}» ${S.gok?"✔ ¡acertó! +3":"✘"}</p>`:""}</div>
+      <div class="quibar">${ord.map(i=>{const id=R.ids[i];const p=H.players[id];if(!p)return"";return `<div class="qb${i===S.k[0]?" top":""}">${avc(p.av,p.bg,"wav")}<b>${esc(p.name)}</b><span class="bar"><i style="width:${Math.round((v[i]||0)/mx*100)}%"></i></span><span class="k">${v[i]||0}</span>${whoH((S.voters||[])[i]||[])}${i===S.k[0]?"<span>🕵️</span>":""}</div>`}).join("")}</div>`}
+  if(R&&R.onda)return `<p class="dibwho" style="text-align:center">📡 Pista de ${pl5(R.by)} · el punto estaba en el <b>${S.v[0]} %</b></p>${ondBar(R,S,true)}
+    <p class="status">Amarillo: diana (4) · cerca (3) · algo lejos (2)${H.res[R.by]?` · ${esc(R.byName)} gana ${H.res[R.by].t} por su pista`:""}</p>`;
+  if(R&&R.esc){if(R.st!=="v")return `<p class="pulq">✍️ ${esc(R.prompt)}</p><p class="muted" style="text-align:center">Hacen falta al menos 3 respuestas para votar. ¡La próxima vez!</p>`;
+    const nv=Object.keys(H.res||{}).filter(id=>H.ans[id]&&!H.ans[id].skip).length;
+    return `<p class="pulq">✍️ ${esc(R.prompt)}</p><div class="escl">${R.rows.map((r,i)=>`<div>${esc(r.q)}<small>${pl5(R.ids[S.auth[i]])} · ${(S.right||[])[i]||0} ${(S.right||[])[i]===1?"lo adivinó":"lo adivinaron"}</small></div>`).join("")}</div>`}
+  if(R&&R.pat)return `<div class="j5big"><span class="e">💥</span><p class="pulq" style="margin:0">¡BOOM! Le ha explotado a ${pl5(S.loser)}</p><p class="kicker" style="margin:0">${esc(R.rows[0].q)}: han salido ${(S.used||[]).length}</p><div class="j4chips">${(S.used||[]).map(w=>`<span>${esc(w)}</span>`).join("")}</div>
+    <p class="status">Si queda alguna sin decir: ${esc(S.items.filter((it,i)=>!(H.patI||[]).includes(i)).slice(0,10).map(x=>x[0]).join(", "))}…</p></div>`;
+  return solBody0_j5.apply(this,arguments)};
+const resGrid0_j5=resGrid;
+resGrid=function(R){let h=resGrid0_j5.apply(this,arguments);if(!h||!R)return h;
+  try{if(R.mim)return h.split("✏️ Ha dibujado").join(R.mim==="t"?"🎵 Ha tarareado":"🎭 Ha actuado");if(!j5Mine(R))return h;
+    H.order.forEach(id=>{const x=H.res[id];const p=H.players[id];if(!x||!p)return;const lab=R.imp?(x.impx?"🕵️ Impostor":x.h?"Le votó":"No le votó"):R.onda?(x.ond?"📡 Dio la pista":x.ov!=null?`En el ${x.ov} %`:"Sin respuesta"):R.esc?`${x.h} ${x.h===1?"autor":"autores"}`:R.pat?(x.t<0?"💥 ¡Boom!":"😅 A salvo"):"";
+      const k=`<b class="rn">${esc(p.name)}</b><span class="rl">`;const i=h.indexOf(k);if(i<0)return;const j=h.indexOf("</span>",i+k.length);h=h.slice(0,i+k.length)+esc(lab)+h.slice(j)})}catch(e){}return h};
+const howDemo0_j5=howDemo;
+howDemo=function(m){const fin='<span class="fin" aria-hidden="true">👆</span>';
+  if(m===MIMM)return `<div class="hx" aria-hidden="true"><div class="typ">🎭 Película · 🎵 Canción</div><div class="cap">Sin hablar: los demás lo escriben</div>${fin}</div>`;
+  if(m===IMPM)return `<div class="hx" aria-hidden="true"><div class="typ">🕵️ PLAYA · PLAYA · ???</div><div class="cap">Una palabra cada uno y a votar</div>${fin}</div>`;
+  if(m===ONDM)return `<div class="hx" aria-hidden="true"><div class="typ">❄️ Frío ◀──●── ▶ Caliente 🔥</div><div class="cap">Cuanto más cerca, más puntos</div>${fin}</div>`;
+  if(m===ESCM)return `<div class="hx" aria-hidden="true"><div class="typ">✍️ «Me compraría una isla»</div><div class="cap">¿Quién lo ha escrito?</div>${fin}</div>`;
+  if(m===PATM)return `<div class="hx" aria-hidden="true"><div class="typ">💣 Frutas: pera → kiwi → …</div><div class="cap">¡Que no te explote!</div>${fin}</div>`;
+  return howDemo0_j5.apply(this,arguments)};
+
+/* ---------------- Móvil ---------------- */
+const onPriv0_j5=onPriv;
+onPriv=function(m){try{const s=J.state;
+  if(m&&m.t==="dibw"&&m.mt){if(s&&s.phase==="q"&&s.card&&m.g===s.g&&m.r===s.r){const d=draft();d.mc=m.mc;d.ar=m.ar||""}}
+  if(m&&["impw","ondw","patno"].includes(m.t)){if(!s||s.phase!=="q"||!s.card||m.g!==s.g||m.r!==s.r)return;const d=draft();
+    if(m.t==="impw"){d.imp=m.imp?1:0;d.iw=m.w||"";d.cat=m.cat||"";d.got=1}
+    if(m.t==="ondw"){d.ov=m.v;d.got=1}
+    if(m.t==="patno"){d.pmsg=`✗ «${m.w}» ${m.why}`;vib(120);const f=document.getElementById("patmsg");if(f){f.textContent=d.pmsg;f.className="dibmsg no"}saveDrafts();return}
+    saveDrafts();clearInterval(J.tick);renderChallenge(s);return}}catch(e){console.error(e)}
+  return onPriv0_j5.apply(this,arguments)};
+const dibUI0_j5=dibUI;
+dibUI=function(s){const R=s&&s.card;if(!R||!R.mim)return dibUI0_j5.apply(this,arguments);const d=draft();const me=R.dibBy===J.pid;const tar=R.mim==="t";
+  if(!me||d.fin){const r=dibUI0_j5.apply(this,arguments);if(!me&&!d.fin){const pins=document.querySelector(".pin .pins");if(pins)pins.textContent=tar?`🎵 ${R.dibName||""} tararea una canción. ¿Cuál es? Escríbela y pulsa «Probar» (todas las veces que quieras).`:`🎭 ${R.dibName||""} hace mímica (${R.mimCat||""}). ¿Qué es? Escríbelo y pulsa «Probar» (todas las veces que quieras).`;
+    const v=document.querySelector("#body .dibpad.view")||document.querySelector("#body > p.muted");if(v)v.outerHTML=`<p class="muted" style="margin:0;font-weight:800">${tar?"👂 Escucha":"👀 Mira"} a ${esc(R.dibName||"")}${J.lejos?" (si jugáis a distancia, por videollamada)":""}</p>`}return r}
+  const b=document.getElementById("body");if(!b)return;nueHide(["trP","trU","send","dob","trS"]);const tr=document.querySelector(".trucos");if(tr)tr.style.display="none";
+  const pins=document.querySelector(".pin .pins");if(pins)pins.textContent=tar?"🎵 ¡Te toca tararear! Sin decir ninguna palabra de la letra: solo «na-na-na».":"🎭 ¡Te toca hacer mímica! Sin hablar ni hacer ruidos, y sin señalar cosas que haya en la habitación.";
+  if(!d.word){b.innerHTML=`<p class="big" style="text-align:center">${tar?"🎵":"🎭"}</p><p style="text-align:center;font-weight:900">Recibiendo tu secreto…</p>`;try{pubE(J.c,J.code,"/j/"+J.pid,JSON.stringify({t:"dibq",g:s.g,r:s.r,tok:J.tok}),{qos:1})}catch(e){}return}
+  b.innerHTML=`<div class="prohw"><p style="margin:0;font-weight:800">${tar?"Tararea esta canción:":"Haz con mímica:"}</p><div class="prohword">${esc(d.word.toUpperCase())}</div>
+    ${tar?(d.ar?`<p style="margin:0;font-weight:800">de ${esc(d.ar)}</p>`:""):(d.mc?`<p style="margin:0"><span class="j5cat">${esc(d.mc)}</span></p>`:"")}
+    <p class="muted" style="margin:0">${tar?"Si no te la sabes, pide otra.":"Puedes decir con los dedos cuántas palabras son y cuál estás haciendo."}</p>
+    ${d.sk?"":'<button type="button" class="linkbtn" id="dibo">🔄 Otra (solo una vez)</button>'}</div>`;
+  const ob=document.getElementById("dibo");if(ob)ob.onclick=e=>{e.stopPropagation();ob.disabled=true;try{pubE(J.c,J.code,"/j/"+J.pid,JSON.stringify({t:"dibq",x:1,g:s.g,r:s.r,tok:J.tok}),{qos:1})}catch(x){}}};
+const renderChallenge0_j5=renderChallenge;
+renderChallenge=function(s){const r=renderChallenge0_j5.apply(this,arguments);try{const R=s&&s.card;
+  if(j5Mine(R)&&document.querySelector(".pin")){if(R.imp)impUI(s);else if(R.onda)ondUI(s);else if(R.esc)escUI(s);else if(R.pat)patUI(s)}}catch(e){console.error(e)}return r};
+function j5dob(t){const dq=document.querySelector("#dob small");if(dq)dq.textContent=t}
+function j5ask(s,t){try{pubE(J.c,J.code,"/j/"+J.pid,JSON.stringify({t,g:s.g,r:s.r,tok:J.tok}),{qos:1})}catch(e){}}
+function impUI(s){const R=s.card;const d=draft();if(!d.got)j5ask(s,"impq");
+  if(d.fin){const v=d.a[0];nueFinMsg(Number.isInteger(v)&&v>=0?`🗳️ Has votado a ${R.rows[0].opts[v]||""}`:"✓ ¡Enviado!",d.imp?(d.a[1]?`Tu intento con la palabra: «${esc(d.a[1])}»`:"🕵️ ¡Que no te pillen!"):"¿Le habréis pillado?");return}
+  nueHide(["trP","trU","trS"]);j5dob(d.imp?"Si no te pillan, vale el doble; si te pillan, −2.":"Si votas al impostor, vale el doble; si no, −2.");
+  const b=document.getElementById("body");if(!b)return;if(d.a.length<2)d.a[1]="";
+  const me=R.ids.indexOf(J.pid);if(me>=0){const x=b.querySelector(`.copt[data-k="${me}"]`);if(x)x.style.display="none"}
+  const o=b.querySelector(".copts");if(o)o.classList.add("vs2");const q=b.querySelector(".q .t");if(q)q.textContent="Vota: ¿quién es el impostor?";
+  b.insertAdjacentHTML("afterbegin",d.got?(d.imp?`<div class="prohw"><p class="big" style="margin:0">🕵️</p><div class="prohword">¡ERES EL IMPOSTOR!</div><p style="margin:0"><span class="j5cat">Categoría: ${esc(d.cat)}</span></p><p class="muted" style="margin:0">No sabes la palabra: escucha a los demás y di algo que encaje sin que te pillen.</p></div>`
+    :`<div class="prohw"><p style="margin:0;font-weight:800">Tu palabra secreta:</p><div class="prohword">${esc(String(d.iw).toUpperCase())}</div><p style="margin:0"><span class="j5cat">${esc(d.cat)}</span></p><p class="muted" style="margin:0">Di en voz alta UNA palabra relacionada, sin ponérselo fácil al impostor.</p></div>`)
+    :'<p style="text-align:center;font-weight:900">Recibiendo tu palabra secreta…</p>');
+  if(d.imp){b.insertAdjacentHTML("beforeend",`<label class="q" for="impg" style="font-weight:800">🎯 ¿Sabes ya la palabra secreta? Escríbela (+3 si aciertas; solo cuenta lo que envíes)</label><input class="ain" id="impg" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" placeholder="Opcional" value="${esc(d.a[1]||"")}">`);
+    const g=document.getElementById("impg");g.addEventListener("input",e=>{e.stopPropagation();d.a[1]=g.value.slice(0,40);saveDrafts();clearTimeout(J.deb);J.deb=setTimeout(()=>sendAns(false),500)})}
+  const sb=document.getElementById("send");if(sb)sb.textContent="Votar"}
+function ondUI(s){const R=s.card;const d=draft();const me=R.by===J.pid;
+  if(me){if(!d.got)j5ask(s,"ondq");nueHide(["trP","trU","send","dob","trS"]);const tr=document.querySelector(".trucos");if(tr)tr.style.display="none";
+    const pins=document.querySelector(".pin .pins");if(pins)pins.textContent="📡 ¡Das tú la pista! Di en voz alta UNA cosa que creas que está en ese punto de la escala (sin números).";
+    const b=document.getElementById("body");if(!b)return;
+    b.innerHTML=d.got?`<div class="ondw"><div class="ondlab"><span>◀ ${esc(R.izq)}</span><span>${esc(R.der)} ▶</span></div><div class="ondbar"><span class="zone" style="left:${Math.max(0,d.ov-12)}%;right:${Math.max(0,100-d.ov-12)}%"></span><span class="zone z4" style="left:${Math.max(0,d.ov-5)}%;right:${Math.max(0,100-d.ov-5)}%"></span><span class="tg" style="left:${d.ov}%"></span></div></div>
+      <p class="ondval">Tu punto: ${d.ov} de 100</p><p class="muted" style="margin:0">Ganas la media de lo que saquen los demás: ¡que se entienda!</p>`:'<p style="text-align:center;font-weight:900">Recibiendo tu punto secreto…</p>';return}
+  if(d.fin){const v=d.a[0];nueFinMsg(typeof v==="number"?`✓ ¡Enviado! Lo has puesto en el ${Math.round(v)}`:"✓ ¡Enviado!","Mira la pantalla grande.");return}
+  nueHide(["trP","trU"]);j5dob("Si te acercas mucho (3 o 4 puntos), vale el doble; si no, −2.");const b=document.getElementById("body");if(!b)return;
+  const v0=typeof d.a[0]==="number"?d.a[0]:50;
+  b.innerHTML=`<div class="ondw"><div class="ondlab"><span>◀ ${esc(R.izq)}</span><span>${esc(R.der)} ▶</span></div><input type="range" class="ondsl" id="ondsl" min="0" max="100" step="1" value="${v0}"></div>
+    <p class="ondval" id="ondv">${typeof d.a[0]==="number"?`${v0}`:"Mueve el deslizador"}</p><p class="muted" style="margin:0">Escucha la pista de ${esc(R.byName||"")} y pon el punto donde creas que está.</p>`;
+  const sl=document.getElementById("ondsl");const upd=()=>{d.a[0]=+sl.value;document.getElementById("ondv").textContent=sl.value;const sb=document.getElementById("send");if(sb)sb.textContent=`Enviar: ${sl.value}`;saveDrafts();clearTimeout(J.deb);J.deb=setTimeout(()=>sendAns(false),400)};
+  sl.addEventListener("input",e=>{e.stopPropagation();upd()});sl.addEventListener("change",e=>e.stopPropagation());
+  const sb=document.getElementById("send");if(sb)sb.textContent=typeof d.a[0]==="number"?`Enviar: ${v0}`:"Enviar"}
+function escUI(s){const R=s.card;const d=draft();const k=s.g+"|"+s.r;J.escMine=J.escMine||{};nueHide(["trP","trU","trS"]);
+  if(R.st==="v"){if(d.fin){nueFinMsg("🗳️ ¡Votos enviados!","¿Habrás acertado quién escribió cada una?");return}
+    j5dob("Si aciertas al menos un autor, vale el doble; si no, −2.");const b=document.getElementById("body");if(!b)return;
+    const mine=String(J.escMine[k]||"").replace(/\s+/g," ").trim().slice(0,40);const me=R.ids.indexOf(J.pid);
+    b.querySelectorAll(".prow").forEach((row,i)=>{if(mine&&R.rows[i]&&R.rows[i].q===mine&&!b.querySelector(".prow.mine")){row.classList.add("mine");row.style.display="none";d.a[i]=-1}
+      if(me>=0){const x=row.querySelector(`.copt[data-k="${me}"]`);if(x)x.style.display="none"}const q=row.querySelector(".q .t");if(q)q.innerHTML=`«${esc(R.rows[i].q)}»`});
+    const sb=document.getElementById("send");if(sb)sb.textContent="Votar";return}
+  if(d.fin){nueFinMsg(`✓ ¡Enviado! «${esc(String(d.a[0]||""))}»`,"Ahora toca adivinar quién ha escrito cada respuesta.");return}
+  j5dob("La votación de después decide: si aciertas al menos un autor, vale el doble.");const b=document.getElementById("body");if(!b)return;
+  b.querySelectorAll(".letras").forEach(x=>x.style.display="none");
+  b.querySelectorAll("input.ain").forEach(x=>{x.placeholder="Tu respuesta (que no la vea nadie)";x.setAttribute("autocapitalize","sentences");x.addEventListener("input",()=>{J.escMine[k]=x.value})});
+  if(d.a[0])J.escMine[k]=d.a[0];const q=b.querySelector(".q .t");if(q)q.classList.add("pulqm")}
+function patUI(s){const R=s.card;const d=draft();const me=R.patBy===J.pid;const pc=document.querySelector(".pcard");if(pc)pc.classList.add("ppat");
+  nueHide(["trP","trU","trS","send","dob"]);const tr=document.querySelector(".trucos");if(tr)tr.style.display="none";
+  const pins=document.querySelector(".pin .pins");const b=document.getElementById("body");if(!b)return;
+  if(pins)pins.textContent=`💣 ${R.rows[0].q}. Explota entre los ${J5.PAT_MIN} y los ${J5.PAT_MAX} segundos: a quien la tenga, −3.`;
+  const used=`<div class="j4chips">${(R.patUsed||[]).slice(-12).map(w=>`<span>${esc(w)}</span>`).join("")}</div>`;
+  if(!me){b.innerHTML=`<div class="prohw"><p class="big" style="margin:0">😅</p><p style="margin:0;font-weight:900;font-size:1.2em">La bomba la tiene ${esc(R.patName||"")}</p><p class="muted" style="margin:0">Ve pensando qué dirás si te llega: ${esc(R.rows[0].q)}</p>${used}</div>`;return}
+  b.innerHTML=`<div class="prohw"><span class="patbomb">💣</span><p style="margin:0;font-weight:900;font-size:1.25em">¡TIENES LA BOMBA!</p><p style="margin:0;font-weight:800">${esc(R.rows[0].q)}: escribe uno que no haya salido</p></div>
+    <form id="patf" class="row" style="flex-wrap:nowrap;gap:8px"><input class="ain" id="patin" type="text" autocomplete="off" autocapitalize="sentences" spellcheck="false" maxlength="30" placeholder="Escribe y pasa" style="flex:1"><button class="btn pink" type="submit">💣 Pasar</button></form>
+    <p class="dibmsg ${d.pmsg?"no":""}" id="patmsg">${esc(d.pmsg||"")}</p>${used}`;
+  const inp=document.getElementById("patin");inp.addEventListener("input",e=>e.stopPropagation());setTimeout(()=>{try{inp.focus()}catch(e){}},50);
+  document.getElementById("patf").onsubmit=e=>{e.preventDefault();e.stopPropagation();const w=inp.value.trim().slice(0,30);if(!w)return;inp.value="";d.pmsg="";
+    const m=document.getElementById("patmsg");if(m){m.textContent="Comprobando…";m.className="dibmsg"}
+    try{pubE(J.c,J.code,"/j/"+J.pid,JSON.stringify({t:"pat",w,g:s.g,r:s.r,tok:J.tok}),{qos:1})}catch(x){}}}
+// la bomba cambia de manos: se repinta el móvil (y vibra a quien le llega)
+const onState0_j5=onState;
+onState=function(){try{const s=J.state;if(s&&s.phase==="q"&&s.card&&s.card.pat){const k=roundKey(s)+"|"+s.card.patBy+"|"+(s.card.patUsed||[]).length;
+    if(J.patK!==k){J.patK=k;J.view="";if(s.card.patBy===J.pid){vib([200,80,200]);try{SND.alert()}catch(e){}}const d=draft();d.pmsg=""}}}catch(e){}
+  return onState0_j5.apply(this,arguments)};
+// en la Patata caliente el móvil no envía nada solo al acabar el tiempo
+const sendAns0_j5=sendAns;
+sendAns=function(fin){const s=J.state;if(s&&s.card&&s.card.pat)return;return sendAns0_j5.apply(this,arguments)};
+const renderCorrection0_j5=renderCorrection;
+renderCorrection=function(s){const r=renderCorrection0_j5.apply(this,arguments);try{const R=s&&s.card;const S=s.sol;const x=(s.res||{})[J.pid];if(!R||!S)return r;
+  const big=document.querySelector(".pin > p.big");const c=document.querySelector(".corr");
+  const setBig=(ok,t)=>{if(big&&x&&!x.sk){big.className="big "+(ok?"res-ok":"res-bad");big.textContent=t}};
+  if(R.mim){if(big&&x&&x.dib)big.textContent=`${R.mim==="t"?"🎵":"🎭"} Tu actuación: ${x.t} puntos`;return r}
+  if(!j5Mine(R))return r;const nm=id=>{const p=s.players.find(q=>q[0]===id);return p?p[1]:""};
+  if(R.imp){setBig(x&&x.t>0,x?(x.impx?(S.caught?"🕵️ ¡Te han pillado!":"🕵️ ¡Te has escapado!"):x.t>0?"🕵️ ¡Le habéis pillado!":x.h?"🕵️ Le votaste, pero se escapó":"🕵️ No era ese"):"");
+    if(c)c.innerHTML=`<div><span class="mark y">🕵️</span><span class="t">El impostor era <b>${esc(nm(S.imp))}</b></span></div><div><span class="mark y">🔑</span><span class="t">La palabra era <b>${esc(S.w[0].toUpperCase())}</b></span></div>`}
+  if(R.onda){setBig(x&&x.t>0,x?(x.ond?`📡 Tu pista: ${x.t} puntos`:x.ov!=null?`📡 Pusiste ${x.ov} y era ${S.v[0]}`:"📡 Sin respuesta"):"");
+    if(c)c.innerHTML=`<div><span class="mark y">🎯</span><span class="t">El punto estaba en el <b>${S.v[0]}</b> (de «${esc(R.izq)}» a «${esc(R.der)}»)</span></div>`}
+  if(R.esc){setBig(x&&x.t>0,x?(R.st==="v"?`✍️ Has acertado ${x.h} ${x.h===1?"autor":"autores"}`:"✍️ No hubo votación"):"");
+    if(c&&R.st==="v")c.innerHTML=R.rows.map((row,i)=>`<div><span class="mark y">✍️</span><span class="t">«${esc(row.q)}» → <b>${esc(nm(R.ids[S.auth[i]]))}</b></span></div>`).join("")}
+  if(R.pat){setBig(x&&x.t>=0,x?(x.t<0?"💥 ¡Te ha explotado!":"😅 ¡Te has librado!"):"");
+    if(c)c.innerHTML=`<div><span class="mark n">💥</span><span class="t">Explotó en manos de <b>${esc(nm(S.loser))}</b> · salieron ${(S.used||[]).length}</span></div>`}
+}catch(e){console.error(e)}return r};
+/*/J5_JS*/
 /* ================= Arranque ================= */
 const SALA=(P.get("sala")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,5);
 if(typeof mqtt==="undefined"){app.innerHTML='<p class="err" style="padding:20px">No se ha podido cargar el juego. Recarga la página.</p>'}
