@@ -12,6 +12,7 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#140a35">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Cerebritos">
 <style>/*T3*/
 @font-face {
   font-family: 'Baloo 2';
@@ -6382,6 +6383,61 @@ startGame=function(){const r=startGame0_grp.apply(this,arguments);try{if(!H.card
   pub()}catch(e){console.error(e)}return r};
 ["grpN","grpOnly"].forEach(k=>{if(!HKEYS.includes(k))HKEYS.push(k)});
 /*/GRP_JS*/
+/*TAB_JS*/
+// ---- 7 dic: tablet como pantalla principal (iPad / Android) ----
+// Solo cambia algo cuando la pantalla es táctil (sin ratón). En ordenador y tele todo sigue igual.
+const TAB={on:false,fl:null,lock:null};
+document.head.insertAdjacentHTML("beforeend",`<style>
+body.tch .hmb{opacity:.8}
+body.tch .hmp kbd{display:none}
+body.tch .chipbtn{min-height:42px}
+body.tch .kick{min-width:34px;min-height:34px;opacity:.85}
+.tabnx{position:fixed;right:14px;bottom:56px;z-index:58;display:none;align-items:center;gap:8px;min-height:60px;padding:0 26px;border:0;border-radius:999px;
+  background:linear-gradient(180deg,#ffd86b,#ffb800);color:#1d1240;font-family:var(--display);font-weight:900;font-size:1.2rem;box-shadow:0 8px 26px rgba(0,0,0,.45),0 0 0 3px rgba(255,255,255,.25);touch-action:manipulation;cursor:pointer}
+body:not(.tv) .tabnx,body.chyoff .tabnx{bottom:16px}
+.tabnx.on{display:flex;animation:tabnxin .3s ease-out}
+@keyframes tabnxin{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+body.paused .tabnx{display:none}
+</style>`);
+// pantalla siempre encendida: si el sistema suelta el bloqueo (al cambiar de app, etc.) se vuelve a pedir al tocar la pantalla
+keepAwake=function(){try{if(!navigator.wakeLock||(TAB.lock&&!TAB.lock.released))return;navigator.wakeLock.request("screen").then(l=>{TAB.lock=l;l.addEventListener("release",()=>{TAB.lock=null})}).catch(()=>{})}catch(e){}};
+document.addEventListener("pointerdown",()=>{if(!SALA&&H.code)keepAwake()},true);
+// pantalla completa también en Safari del iPad (versiones antiguas usan el prefijo webkit)
+const tabFsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const tabFsOk=()=>{const d=document.documentElement;return !!(d.requestFullscreen||d.webkitRequestFullscreen)};
+fullScr=function(){try{const d=document.documentElement;
+  if(tabFsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}
+  else if(d.requestFullscreen){const p=d.requestFullscreen();p&&p.catch&&p.catch(()=>tabFsTip())}
+  else if(d.webkitRequestFullscreen)d.webkitRequestFullscreen();
+  else tabFsTip()}catch(e){tabFsTip()}setTimeout(renderMenu,300)};
+function tabFsTip(){const m=document.getElementById("hmenu");if(!m||m.hidden)return;const h=m.querySelector(".hint");if(h)h.textContent="Este navegador no deja poner la pantalla completa. Truco: Compartir → «Añadir a pantalla de inicio» y abre el juego desde ese icono."}
+const renderMenu0_tab=renderMenu;
+renderMenu=function(){const r=renderMenu0_tab.apply(this,arguments);const m=document.getElementById("hmenu");if(!m||m.hidden)return r;
+  const fb=m.querySelector('[data-act="full"]');if(fb&&document.webkitFullscreenElement&&!document.fullscreenElement)fb.firstChild.textContent="🗗 Salir de pantalla completa";
+  if(TAB.on){m.querySelectorAll(".hint").forEach(h=>{h.innerHTML=h.innerHTML.replace(/\s*Teclas:.*$/s,"")})}
+  return r};
+// el selector «Quién pasa de pantalla» habla de «esta pantalla» en una tablet
+const ctlBox0_tab=ctlBox;
+ctlBox=function(){const h=ctlBox0_tab.apply(this,arguments);return TAB.on?h.replace("💻 Este ordenador","📲 Esta pantalla"):h};
+// rótulo de abajo: se recoloca cuando la página crece después de pintarse (soluciones, mapas, fotos)
+if(window.ResizeObserver){let rq=0;new ResizeObserver(()=>{if(rq)return;rq=requestAnimationFrame(()=>{rq=0;if(!SALA&&H.phase&&H.phase!=="lobby")chyFit()})}).observe(document.body)}
+// botón «Siguiente» flotante: en vertical la página es más larga que la pantalla y el botón se queda abajo del todo
+function tabNx(){if(SALA||!TAB.on)return;let f=TAB.fl;
+  if(!f){f=TAB.fl=document.createElement("button");f.type="button";f.className="tabnx";f.id="tabnx";
+    f.onclick=()=>{const b=document.querySelector("[data-next]");if(b&&!b.disabled)b.click();f.classList.remove("on")};document.body.appendChild(f)}
+  const b=document.querySelector("[data-next]"),mo=document.getElementById("hmenu");
+  let show=false;if(b&&!b.disabled&&H.code&&(!mo||mo.hidden)&&b.offsetParent){const q=b.getBoundingClientRect(),ch=document.getElementById("chy");
+    const lim=innerHeight-(document.body.classList.contains("tv")&&!document.body.classList.contains("chyoff")&&ch?ch.offsetHeight:0);
+    show=q.bottom>lim-4||q.bottom<=0;
+    if(show){const t=(b.textContent||"").replace(/\s+/g," ").trim();const lab=(t.length>26?t.slice(0,24)+"…":t)||"Siguiente";if(f.textContent!==lab+" ▶")f.textContent=lab.replace(/\s*▶\s*$/,"")+" ▶"}}
+  f.classList.toggle("on",show)}
+// SALA se define en «Arranque», así que esto va justo después
+setTimeout(()=>{if(SALA)return;
+  TAB.on=matchMedia("(hover:none) and (pointer:coarse)").matches||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
+  // iPhone/iPad: que la música y los efectos suenen aunque el interruptor de silencio esté puesto
+  try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+  if(TAB.on){document.body.classList.add("tch");setInterval(tabNx,400);addEventListener("scroll",tabNx,{passive:true})}},0);
+/*/TAB_JS*/
 /* ================= Arranque ================= */
 const SALA=(P.get("sala")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,5);
 if(typeof mqtt==="undefined"){app.innerHTML='<p class="err" style="padding:20px">No se ha podido cargar el juego. Recarga la página.</p>'}
