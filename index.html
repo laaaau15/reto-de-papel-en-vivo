@@ -3402,15 +3402,15 @@ const GRACIA=2500;
 const CATS=[["geo","🌍","Geografía"],["mapas","🗺️","Mapas y banderas"],["imagen","🖼️","Adivina la imagen"],["historia","🏛️","Historia"],["espana","🇪🇸","Historia de España"],["ciencia","🔬","Ciencia y cuerpo humano"],["mates","🧮","Matemáticas"],
  ["inventos","💡","Inventos"],["naturaleza","🐾","Naturaleza y animales"],["comida","🍲","Gastronomía"],["arte","🎨","Arte y literatura"],["mito","🐉","Mitología y cuentos"],
  ["cine","🎬","Cine"],["series","📺","Series"],["musica","🎵","Música"],["kpop","💜","K-pop"],["futbol","⚽","Fútbol"],["deportes","🏅","Deportes y récords"],
- ["cotilleos","💅","Cotilleos y famosos"],["videojuegos","🎮","Videojuegos"],["redes","📱","Internet y redes"],["marcas","🏷️","Marcas y logos"],["logos","🔎","Logo borroso"],["banderas","🚩","Banderas borrosas"],["precios","💶","¿Cuánto cuesta?"],["sintonias","📺","Adivina la sintonía"],
+ ["cotilleos","💅","Cotilleos y famosos"],["videojuegos","🎮","Videojuegos"],["redes","📱","Internet y redes"],["marcas","🏷️","Marcas y logos"],["logos","🔎","Logo borroso"],["banderas","🚩","Banderas borrosas"],["precios","💶","¿Cuánto cuesta?"],["sintonias","📺","Adivina la sintonía"],["famosos","🕵️","¿Quién es?"],
  ["lenguaje","🔤","Palabras y lenguaje"],["curiosos","🤓","Datos curiosos"],["disney","🏰","Disney y animación"],["sagas","⚡","Harry Potter y sagas"],["anime","🍥","Anime y manga"],["tiktok","🤳","TikTok y memes"],["noventas","📼","Años 90 y 2000"],["moda","👗","Moda y belleza"],["bebidas","🍹","Bebidas y cócteles"],["tecno","💻","Tecnología"],["viajes","✈️","Viajes y monumentos"],["oficios","👷","Trabajo y profesiones"],["mascotas","🐶","Mascotas"],["dichos","💬","Dichos y expresiones"],["variado","🎲","Retos variados"],["cancion","🎵","Adivina la canción"],["escena","🎬","Adivina la peli o serie"],["retos","🧩","Retos y juegos de grupo"]];
 const PACKS=[["todo","🌈 Todas",CATS.filter(c=>c[0]!=="fam").map(c=>c[0])],
- ["friki","🤩 Friki y ocio",["cine","series","musica","kpop","futbol","deportes","cotilleos","videojuegos","redes","disney","sagas","anime","tiktok","noventas","moda","bebidas","cancion","escena","sintonias"]],
+ ["friki","🤩 Friki y ocio",["cine","series","musica","kpop","futbol","deportes","cotilleos","videojuegos","redes","disney","sagas","anime","tiktok","noventas","moda","bebidas","cancion","escena","sintonias","famosos"]],
  ["cultura","🎓 Cultura general",["geo","mapas","banderas","imagen","historia","espana","ciencia","mates","inventos","naturaleza","comida","arte","mito","tecno","viajes","oficios","mascotas","variado"]],
  ["palabras","🔤 Palabras y curiosidades",["lenguaje","curiosos","marcas","logos","precios","dichos","variado"]],
  ["pantallas","🎬 Cine y series",["cine","series","disney","sagas","anime","escena","sintonias"]],
  ["adivina","🎧 Adivina canciones y pelis",["cancion","escena","sintonias"]],
- ["musica","🎤 Música y famosos",["musica","kpop","cotilleos","tiktok","redes","cancion"]],
+ ["musica","🎤 Música y famosos",["musica","kpop","cotilleos","tiktok","redes","cancion","famosos"]],
  ["deporte","⚽ Deportes",["futbol","deportes"]],
  ["mundo","🌍 Viajar por el mundo",["geo","mapas","banderas","viajes","comida","bebidas"]],
  ["pasado","🏛️ Historia y arte",["historia","espana","arte","mito"]],
@@ -4707,7 +4707,7 @@ function endBind(){
 
 /* ================= Jugador (móvil) ================= */
 const J={};
-const GAMEV=11; // tanda 3: súbelo cuando cambie lo que se envían la pantalla y los móviles
+const GAMEV=12; // tanda 3: súbelo cuando cambie lo que se envían la pantalla y los móviles
 function rxBar(){return `<div class="rxbar"><p>📣 Reacciona en la pantalla grande:</p>${REACS.map(([e,t],i)=>`<button type="button" class="rxb" data-rx="${i}" aria-label="${t}">${e}<small>${t}</small></button>`).join("")}</div>`}
 document.addEventListener("click",e=>{const b=e.target.closest(".rxb");if(!b||!J.c)return;const now=Date.now();if(now-(J.lastRx||0)<700)return;J.lastRx=now;
   try{pubE(J.c,J.code,"/j/"+J.pid,JSON.stringify({t:"rx",e:+b.dataset.rx,tok:J.tok}),{qos:0})}catch(x){}b.classList.add("hit");setTimeout(()=>b.classList.remove("hit"),250);vib(15)});
@@ -7493,12 +7493,13 @@ renderCorrection=function(s){const r=renderCorrection0_j5.apply(this,arguments);
      principio). Puntos 6, 5, 4, 3, 2 y 1 al final. Tocar = enviar.
    · ¿Cuánto cuesta?: se escribe el precio en euros. Puntos según lo cerca que te quedes y +2 al que más se acerque. */
 const LBI={SEG:[1,2,4,8,15],GAP:2.5,HEARD:["1 s","2 s","4 s","8 s","15 s","al final"],
-  NAME:{logo:"Logo borroso",flag:"Bandera borrosa"},CRED:{logo:"Logo: Simple Icons (CC0)",flag:"Bandera: Wikimedia Commons (dominio público)"},last:null};
+  NAME:{logo:"Logo borroso",flag:"Bandera borrosa",foto:"¿Quién es?"},CRED:{logo:"Logo: Simple Icons (CC0)",flag:"Bandera: Wikimedia Commons (dominio público)"},last:null};
 LBI.DUR=LBI.SEG.reduce((a,b)=>a+b,0)+LBI.GAP*(LBI.SEG.length-1); // 40 s (+3 de PG.DUR_SONG = 43)
-EICON["Logo borroso"]="🏷️";EICON["Bandera borrosa"]="🚩";EICON["Adivina la sintonía"]="📺";EICON["¿Cuánto cuesta?"]="💶";
-for(const m of ["Logo borroso","Bandera borrosa","Adivina la sintonía","¿Cuánto cuesta?"])ICON[m]=`<span class="eic" aria-hidden="true">${EICON[m]}</span>`;
-MECDESC["Logo borroso"]="El logo se va aclarando";MECDESC["Bandera borrosa"]="La bandera se va aclarando";MECDESC["Adivina la sintonía"]="La música de una serie o peli, poco a poco";MECDESC["¿Cuánto cuesta?"]="Acierta el precio";
+EICON["Logo borroso"]="🏷️";EICON["¿Quién es?"]="🕵️";EICON["Bandera borrosa"]="🚩";EICON["Adivina la sintonía"]="📺";EICON["¿Cuánto cuesta?"]="💶";
+for(const m of ["¿Quién es?","Logo borroso","Bandera borrosa","Adivina la sintonía","¿Cuánto cuesta?"])ICON[m]=`<span class="eic" aria-hidden="true">${EICON[m]}</span>`;
+MECDESC["Logo borroso"]="El logo se va aclarando";MECDESC["¿Quién es?"]="La foto se va aclarando";MECDESC["Bandera borrosa"]="La bandera se va aclarando";MECDESC["Adivina la sintonía"]="La música de una serie o peli, poco a poco";MECDESC["¿Cuánto cuesta?"]="Acierta el precio";
 HOWTO["Logo borroso"]="Sale un logo muy borroso y con mucho zoom, y cada 2 segundos se ve un poco mejor. Toca la marca en cuanto la sepas, pero solo una vez: al principio vale 6 puntos y cada 2 segundos uno menos, hasta 1. Fallar no quita puntos.";
+HOWTO["¿Quién es?"]="Sale la foto de un famoso muy borrosa y con mucho zoom, y cada 2 segundos se ve un poco mejor. Toca quién es en cuanto lo sepas, pero solo una vez: al principio vale 6 puntos y cada 2 segundos uno menos, hasta 1. Fallar no quita puntos.";
 HOWTO["Bandera borrosa"]="Sale una bandera muy borrosa y con mucho zoom, y cada 2 segundos se ve un poco mejor. Toca la respuesta en cuanto la sepas, pero solo una vez: al principio vale 6 puntos y cada 2 segundos uno menos, hasta 1. Fallar no quita puntos.";
 HOWTO["Adivina la sintonía"]="Suena solo 1 segundo de la música de una serie o película. Luego vuelve a empezar y suenan 2 segundos, después 4, 8 y 15. Responde cuando la sepas, pero solo una vez: con 1 s ganas 6 puntos, con 2 s 5, con 4 s 4, con 8 s 3, con 15 s 2 y al final 1. Fallar no quita puntos.";
 HOWTO["¿Cuánto cuesta?"]="Escribe en el móvil cuánto crees que cuesta, en euros (puedes poner céntimos con coma). Si te quedas a un 3 % o menos: 6 puntos · a un 10 %: 5 · a un 20 %: 4 · a un 35 %: 3 · a un 50 %: 2. ¡Y quien más se acerque de la sala gana 2 más!";
@@ -7508,7 +7509,7 @@ const lbiNum=x=>{if(x==null||x==="")return null;const v=typeof x==="number"?x:pa
 
 // ---------- imágenes locales en lugar de TMDB ----------
 const tmdb0_lbi=MEDIA.tmdb;
-MEDIA.tmdb=async function(sc,n){if(sc&&sc.loc)return {k:"scene",img:sc.loc,src:"local",lbk:sc.k||"logo"};return tmdb0_lbi.apply(this,arguments)};
+MEDIA.tmdb=async function(sc,n){if(sc&&sc.loc)return {k:"scene",img:sc.loc,src:"local",lbk:sc.k||"logo",cr:sc.cr||""};return tmdb0_lbi.apply(this,arguments)};
 
 // ---------- preparar tarjetas ----------
 const prepare0_lbi=prepare;
@@ -7519,8 +7520,8 @@ prepare=function(card){
     x.S={v:card.rows.map(r=>r[1]),tol:card.rows.map(r=>Math.round(r[1]*10)/100),why:card.rows.map(r=>r[3]||"")};return x}
   const x=prepare0_lbi.apply(this,arguments);if(!x||!x.R||!card)return x;const R=x.R;
   if(card.scene&&card.scene.loc){R.lbk=card.scene.k||"logo";
-    if(!R.prog){R.prog=1;R.zo=[25+Math.floor(Math.random()*51),25+Math.floor(Math.random()*51)]}
-    R.ins=R.lbk==="flag"?"La bandera se va aclarando. ¡Toca la respuesta en cuanto la sepas! Solo vale una.":"El logo se va aclarando. ¡Toca la marca en cuanto la sepas! Solo vale una."}
+    if(!R.prog)R.prog=1;R.zo=R.lbk==="foto"?[40+Math.floor(Math.random()*21),20+Math.floor(Math.random()*21)]:[25+Math.floor(Math.random()*51),25+Math.floor(Math.random()*51)];
+    R.ins=R.lbk==="foto"?"La foto se va aclarando. ¿Quién es? ¡Toca la respuesta en cuanto lo sepas! Solo vale una.":R.lbk==="flag"?"La bandera se va aclarando. ¡Toca la respuesta en cuanto la sepas! Solo vale una.":"El logo se va aclarando. ¡Toca la marca en cuanto la sepas! Solo vale una."}
   else if(card.song&&card.sint&&R.rows&&R.rows.length===1&&!R.medley){
     R.prog=1;R.intro=1;R.ins="Suena 1 s, luego 2, 4, 8 y 15 s (siempre desde el principio). ¿De qué serie o peli es? ¡Toca la respuesta en cuanto la sepas! Solo vale una."}
   return x};
@@ -7543,7 +7544,7 @@ howKeys=function(){const k=howKeys0_lbi();const R=H.cards&&H.cards[H.ri]&&H.card
   if(!(H.howSeen||[]).includes(nm))out.push(nm);return out};
 const howDemo0_lbi=howDemo;
 howDemo=function(m){
-  if(m==="Logo borroso"||m==="Bandera borrosa")return howDemo0_lbi("Escena borrosa").replace("Borrosa → clara",m==="Logo borroso"?"🏷️ Logo borroso → claro":"🚩 Bandera borrosa → clara");
+  if(m==="Logo borroso"||m==="Bandera borrosa"||m==="¿Quién es?")return howDemo0_lbi("Escena borrosa").replace("Borrosa → clara",m==="Logo borroso"?"🏷️ Logo borroso → claro":m==="¿Quién es?"?"🕵️ Foto borrosa → clara":"🚩 Bandera borrosa → clara");
   if(m==="Adivina la sintonía")return `<div class="hx" aria-hidden="true"><div class="hq">📺 1 s · 🔁 2 s · 🔁 4 s · 🔁 8 s · 🔁 15 s</div><div class="ho">${LBI.HEARD.map((h,i)=>`<div class="o${i===0?" hit":""}">${6-i} ${i===5?"punto":"puntos"} · ${h}</div>`).join("")}</div><div class="cap">Cuanto antes aciertes, más puntos</div></div>`;
   if(m==="¿Cuánto cuesta?")return `<div class="hx" aria-hidden="true"><div class="hq">💶 Un café con leche en un bar</div><div class="ho"><div class="o hit">1,80 € → ¡clavado! 6 puntos</div><div class="o">2 € → 5 puntos</div><div class="o">2,50 € → 3 puntos</div><div class="o">5 € → 0</div></div><div class="cap">Quien más se acerque, +2</div></div>`;
   return howDemo0_lbi.apply(this,arguments)};
@@ -7551,10 +7552,10 @@ howDemo=function(m){
 // ---------- logos y banderas: sin créditos de TMDB ----------
 const mediaQ0_lbi=mediaQ;
 mediaQ=function(R){const h=mediaQ0_lbi.apply(this,arguments);if(!R||!R.lbk)return h;
-  return h.replace(/<span class="credit">Imagen: TMDB<\/span>/,"").replace(/alt="Escena misteriosa"/,`alt="${R.lbk==="flag"?"Bandera":"Logo"} misterioso"`)};
+  return h.replace(/<span class="credit">Imagen: TMDB<\/span>/,"").replace(/alt="Escena misteriosa"/,`alt="${R.lbk==="flag"?"Bandera":R.lbk==="foto"?"Foto":"Logo"} misteriosa"`)};
 const mediaSol0_lbi=mediaSol;
 mediaSol=function(R){if(!R||!R.lbk)return mediaSol0_lbi.apply(this,arguments);const m=MEDIA.c[R.n];if(!m||!m.ok)return"";
-  return `<div class="medsol scene"><img src="${esc(m.img)}" alt=""><div><small>${esc(LBI.CRED[R.lbk]||"")}</small></div></div>`};
+  return `<div class="medsol scene"><img src="${esc(m.img)}" alt=""><div><small>${esc(m.cr||LBI.CRED[R.lbk]||"")}</small></div></div>`};
 
 // ---------- Adivina la sintonía ----------
 function introSong(t){let tt=0;
