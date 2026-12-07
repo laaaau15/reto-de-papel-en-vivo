@@ -3402,7 +3402,7 @@ const CATS=[["geo","🌍","Geografía"],["mapas","🗺️","Mapas y banderas"],[
  ["inventos","💡","Inventos"],["naturaleza","🐾","Naturaleza y animales"],["comida","🍲","Gastronomía"],["arte","🎨","Arte y literatura"],["mito","🐉","Mitología y cuentos"],
  ["cine","🎬","Cine"],["series","📺","Series"],["musica","🎵","Música"],["kpop","💜","K-pop"],["futbol","⚽","Fútbol"],["deportes","🏅","Deportes y récords"],
  ["cotilleos","💅","Cotilleos y famosos"],["videojuegos","🎮","Videojuegos"],["redes","📱","Internet y redes"],["marcas","🏷️","Marcas y logos"],
- ["lenguaje","🔤","Palabras y lenguaje"],["curiosos","🤓","Datos curiosos"],["disney","🏰","Disney y animación"],["sagas","⚡","Harry Potter y sagas"],["anime","🍥","Anime y manga"],["tiktok","🤳","TikTok y memes"],["noventas","📼","Años 90 y 2000"],["moda","👗","Moda y belleza"],["bebidas","🍹","Bebidas y cócteles"],["tecno","💻","Tecnología"],["viajes","✈️","Viajes y monumentos"],["oficios","👷","Trabajo y profesiones"],["mascotas","🐶","Mascotas"],["dichos","💬","Dichos y expresiones"],["variado","🎲","Retos variados"],["cancion","🎵","Adivina la canción"],["escena","🎬","Adivina la peli o serie"]];
+ ["lenguaje","🔤","Palabras y lenguaje"],["curiosos","🤓","Datos curiosos"],["disney","🏰","Disney y animación"],["sagas","⚡","Harry Potter y sagas"],["anime","🍥","Anime y manga"],["tiktok","🤳","TikTok y memes"],["noventas","📼","Años 90 y 2000"],["moda","👗","Moda y belleza"],["bebidas","🍹","Bebidas y cócteles"],["tecno","💻","Tecnología"],["viajes","✈️","Viajes y monumentos"],["oficios","👷","Trabajo y profesiones"],["mascotas","🐶","Mascotas"],["dichos","💬","Dichos y expresiones"],["variado","🎲","Retos variados"],["cancion","🎵","Adivina la canción"],["escena","🎬","Adivina la peli o serie"],["retos","🧩","Cifras, letras y dibujo"]];
 const PACKS=[["todo","🌈 Todas",CATS.filter(c=>c[0]!=="fam").map(c=>c[0])],
  ["friki","🤩 Friki y ocio",["cine","series","musica","kpop","futbol","deportes","cotilleos","videojuegos","redes","disney","sagas","anime","tiktok","noventas","moda","bebidas","cancion","escena"]],
  ["cultura","🎓 Cultura general",["geo","mapas","imagen","historia","espana","ciencia","mates","inventos","naturaleza","comida","arte","mito","tecno","viajes","oficios","mascotas","variado"]],
@@ -3416,8 +3416,9 @@ const PACKS=[["todo","🌈 Todas",CATS.filter(c=>c[0]!=="fam").map(c=>c[0])],
  ["ciencia","🔬 Ciencia y naturaleza",["ciencia","mates","inventos","naturaleza","tecno","mascotas"]],
  ["nostalgia","📼 Nostalgia y ocio",["noventas","videojuegos","moda","marcas","imagen"]],
  ["aqui","🇪🇸 Muy de aquí",["espana","dichos","lenguaje","comida"]],
+ ["retos","🧩 Cifras, letras y dibujo",["retos"]],
  ["fiesta","🎉 Fiesta con amigos",["tiktok","cotilleos","bebidas","noventas","musica","curiosos","variado","cancion","escena"]]];
-const PACKG=[["Grandes grupos",["friki","cultura","palabras"]],["Por temas",["adivina","pantallas","musica","deporte","mundo","pasado","ciencia","nostalgia","aqui","fiesta"]]];
+const PACKG=[["Grandes grupos",["friki","cultura","palabras","retos"]],["Por temas",["adivina","pantallas","musica","deporte","mundo","pasado","ciencia","nostalgia","aqui","fiesta"]]];
 const DIFS=[["fam","👨‍👩‍👧","Familiar","para todos"],["normal","⚖️","Normal","equilibrado"],["exp","🧠","Experto","más exigente"]];
 const difName=d=>(DIFS.find(x=>x[0]===d)||DIFS[1])[2];
 const difOk=(c,d)=>d==="fam"?c.d===1:d==="exp"?c.d===3:true;
@@ -3762,7 +3763,7 @@ function landing(){
   document.getElementById("rulesok").onclick=()=>{document.getElementById("rulesd").open=false};
   const ntot=document.getElementById("ntot");
   const sumUpd=()=>{const s=document.getElementById("custsum");if(!s)return;const all=samePack(cfg.cats,PACKS[0][2]);
-    s.textContent=`${cfg.total} tarjetas · ${difName(cfg.dif)} · ${all?"todas las categorías":cfg.cats.length+(cfg.cats.length===1?" categoría":" categorías")}${TARJETAS?` (${fmt(TARJETAS.filter(c=>poolOk(c,cfg.cats,cfg.dif)).length)} disponibles)`:""} · ${cfg.dur===60?"1 min":cfg.dur===90?"1 min y medio":"2 min"} · ${["sin sonido","solo efectos TV","show TV completo"][SND.modo]}`};
+    s.textContent=`${cfg.total} tarjetas · ${difName(cfg.dif)} · ${all?"todas las categorías":cfg.cats.length+(cfg.cats.length===1?" categoría":" categorías")}${TARJETAS?` (${fmt(TARJETAS.filter(c=>poolOk(c,cfg.cats,cfg.dif)).length+grpAvail(cfg.cats,cfg.dif))} disponibles)`:""} · ${cfg.dur===60?"1 min":cfg.dur===90?"1 min y medio":"2 min"} · ${["sin sonido","solo efectos TV","show TV completo"][SND.modo]}`};
   const upd=()=>{let n=Math.max(1,Math.min(200,parseInt(ntot.value)||0));cfg.total=n;sumUpd();store.set("rp3_cfg",cfg);
     document.querySelectorAll("[data-n]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.n===n));
     const min=Math.round(n*(cfg.dur+30)/60);document.getElementById("durinfo").textContent=`≈ ${min} min de partida`};
@@ -3778,11 +3779,11 @@ function landing(){
     document.getElementById("catall").setAttribute("aria-pressed",samePack(cfg.cats,PACKS[0][2]));document.getElementById("catnone").setAttribute("aria-pressed",!cfg.cats.length);
     const info=document.getElementById("catinfo");const cr=document.getElementById("crear");
     if(!TARJETAS){info.textContent="";return}
-    CATS.forEach(([k])=>{const el=document.querySelector(`[data-cn="${k}"]`);if(el)el.textContent=TARJETAS.filter(c=>poolOk(c,[k],cfg.dif)).length});
-    const n=TARJETAS.filter(c=>poolOk(c,cfg.cats,cfg.dif)).length;
+    CATS.forEach(([k])=>{const el=document.querySelector(`[data-cn="${k}"]`);if(el)el.textContent=k===GRP.id?"∞":TARJETAS.filter(c=>poolOk(c,[k],cfg.dif)).length});
+    const n=TARJETAS.filter(c=>poolOk(c,cfg.cats,cfg.dif)).length+grpAvail(cfg.cats,cfg.dif);
     const cnt=`🃏 <b>${fmt(n)}</b> ${n===1?"tarjeta disponible":"tarjetas disponibles"}`;
     document.getElementById("popn").innerHTML=cnt;
-    document.getElementById("ncards").innerHTML=`<span class="ncount">${cnt}</span> con esta selección (${difName(cfg.dif)}) · ${fmt(TARJETAS.length)} en el juego · ${(()=>{const u=new Set(store.get("rp3_usadas",[]));const left=TARJETAS.filter(c=>poolOk(c,cfg.cats,cfg.dif)&&medAvail(c)&&!u.has(c.n)).length;const pg=Math.floor(left/Math.max(1,cfg.total));
+    document.getElementById("ncards").innerHTML=`<span class="ncount">${cnt}</span> con esta selección (${difName(cfg.dif)}) · ${fmt(TARJETAS.length)} en el juego · ${(()=>{const u=new Set(store.get("rp3_usadas",[]));const left=TARJETAS.filter(c=>poolOk(c,cfg.cats,cfg.dif)&&medAvail(c)&&!u.has(c.n)).length+grpAvail(cfg.cats,cfg.dif);const pg=Math.floor(left/Math.max(1,cfg.total));
       return pg>=1?`Os quedan <b>${pg}</b> ${pg===1?"partida":"partidas"} de ${cfg.total} tarjetas sin repetir${pg<3?' <b style="color:var(--sun)">⚠️ Pocas: añade categorías o cambia de nivel</b>':""}.`:'<b style="color:var(--sun)">⚠️ Ya habéis jugado casi todas: si empezáis, vuelven a salir desde el principio.</b>'})()}`;
     if(!cfg.cats.length){info.innerHTML='<span class="err">Elige al menos una categoría.</span>';cr.disabled=true;return}
     if(!n){info.innerHTML='<span class="err">No hay tarjetas de este nivel en esas categorías.</span>';cr.disabled=true;return}
@@ -3882,7 +3883,7 @@ async function startHost(cfg){
     try{const r=await roomInit(code);client=await connect(list[bi],{will:{topic:r.tp+"/estado",payload:r.off,retain:true,qos:1}});H.code=code;H.burl=list[bi];H.bkp=list.length>1&&bi>0}catch(e){}
   }
   if(!client){st.innerHTML='<span class="err">No he podido conectar. Comprueba que el ordenador tiene internet y vuelve a pulsar el botón.</span>';document.getElementById("crear").disabled=false;return}
-  Object.assign(H,{c:client,total:Math.min(cfg.total,TARJETAS.filter(c=>poolOk(c,cfg.cats,cfg.dif)).length)||1,dif:cfg.dif||"normal",dur:cfg.dur,qDur:cfg.dur,cats:cfg.cats.slice(),teams:cfg.teams,tsort:cfg.tsort==="azar"?"azar":"mano",modo:cfg.modo||"normal",maxp:MAXPS.includes(cfg.maxp)?cfg.maxp:16,expl:cfg.expl!==false,big:!!cfg.big,calm:!!cfg.calm,howSeen:[],banned:[],pen:-1,penIds:[],duel:-1,duelIds:[],granI:-1,nBase:0,stats:[],view:"",players:{},order:[],cards:[],ri:-1,phase:"lobby",ans:{},done:{},res:{},game:0,awards:{}});
+  Object.assign(H,{c:client,total:Math.min(cfg.total,TARJETAS.filter(c=>poolOk(c,cfg.cats,cfg.dif)).length+grpAvail(cfg.cats,cfg.dif))||1,dif:cfg.dif||"normal",dur:cfg.dur,qDur:cfg.dur,cats:cfg.cats.slice(),teams:cfg.teams,tsort:cfg.tsort==="azar"?"azar":"mano",modo:cfg.modo||"normal",maxp:MAXPS.includes(cfg.maxp)?cfg.maxp:16,expl:cfg.expl!==false,big:!!cfg.big,calm:!!cfg.calm,howSeen:[],banned:[],pen:-1,penIds:[],duel:-1,duelIds:[],granI:-1,nBase:0,stats:[],view:"",players:{},order:[],cards:[],ri:-1,phase:"lobby",ans:{},done:{},res:{},game:0,awards:{}});
   hostWire(client);hostUI();
   renderHost();pub();
 }
@@ -4705,7 +4706,7 @@ function endBind(){
 
 /* ================= Jugador (móvil) ================= */
 const J={};
-const GAMEV=7; // tanda 3: súbelo cuando cambie lo que se envían la pantalla y los móviles
+const GAMEV=8; // tanda 3: súbelo cuando cambie lo que se envían la pantalla y los móviles
 function rxBar(){return `<div class="rxbar"><p>📣 Reacciona en la pantalla grande:</p>${REACS.map(([e,t],i)=>`<button type="button" class="rxb" data-rx="${i}" aria-label="${t}">${e}<small>${t}</small></button>`).join("")}</div>`}
 document.addEventListener("click",e=>{const b=e.target.closest(".rxb");if(!b||!J.c)return;const now=Date.now();if(now-(J.lastRx||0)<700)return;J.lastRx=now;
   try{pubE(J.c,J.code,"/j/"+J.pid,JSON.stringify({t:"rx",e:+b.dataset.rx,tok:J.tok}),{qos:0})}catch(x){}b.classList.add("hit");setTimeout(()=>b.classList.remove("hit"),250);vib(15)});
@@ -5727,6 +5728,7 @@ score=function(o){const R=o&&o.R;if(!(R&&R.pal))return score0_pal.apply(this,arg
   const win=ev.ok&&ev.n>=(H.palBest||99);
   if(o.doble){if(win){br.push(["Doble o nada ×2",t]);t*=2}else{br.push(["Doble o nada: no era la más larga",REGLAS.DOBLE_FALLO-t]);t=REGLAS.DOBLE_FALLO}}
   if(o.sorp&&t>0){br.push(["Tarjeta sorpresa ×2",t]);t*=2}
+  if(o.gran&&t>0){br.push(["Gran Reto ×3",t*2]);t*=3}
   return {t,pleno:false,streak:o.streakBefore,br}};
 const reveal0_pal=reveal;
 reveal=function(){const cur=H.cards&&H.cards[H.ri];if(!(H.phase==="q"&&cur&&cur.R.pal))return reveal0_pal.apply(this,arguments);
@@ -5796,7 +5798,7 @@ howDemo=function(m){if(m!==PALM)return howDemo0_pal.apply(this,arguments);
 function palSpecial(i){return i===H.sorp||i===H.rel||i===H.duel||i===H.granI||i===H.pen||i===H.medley}
 const startGame0_pal=startGame;
 startGame=function(){startGame0_pal.apply(this,arguments);try{
-  if(!H.cards||H.phase!=="intro"||H.cards.length<6||H.palOff)return;
+  if(true)return; // 7 dic: ya no sale al azar, solo en la categoría «Cifras, letras y dibujo»
   const want=H.cards.length>=10?2:1;const L=H.cards.length;let put=0;
   for(let k=0;k<want;k++){const c=[];for(let i=1;i<L-1;i++){if(palSpecial(i)||H.cards[i].R.pal)continue;const nb=[H.cards[i-1],H.cards[i+1]].filter(Boolean);
       if(nb.some(x=>x.R.pal||x.R.mec==="Letras desordenadas"))continue;{const x=H.cards[i].R;if(isMed(x)||x.yr||x.pin||x.map||x.medley||x.prog)continue}
@@ -5986,7 +5988,7 @@ const startGame0_nue=startGame;
 startGame=function(){startGame0_nue.apply(this,arguments);try{
   if(!H.cards||H.phase!=="intro"||H.cards.length<6)return;const L=H.cards.length;
   const phones=H.order.filter(id=>!H.players[id].nm).length;
-  const avail=NUE.TYPES.map(t=>t[0]).filter(t=>nueOn(t)&&(t!=="quien"||H.order.length>=3&&phones>=3)&&(t!=="dib"||phones>=2));
+  const avail=NUE.TYPES.map(t=>t[0]).filter(t=>t!=="cif"&&t!=="dib"&&nueOn(t)&&(t!=="quien"||H.order.length>=3&&phones>=3)&&(t!=="dib"||phones>=2));
   const cnt=store.get("rp3_nuec",{});const want=Math.min(avail.length,Math.max(1,Math.floor(L/5)));
   const types=shuffle(avail).sort((a,b)=>(cnt[a]||0)-(cnt[b]||0)).slice(0,want);
   types.forEach((t,k)=>{const c=[];const lo=Math.max(1,Math.floor(L*k/want)),hi=Math.min(L-1,Math.floor(L*(k+1)/want));
@@ -6000,7 +6002,7 @@ const startQ0_nue=startQ;
 startQ=function(){const cur=H.cards&&H.cards[H.ri+0];const R=cur&&cur.R;
   if(R&&R.quien){R.ids=H.order.slice();R.rows[0].opts=R.ids.map(id=>H.players[id].name)}
   if(R&&R.dib){const ph=H.order.filter(id=>!H.players[id].nm&&!H.players[id].off&&alive(id));
-    if(ph.length<2){H.cards[H.ri]=medSub(H.ri)||cifCard();return startQ.apply(this,arguments)}
+    if(ph.length<2){H.cards[H.ri]=grpMake("cif");return startQ.apply(this,arguments)}
     const mn=Math.min(...ph.map(id=>H.players[id].dibN||0));const who=rnd(ph.filter(id=>(H.players[id].dibN||0)===mn));H.players[who].dibN=(H.players[who].dibN||0)+1;
     const nm=H.players[who].name;R.dibBy=who;R.dibName=nm;R.len=dibPat(cur.S.w[0]);R.rows[0]={q:`¿Qué está dibujando ${nm}?`,letters:R.len};
     R.ins=`✏️ Dibuja ${nm}. ¡Adivinad qué es! Escribidlo en el móvil: se puede probar todas las veces que queráis.`;H.dibS=[];H.dibG=[];H.dibSk=0}
@@ -6070,6 +6072,7 @@ score=function(o){const R=o&&o.R;
   else if(R.dib){const x=NUE.last||{};NUE.last=null;if(o.hits>0){t=dibPts(o.ms,o.dur);win=true;br.push([`✏️ ¡Adivinado en ${Math.max(1,Math.round((o.ms||0)/1000))} s!`,t])}else br.push(["✏️ No lo has adivinado",0])}
   if(o.doble){if(win&&t>0){br.push(["Doble o nada ×2",t]);t*=2}else{br.push(["Doble o nada: fallaste",REGLAS.DOBLE_FALLO-t]);t=REGLAS.DOBLE_FALLO}}
   if(o.sorp&&t>0){br.push(["Tarjeta sorpresa ×2",t]);t*=2}
+  if(o.gran&&t>0){br.push(["Gran Reto ×3",t*2]);t*=3}
   return {t,pleno:false,streak:o.streakBefore,br}};
 const reveal0_nue=reveal;
 reveal=function(){const cur=H.cards&&H.cards[H.ri];const R=cur&&cur.R;if(!(H.phase==="q"&&nueMine(R)&&H.ri!==H.pen))return reveal0_nue.apply(this,arguments);
@@ -6082,7 +6085,7 @@ reveal=function(){const cur=H.cards&&H.cards[H.ri];const R=cur&&cur.R;if(!(H.pha
   const r=reveal0_nue.apply(this,arguments);
   try{
     if(R.cif)Object.keys(H.res||{}).forEach(id=>{const x=H.res[id],an=H.ans[id];if(!x||x.sk||!an)return;const ev=cifEval(R,(an.a||[])[0]);x.cv=ev.ok?ev.v:null;x.cd=ev.ok?ev.d:null;x.cn=ev.steps.map(cifStepTxt).join(" · ");x.cw=ev.why});
-    if(R.dib&&R.dibBy&&H.res[R.dibBy]){const d=R.dibBy,p=H.players[d],x=H.res[d];p.score-=x.t;const nOk=act.filter(id=>id!==d&&H.res[id]&&H.res[id].h>0).length;const pts=Math.min(6,2*nOk);
+    if(R.dib&&R.dibBy&&H.res[R.dibBy]){const d=R.dibBy,p=H.players[d],x=H.res[d];p.score-=x.t;const nOk=act.filter(id=>id!==d&&H.res[id]&&H.res[id].h>0).length;const pts=Math.min(6,2*nOk)*(isGran()?3:1);
       H.res[d]={h:nOk?1:0,t:pts,b:nOk?"1":"0",pl:0,br:[[nOk?`✏️ Has dibujado «${S.w[0]}»: lo ${nOk===1?"ha adivinado 1 persona":`han adivinado ${nOk}`}`:`✏️ Has dibujado «${S.w[0]}»: nadie lo ha adivinado`,pts]],st:p.streak,d:0,dib:1};p.score+=pts;
       if(H.awards&&H.awards.rayo&&H.awards.rayo[0]===d)H.awards.rayo=null}
     if(R.dib){H.res&&Object.keys(H.res).forEach(id=>{if(id!==R.dibBy&&H.done[id]!=null&&H.res[id].h>0)H.res[id].ms=H.done[id]})}
@@ -6266,9 +6269,9 @@ const startHost0_nue=startHost;
 startHost=function(cfg){const c=store.get("rp3_cfg",{});H.velo=!!c.velo;H.nueOff=Array.isArray(c.nueOff)?c.nueOff.filter(x=>NUE.TYPES.some(t=>t[0]===x)):[];return startHost0_nue.apply(this,arguments)};
 const landing0_nue=landing;
 landing=function(){const r=landing0_nue.apply(this,arguments);try{const a=document.getElementById("segA");const row=a&&a.closest(".lrow");if(row&&!document.getElementById("segNue")){const c=store.get("rp3_cfg",{});const off=Array.isArray(c.nueOff)?c.nueOff:[];
-  row.insertAdjacentHTML("afterend",`<div class="lrow"><label>Pruebas</label><div><div class="numrow" id="segNue">${NUE.TYPES.map(([k,e,t])=>`<button type="button" class="chipbtn" data-nue="${k}" aria-pressed="${!off.includes(k)}">${e} ${esc(t)}</button>`).join("")}</div>
+  row.insertAdjacentHTML("afterend",`<div class="lrow"><label>Pruebas</label><div><div class="numrow" id="segNue">${NUE.TYPES.filter(t=>t[0]!=="cif"&&t[0]!=="dib").map(([k,e,t])=>`<button type="button" class="chipbtn" data-nue="${k}" aria-pressed="${!off.includes(k)}">${e} ${esc(t)}</button>`).join("")}</div>
     <div class="numrow" style="margin-top:6px"><button type="button" class="chipbtn" id="velob" aria-pressed="${!!c.velo}">⚡ Modo velocidad<small>cuanto antes contestes, más puntos (hasta +4) en vez del Rayo</small></button></div>
-    <p class="status muted" style="margin:4px 0 0">Las pruebas salen de vez en cuando (una por cada 5 tarjetas). «¿Quién de nosotros…?» necesita 3 jugadores y «Dibuja» 2 con móvil.</p></div></div>`);
+    <p class="status muted" style="margin:4px 0 0">Estas pruebas salen de vez en cuando (una por cada 5 tarjetas). «¿Quién de nosotros…?» necesita 3 jugadores. Cifras, letras y dibujo están en su propia categoría 🧩 (Dibujo necesita 2 móviles).</p></div></div>`);
   document.getElementById("segNue").onclick=e=>{const b=e.target.closest("[data-nue]");if(!b)return;const c=store.get("rp3_cfg",{});const off=new Set(Array.isArray(c.nueOff)?c.nueOff:[]);const k=b.dataset.nue;
     if(off.has(k))off.delete(k);else off.add(k);c.nueOff=[...off];store.set("rp3_cfg",c);b.setAttribute("aria-pressed",String(!off.has(k)))};
   document.getElementById("velob").onclick=e=>{const c=store.get("rp3_cfg",{});c.velo=!c.velo;store.set("rp3_cfg",c);e.currentTarget.setAttribute("aria-pressed",String(!!c.velo))}}}catch(e){console.error(e)}return r};
@@ -6316,6 +6319,69 @@ landing=function(){const r=landing0_nue.apply(this,arguments);try{const a=docume
 #velob small{display:block;font-weight:600;opacity:.75}
 @media (max-width:800px){.dibw{grid-template-columns:1fr}}`;document.head.appendChild(st)})();
 /*/NUE_JS*/
+/*GRP_JS*/
+/* ================= Categoría «Cifras, letras y dibujo» (7 dic, Laura) =================
+   Cifras, La palabra más larga y Dibuja y adivina ya no salen sueltas al azar: son una categoría que se elige al montar la partida.
+   - Si es la única categoría elegida, TODA la partida es de estas pruebas, rotando Cifras → Letras → Dibujo (Dibujo solo con 2 móviles o más).
+   - Si va con otras categorías, cuenta como una más: le toca su parte de tarjetas (mínimo 1), repartidas por la partida.
+   El contenido no se repite entre partidas: Cifras se genera cada vez, Letras sale de ~1.600 palabras escondidas y Dibujo de ~450 palabras. */
+const GRP={id:"retos",T:["cif","pal","dib"],NAME:{cif:"Cifras",pal:"Letras",dib:"Dibujo"}};
+// 7 dic: más palabras para «Dibuja y adivina» (se suman a las de antes, sin repetir)
+[[1,["uvas","pera","limón","cereza","naranja","tomate","pan","galleta","caramelo","piruleta","chupete","biberón","pijama","camiseta","pantalón","vestido","bufanda","guante","gorro","bota",
+"peine","jabón","toalla","escoba","cubo","rana","gallina","pollito","burro","búho","abeja","hormiga","gusano","ardilla","lobo","zorro","tigre","cebra","hipopótamo","koala",
+"delfín","foca","loro","hoja","rosa","moto","autobús","camión","taxi","velero","copo de nieve","lluvia","botella","plato","cuchillo","boca","pie","diente","oreja","bebé",
+"princesa","trompeta","piano","micrófono","caja","cesta","bandera","caramelo","patito de goma","dedo","pelo","nido de pájaro","hueso","cerilla","escalón","bolígrafo","cuaderno","mariquita","tiburón","calcetines"]],
+ [2,["pajarita","corbata","collar","anillo","pendientes","bolso","cartera","abanico","sombrilla","hamaca","flotador","castillo de arena","aspiradora","plancha","secador","tostadora","microondas","batidora","grifo","espejo",
+"almohada","manta","percha","llavero","candado","cadena","cuerda","caña de pescar","anzuelo","barbacoa","rueda","volante","gasolinera","farola","banco del parque","fuente","carrusel","circo","malabarista","mago",
+"vaquero","piloto","cocinero","médico","enfermera","peluquero","pintor","cartero","jardinero","futbolista","bailarina","buzo","pavo real","avestruz","mapache","erizo","topo","castor","morsa","caballito de mar",
+"estrella de mar","langosta","rinoceronte","gorila","camaleón","espaguetis","tortilla","sushi","croqueta","gofre","donut","magdalena","chocolate","yogur","brocheta","carretilla","regadera","maceta","escalera de mano","chimenea"]],
+ [3,["Big Ben","Sagrada Familia","Coliseo","Gran Muralla China","torre de Pisa","acueducto de Segovia","molino de viento","rascacielos","aeropuerto","hospital","biblioteca","museo","cárcel","granja","zoo","acuario","estación de tren","campo de fútbol","piscina","parque de atracciones",
+"fiesta de pijamas","picnic","concierto","pescar","bucear","escalar","patinar","roncar","estornudar","bostezar","llorar","enamorarse","hacer cola","ir de compras","hacer la maleta","sacar al perro","cortar el césped","planchar","bailar flamenco","tocar la batería",
+"echar la siesta","fin de semana","Halloween","Carnaval","San Fermín","Reyes Magos","Ratoncito Pérez","Papá Noel","Caperucita Roja","los tres cerditos","Pinocho","Robin Hood","Drácula","Frankenstein","agujero negro","sistema solar","electricidad","miedo","alegría","sorpresa",
+"aburrimiento","ruido","olor","hambre","sed","cosquillas","hipo","atardecer","huracán","marea","eclipse de luna","fuegos artificiales","semáforo en rojo","tarjeta roja","penalti","fuera de juego","gol","maratón","podio","medalla de oro"]]
+].forEach(([l,ws])=>{const all=new Set([1,2,3].flatMap(k=>DIB_W[k]).map(w=>w.toLowerCase()));ws.forEach(w=>{if(!all.has(w.toLowerCase())){DIB_W[l].push(w);all.add(w.toLowerCase())}})});
+
+function grpTypes(){const ph=(H.order||[]).filter(id=>H.players[id]&&!H.players[id].nm).length;return GRP.T.filter(t=>t!=="dib"||ph>=2)}
+// cuántas «tarjetas» distintas hay (para los contadores del menú; Cifras se inventa cada vez, contamos 900 objetivos)
+function grpAvail(cats,dif){if(!Array.isArray(cats)||!cats.includes(GRP.id))return 0;const lv=dif==="fam"?[1]:dif==="exp"?[2,3]:[1,2];const dw=new Set();lv.forEach(l=>DIB_W[l].forEach(w=>dw.add(w)));
+  return 900+PAL.COMUN.filter(w=>w.length>=7&&w.length<=9).length+dw.size}
+function grpMake(t){const x=t==="cif"?cifCard():t==="pal"?palCard():dibCard();x.R.cat=GRP.id;
+  const used=new Set((H.cards||[]).map(c=>c&&c.R&&c.R.n));while(used.has(x.R.n))x.R.n++;return x}
+const isGrp=R=>!!R&&R.cat===GRP.id&&!!(R.cif||R.pal||R.dib);
+// elegir tarjetas: la categoría pone «huecos» que luego se convierten en pruebas
+const pickCards0_grp=pickCards;
+pickCards=function(total,cats){H.grpN=0;H.grpOnly=false;if(!Array.isArray(cats)||!cats.includes(GRP.id))return pickCards0_grp.apply(this,arguments);
+  const others=cats.filter(c=>c!==GRP.id);let nG=others.length?Math.max(1,Math.round(total/(others.length+1))):total;
+  const base=others.length&&total>nG?pickCards0_grp.call(this,total-nG,others):[];
+  if(!base.length)nG=total;H.grpOnly=!base.length;H.grpN=nG;
+  const ty=grpTypes();const cnt=store.get("rp3_grpc",{});const ord=shuffle(ty.slice()).sort((a,b)=>(cnt[a]||0)-(cnt[b]||0));
+  const marks=[];for(let k=0;k<nG;k++){const t=ord[k%ord.length];marks.push({_grp:t,n:-(k+1),mec:"",cat:GRP.id,tema:""});cnt[t]=(cnt[t]||0)+1}
+  store.set("rp3_grpc",cnt);
+  if(!base.length)return marks;
+  // repartidas por la partida, nunca la primera ni la última (la última es el Gran Reto)
+  const out=base.slice();const L=base.length+marks.length;
+  marks.forEach((m,k)=>{let pos=Math.round((k+1)*L/(marks.length+1));pos=Math.max(1,Math.min(Math.max(1,out.length-1),pos));out.splice(pos,0,m)});
+  return out};
+const prepare0_grp=prepare;
+prepare=function(c){if(c&&c._grp)return grpMake(c._grp);return prepare0_grp.apply(this,arguments)};
+// «Cambiar esta tarjeta» en una prueba de la categoría: otra del mismo tipo (otro número, otras letras, otra palabra)
+const medSub0_grp=medSub;
+medSub=function(i){const c=H.cards&&H.cards[i];const R=c&&c.R;
+  if(isGrp(R)||H.grpOnly){const t=R&&R.pal?"pal":R&&R.dib?"dib":R&&R.cif?"cif":rnd(grpTypes());return grpMake(t==="dib"&&!grpTypes().includes("dib")?"cif":t)}
+  return medSub0_grp.apply(this,arguments)};
+const startGame0_grp=startGame;
+startGame=function(){const r=startGame0_grp.apply(this,arguments);try{if(!H.cards||H.phase!=="intro")return r;
+  // si la ronda relámpago ha caído encima de una prueba, se vuelve a poner en otro hueco libre
+  let miss=(H.grpN||0)-H.cards.filter(c=>isGrp(c.R)).length;const L=H.cards.length;
+  while(miss>0&&!H.grpOnly){const c=[];for(let i=1;i<L-1;i++){if(nueSpecial(i))continue;if([H.cards[i-1],H.cards[i+1]].some(x=>x&&isGrp(x.R)))continue;c.push(i)}
+    if(!c.length)break;const i=rnd(c);const o=H.cards[i].R.n;store.set("rp3_usadas",store.get("rp3_usadas",[]).filter(x=>x!==o));
+    const have=GRP.T.filter(t=>grpTypes().includes(t)).sort((a,b)=>H.cards.filter(x=>x.R[a]).length-H.cards.filter(x=>x.R[b]).length);H.cards[i]=grpMake(have[0]);miss--}
+  // partida solo de pruebas: también puede haber tarjeta sorpresa (mitad de tiempo, puntos ×2), nunca en Dibujo
+  if(H.grpOnly&&H.sorp<0&&L>=4){const c=[];for(let i=1;i<L-1;i++)if(!H.cards[i].R.dib&&i!==H.rel)c.push(i);if(c.length)H.sorp=rnd(c)}
+  if(H.cards.some(c=>c.R.pal))palLoad().catch(()=>{});
+  pub()}catch(e){console.error(e)}return r};
+["grpN","grpOnly"].forEach(k=>{if(!HKEYS.includes(k))HKEYS.push(k)});
+/*/GRP_JS*/
 /* ================= Arranque ================= */
 const SALA=(P.get("sala")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,5);
 if(typeof mqtt==="undefined"){app.innerHTML='<p class="err" style="padding:20px">No se ha podido cargar el juego. Recarga la página.</p>'}
