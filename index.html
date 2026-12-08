@@ -7679,6 +7679,11 @@ function perfAdd(m){
   P.pts+=n(m.sc);P.best=Math.max(P.best,n(m.sc));P.pl+=n(m.pl);P.aci+=n(m.aci);P.ray+=n(m.ray);P.st=Math.max(P.st,n(m.st));P.mxn=Math.max(P.mxn,n(m.n));
   LOGROS.forEach(l=>{if(!P.lg[l[0]]&&l[4](P)){P.lg[l[0]]=Date.now();P.nuevo.push(l[0])}});
   store.set("rp_perfil",P);return P}
+// foto propia (rp_ph) en lugar del avatar, también en el perfil y en la cabecera del móvil
+function perfAv(cls){let ph="";try{ph=store.get("rp_ph","")}catch(e){}
+  if(ph&&typeof PHRE!=="undefined"&&PHRE.test(ph))return `<span class="av avb ${cls||""}" style="--avbg:${AVBG[bgOk(J.bg)]}"><img src="${ph}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover"></span>`;
+  return avc(J.av||"🙂",J.bg||1,cls)}
+{const ph0=phead;phead=function(){const h=ph0.apply(this,arguments);const m=h.match(/<span class="me">(<span class="av[^>]*>.*?<\/span>)/);return m&&/<img|<svg|./.test(m[1])&&perfAv("").includes("<img")?h.replace(m[1],perfAv("")):h}}
 function perfToast(txt){let t=document.getElementById("j6toast");if(!t){t=document.createElement("button");t.type="button";t.id="j6toast";t.className="j6toast";document.body.appendChild(t);t.onclick=()=>{t.classList.remove("on");perfOpen()}}
   t.textContent=txt;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),6000)}
 function perfOpen(){
@@ -7687,7 +7692,7 @@ function perfOpen(){
   const got=LOGROS.filter(l=>P.lg[l[0]]).length;
   const st=[["Partidas",P.p],["Victorias",P.v],["Puntos",fmt(P.pts)],["Mejor partida",fmt(P.best)],["Plenos",P.pl],["Aciertos",fmt(P.aci)],["Rayos",P.ray],["Mejor racha",P.st]];
   o.innerHTML=`<div class="j6card glass"><button type="button" class="j6x" aria-label="Cerrar">✕</button>
-   <div class="j6top">${avc(J.av||"🙂",J.bg||1,"profav")}<h2>${esc(J.name||"Jugador")}</h2><p class="status">${P.p?`${P.p} ${P.p===1?"partida":"partidas"} · ${got} de ${LOGROS.length} logros`:"Aún no has jugado ninguna partida: ¡al terminar la primera se abre tu primer logro!"}</p></div>
+   <div class="j6top">${perfAv("profav")}<h2>${esc(J.name||"Jugador")}</h2><p class="status">${P.p?`${P.p} ${P.p===1?"partida":"partidas"} · ${got} de ${LOGROS.length} logros`:"Aún no has jugado ninguna partida: ¡al terminar la primera se abre tu primer logro!"}</p></div>
    <div class="j6st">${st.map(([a,b])=>`<div><b>${b}</b><small>${a}</small></div>`).join("")}</div>
    <p class="kicker" style="margin:12px 0 6px">🏅 Logros</p>
    <div class="j6lg">${LOGROS.map(l=>{const ok=!!P.lg[l[0]];return `<div class="j6l ${ok?"ok":"no"}${nuevo.has(l[0])?" new":""}"><span class="j6i">${ok?l[1]:"🔒"}</span><span><b>${l[2]}${nuevo.has(l[0])?" · ¡nuevo!":""}</b><small>${l[3]}</small></span></div>`}).join("")}</div>
