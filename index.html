@@ -6444,7 +6444,7 @@ setTimeout(()=>{if(SALA)return;
    Van dentro de la categoría 🧩 (con Cifras, Letras y Dibujo). Contenido sin repetir entre partidas (rp3_lis, rp3_col, rp3_proh, rp3_stop).
    - Lista contrarreloj: escribe todos los que puedas de una lista; 1 punto cada uno y +1 si nadie más lo ha puesto (máximo 12).
    - ¡Stop!: letra + 5 categorías; respuesta única 2, repetida 1. El primero que rellena las 5 puede decir ¡Stop! y quedan 10 s.
-     El presentador puede tocar una palabra en la solución para anularla.
+     Las palabras que el juego no reconoce (marcadas con «?») no puntúan hasta que el presentador las acepta tocándolas; también puede anular cualquier palabra.
    - Mente colmena: una pregunta abierta; 1 punto por cada persona que pone lo mismo que tú (máximo 5) y +1 la respuesta más popular.
    - Palabras prohibidas: como «Dibuja y adivina» pero describiendo en voz alta sin decir 4 palabras prohibidas.
    Todo va con envoltorios. */
@@ -6768,7 +6768,7 @@ const startGame0_j4=startGame;
 startGame=function(){const r=startGame0_j4.apply(this,arguments);try{(H.order||[]).forEach(id=>{if(H.players[id])H.players[id].aci=0});
   if(H.cards&&H.cards.some(c=>c.R.stop))palLoad().catch(()=>{})}catch(e){console.error(e)}return r};
 const startQ0_j4=startQ;
-startQ=function(){H.j4bad=[];H.stopBy=null;H.j4k=null;const R0=H.cards&&H.cards[H.ri];if(R0&&R0.R.stop)palLoad().catch(()=>{});
+startQ=function(){H.j4bad=[];H.j4ok=[];H.stopBy=null;H.j4k=null;const R0=H.cards&&H.cards[H.ri];if(R0&&R0.R.stop)palLoad().catch(()=>{});
   const r=startQ0_j4.apply(this,arguments);const R=curR();
   if(R&&R.proh&&R.dibBy){R.rows[0].q=`¿Qué está describiendo ${R.dibName}?`;R.ins=`🤐 ${R.dibName} describe una palabra sin decir las prohibidas. ¡Adivinadla en el móvil!`;H.renderedR=-1;renderHost();pub()}
   return r};
@@ -6780,7 +6780,7 @@ pub=function(){if(H.phase==="q"&&H.cards&&H.cards[H.ri]&&H.ri!==H.pen){const R=H
 const pubE0_j4=pubE;
 pubE=function(c,code,t,txt,o){if(t==="/estado"&&!SALA&&txt&&H.stopBy&&H.phase==="q"){const R=curR();if(R&&R.stop&&H.players[H.stopBy]){try{const s=JSON.parse(txt);s.stopN=H.players[H.stopBy].name;txt=JSON.stringify(s)}catch(e){}}}
   return pubE0_j4.call(this,c,code,t,txt,o)};
-["j4bad","stopBy","j4k","j4d"].forEach(k=>{if(!HKEYS.includes(k))HKEYS.push(k)});
+["j4bad","j4ok","stopBy","j4k","j4d"].forEach(k=>{if(!HKEYS.includes(k))HKEYS.push(k)});
 const hostMsg0_j4=hostMsg;
 hostMsg=function(pid,m){const r=hostMsg0_j4.apply(this,arguments);try{const R=curR();
   if(m&&m.t==="ans"&&R&&R.stop&&H.phase==="q"&&!H.stopBy&&H.done[pid]!=null&&H.ans[pid]&&!H.ans[pid].skip&&(H.ans[pid].a||[]).every(x=>j4n(x).length>0)){
@@ -6807,14 +6807,14 @@ function stopEval(S,i,w,pid){const n=j4n(w);if(!n)return "";if(n.length<2||n[0]!
   if(PAL.set){const p=palNorm(w.replace(/^(el|la|los|las|un|una)\s+/i,""));if(PAL.set.has(p)||PAL.set.has(j4f(p)))return "ok"}return "?"}
 function j4counts(){const cur=H.cards[H.ri];const R=cur.R,S=cur.S;const ids=activeIds().filter(id=>H.ans[id]&&!H.ans[id].skip);
   if(R.lis){const cnt=S.items.map(()=>0);ids.forEach(id=>lisEval(R,S,H.ans[id].a).v.forEach(i=>cnt[i]++));S.cnt=cnt;H.j4cnt=cnt}
-  if(R.stop){const cnt=S.cats.map(()=>({}));ids.forEach(id=>(H.ans[id].a||[]).forEach((w,i)=>{const st=stopEval(S,i,w,id);if(st==="ok"||st==="?"){const k=j4k(w);cnt[i][k]=(cnt[i][k]||0)+1}}));H.j4cnt=cnt}
+  if(R.stop){const cnt=S.cats.map(()=>({}));ids.forEach(id=>(H.ans[id].a||[]).forEach((w,i)=>{const st=stopEval(S,i,w,id);if(st==="ok"||st==="cf"){const k=j4k(w);cnt[i][k]=(cnt[i][k]||0)+1}}));H.j4cnt=cnt}
   if(R.col){const g={};ids.forEach(id=>{const w=String((H.ans[id].a||[])[0]||"").trim();const k=j4k(w);if(!k)return;(g[k]||(g[k]={w,ids:[]})).ids.push(id)});
     const groups=Object.values(g).sort((a,b)=>b.ids.length-a.ids.length);H.j4cnt=g;S.groups=groups.map(x=>[x.w,x.ids]);S.top=groups.length&&groups[0].ids.length>=2?groups[0].ids.length:0}}
 const hitsOf0_j4=hitsOf;
 const hitsOfJ4=function(R,S,a,ex){if(!j4Mine(R))return hitsOf0_j4.apply(this,arguments);a=Array.isArray(a)?a:[];
   if(R.lis){const ev=lisEval(R,S,a);const cnt=H.j4cnt||[];const u=ev.v.filter(i=>cnt[i]===1).length;J4.last={v:ev.v.length,u,words:ev.words};return [ev.v.length>0]}
   if(R.stop){const cnt=H.j4cnt||[];const pid=J4.pid;const st=S.cats.map((c,i)=>stopEval(S,i,a[i],pid));
-    const pts=st.map((s,i)=>s==="ok"||s==="?"?((cnt[i]||{})[j4k(a[i])]>1?1:2):0);J4.last={st,pts};return st.map(s=>s==="ok"||s==="?")}
+    const pts=st.map((s,i)=>s==="ok"||s==="cf"?((cnt[i]||{})[j4k(a[i])]>1?1:2):0);J4.last={st,pts};return st.map(s=>s==="ok"||s==="cf")}
   if(R.col){const k=j4k(a[0]);const g=k&&H.j4cnt&&H.j4cnt[k];const n=g?g.ids.length:0;J4.last={n,top:n>=2&&n===(S.top||0)};return [n>=2]}
   return [false]};
 hitsOf=hitsOfJ4;
@@ -6889,8 +6889,8 @@ solBody=function(R,S,counts,n,who){const pl=id=>{const p=H.players[id];return p?
   if(R&&R.lis){const c=S.cnt||[];return `<p class="pulq">📝 ${esc(R.rows[0].q)}</p><div class="lisol">${S.items.map((it,i)=>`<span class="${c[i]?(c[i]===1?"u":"f"):"n"}">${esc(it[0])}${c[i]?`<b>×${c[i]}</b>`:""}</span>`).join("")}</div>
     <p class="status">Verde: la habéis puesto varios · amarillo: solo una persona (+1) · gris: no la ha puesto nadie</p>`}
   if(R&&R.stop){const ids=H.order.filter(id=>H.res[id]&&!H.res[id].sk&&H.res[id].sw);const cl={ok:"",["?"]:"q",x:"x",an:"x","":"e"};
-    return `<div class="stopw" style="justify-content:flex-start"><div class="stopl" style="font-size:3.4rem">${esc(S.letter)}</div><p class="status" style="margin:0">Toca una palabra para anularla si no vale (otra vez para devolverla).<br>Amarillo: solo la tiene uno (2 puntos) · verde: repetida (1) · azul con «?»: no la conozco, pero vale</p></div>
-      <table class="stopt"><tr><th></th>${S.cats.map(c=>`<th>${esc(c)}</th>`).join("")}<th>Puntos</th></tr>${ids.map(id=>{const x=H.res[id];return `<tr><td>${pl(id)}</td>${x.sw.map(([w,st,p],i)=>`<td>${w?`<button type="button" data-j4an="${esc(id)}|${i}" class="${st==="x"||st==="an"?"x":p===2?"u":p===1?"r":"e"}${st==="?"?" q":""}">${esc(w)}${st==="?"?" ?":""}</button>`:'<span class="e">—</span>'}</td>`).join("")}<td><b>${x.t}</b></td></tr>`}).join("")}</table>`}
+    return `<div class="stopw" style="justify-content:flex-start"><div class="stopl" style="font-size:3.4rem">${esc(S.letter)}</div><p class="status" style="margin:0">Toca una palabra para anularla si no vale, o para aceptar las marcadas con «?» (otra vez para deshacer).<br>Amarillo: solo la tiene uno (2 puntos) · verde: repetida (1) · con «?»: no la conozco y no puntúa hasta que la toques para aceptarla (✓)</p></div>
+      <table class="stopt"><tr><th></th>${S.cats.map(c=>`<th>${esc(c)}</th>`).join("")}<th>Puntos</th></tr>${ids.map(id=>{const x=H.res[id];return `<tr><td>${pl(id)}</td>${x.sw.map(([w,st,p],i)=>`<td>${w?`<button type="button" data-j4an="${esc(id)}|${i}" class="${st==="x"||st==="an"?"x":p===2?"u":p===1?"r":"e"}${st==="?"?" q":""}${st==="cf"?" c":""}">${esc(w)}${st==="?"?" ?":st==="cf"?" ✓":""}</button>`:'<span class="e">—</span>'}</td>`).join("")}<td><b>${x.t}</b></td></tr>`}).join("")}</table>`}
   if(R&&R.col){const g=S.groups||[];const mx=Math.max(1,...g.map(x=>x[1].length));
     return `<p class="pulq">🐝 ${esc(R.rows[0].q)}</p><div class="quibar">${g.slice(0,10).map(([w,ids],i)=>`<div class="qb${i===0&&ids.length>=2?" top":""}"><b>${esc(w)}</b><span class="bar"><i style="width:${Math.round(ids.length/mx*100)}%"></i></span><span class="k">${ids.length}</span>${whoH(ids)}${i===0&&ids.length>=2?"<span>👑</span>":""}</div>`).join("")||'<p class="muted">Nadie ha contestado.</p>'}</div>`}
   if(R&&R.proh){const g=H.order.filter(id=>H.res[id]&&H.res[id].ms!=null).sort((a,b)=>H.res[a].ms-H.res[b].ms);
@@ -6905,7 +6905,7 @@ resGrid=function(R){let h=resGrid0_j4.apply(this,arguments);if(!h||!R)return h;
 const renderHost0_j4=renderHost;
 renderHost=function(){const r=renderHost0_j4.apply(this,arguments);try{
   if(H.phase==="reveal"){const R=curR();if(R&&R.stop)document.querySelectorAll("[data-j4an]").forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.j4an;H.j4bad=H.j4bad||[];
-    const i=H.j4bad.indexOf(k);if(i>=0)H.j4bad.splice(i,1);else H.j4bad.push(k);stopRescore()})}}catch(e){console.error(e)}return r};
+    const L=(b.classList.contains("q")||b.classList.contains("c"))?(H.j4ok=H.j4ok||[]):H.j4bad;const i=L.indexOf(k);if(i>=0)L.splice(i,1);else L.push(k);stopRescore()})}}catch(e){console.error(e)}return r};
 const howDemo0_j4=howDemo;
 howDemo=function(m){const fin='<span class="fin" aria-hidden="true">👆</span>';
   if(m===LISM)return `<div class="hx" aria-hidden="true"><div class="typ">📝 Chile · Perú · Brasil…</div><div class="cap">1 punto cada uno · +1 si nadie más lo pone</div>${fin}</div>`;
@@ -6973,7 +6973,7 @@ renderCorrection=function(s){const r=renderCorrection0_j4.apply(this,arguments);
     if(c){const got=new Set(w.filter(y=>y[1]).map(y=>j4k(y[0])));const miss=S.items.filter((it,i)=>!(S.cnt||[])[i]).map(it=>it[0]);
       c.innerHTML=`<div class="j4chips">${w.map(([t,k])=>`<span class="${k?"ok":"ko"}">${esc(t)}${k===2?" 🦄":""}</span>`).join("")||"<span>Sin respuestas</span>"}</div>${miss.length?`<p class="muted" style="margin:4px 0 0">No las ha puesto nadie: ${miss.slice(0,12).map(esc).join(", ")}${miss.length>12?"…":""}</p>`:""}`}}
   if(R.stop){const w=(x&&x.sw)||[];setBig(x&&x.t>0,x?`✋ ${x.t} puntos`:"");
-    if(c)c.innerHTML=S.cats.map((cat,i)=>{const [t,st,p]=w[i]||["","",0];return `<div><span class="mark ${p>0?"y":"n"}">${p>0?"+"+p:"✗"}</span><span class="t">${esc(cat)}: <b>${esc(t||"—")}</b>${st==="an"?" (anulada)":st==="x"?` (no empieza por ${esc(S.letter)})`:st==="?"?" (?)":p===1?" (repetida)":""}</span></div>`}).join("")}
+    if(c)c.innerHTML=S.cats.map((cat,i)=>{const [t,st,p]=w[i]||["","",0];return `<div><span class="mark ${p>0?"y":"n"}">${p>0?"+"+p:"✗"}</span><span class="t">${esc(cat)}: <b>${esc(t||"—")}</b>${st==="an"?" (anulada)":st==="x"?` (no empieza por ${esc(S.letter)})`:st==="?"?" (sin confirmar)":st==="cf"?" (aceptada)":p===1?" (repetida)":""}</span></div>`}).join("")}
   if(R.col){setBig(x&&x.t>0,x?(x.cn>=2?`🐝 ¡${x.cn-1} ${x.cn-1===1?"persona ha":"personas han"} pensado como tú!`:"🐝 Nadie ha pensado lo mismo"):"");
     if(c)c.innerHTML=(S.groups||[]).slice(0,6).map(([w,ids])=>`<div><span class="mark ${ids.includes(J.pid)?"y":"n"}">${ids.length}</span><span class="t">${esc(w)}</span></div>`).join("")}
 }catch(e){console.error(e)}return r};
@@ -8073,6 +8073,11 @@ add(CAH_O,["Una infidelidad con el repartidor de pizzas","Mi doble vida con otra
 /*QUITAR_JS*/
 // 8 dic: Laura quita La caja fuerte, La respuesta más graciosa y Las cartas de dudosa moralidad
 ["caj","deb","cah"].forEach(t=>{const i=GRP.T.indexOf(t);if(i>=0)GRP.T.splice(i,1)});
+/*STOP_V2*/
+// ¡Stop! más estricto: palabra desconocida = 0 puntos hasta que el presentador la acepte; el diccionario solo da por buena una palabra de 4+ letras
+{const se0=stopEval;stopEval=function(S,i,w,pid){let r=se0.apply(this,arguments);
+  if(r==="ok"&&S.cats[i]!=="Nombre"&&S.cats[i]!=="País"&&j4n(w).length<4)r="?";
+  if(r==="?"&&pid&&(H.j4ok||[]).includes(pid+"|"+i))return "cf";return r}}
 /* ================= Arranque ================= */
 const SALA=(P.get("sala")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,5);
 if(typeof mqtt==="undefined"){app.innerHTML='<p class="err" style="padding:20px">No se ha podido cargar el juego. Recarga la página.</p>'}
