@@ -7950,6 +7950,12 @@ function debUI(s){const R=s.card;const d=draft();const k=s.g+"|"+s.r;J.escMine=J
 .cajd summary{cursor:pointer;text-align:center;opacity:.85}
 .escl .dwin{outline:2px solid #ffd23f;background:rgba(255,210,63,.14)}
 `;document.head.appendChild(st)}
+// ---- el logo de la pantalla del presentador vuelve al menú principal (cierra la sala) ----
+document.addEventListener("click",e=>{const l=e.target.closest(".logo");if(!l||l.closest(".phead,.ph")||typeof H==="undefined"||!H.code||!H.phase)return;
+  const solo=H.phase==="lobby"&&!(H.order||[]).length;
+  if(!solo&&!confirm("¿Volver al menú principal? Se cierra esta sala y se pierde la partida actual."))return;
+  H.leaving=true;try{hostClear()}catch(x){}try{H.c&&H.c.publish(base(H.code)+"/estado","",{retain:true,qos:1})}catch(x){}setTimeout(()=>location.reload(),400)});
+{const st=document.createElement("style");st.textContent=`body.tv .logo,.top .logo,#app>.row>.logo{cursor:pointer}`;document.head.appendChild(st)}
 /*/J6_JUEGOS_JS*/
 /* ================= Arranque ================= */
 const SALA=(P.get("sala")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,5);
