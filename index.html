@@ -8048,7 +8048,7 @@ add(CAH_O,["Una infidelidad con el repartidor de pizzas","Mi doble vida con otra
 /*/J6_EXTRA_JS*/
 /*PWA_JS*/
 (function(){
-  try{if("serviceWorker" in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register("pwa/sw.js").catch(()=>{})}catch(e){}
+  try{if("serviceWorker" in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
   const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone;
   const movil=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   let ev=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;setTimeout(show,2500)});
