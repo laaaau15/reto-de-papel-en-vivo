@@ -8054,24 +8054,25 @@ add(CAH_O,["Una infidelidad con el repartidor de pizzas","Mi doble vida con otra
 (function(){
   try{if("serviceWorker" in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
   const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone;
-  const movil=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const esIOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
+  const movil=esIOS||/Android/i.test(navigator.userAgent)||matchMedia("(hover:none) and (pointer:coarse)").matches;
   let ev=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;setTimeout(show,2500)});
   function show(){
     if(standalone()||!movil||document.getElementById("pwab"))return;
     let n=0;try{n=+localStorage.getItem("rp_pwa_no")||0}catch(e){}
     if(n>=2)return;
-    const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const ios=esIOS;
     if(!ev&&!ios)return;
     const b=document.createElement("div");b.id="pwab";
     b.style.cssText="position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9999;background:#2a1d66;color:#fff;border:1px solid #ffffff33;border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center;font:600 .9rem system-ui,sans-serif;box-shadow:0 6px 24px #0008";
-    b.innerHTML='<span style="flex:1">'+(ev?'📲 Instala Cerebritos en tu móvil':'📲 Para instalarlo: toca Compartir y «Añadir a pantalla de inicio»')+'</span>'+(ev?'<button type="button" id="pwai" style="background:#ffcf3f;color:#1a1040;border:0;border-radius:10px;padding:8px 12px;font-weight:800">Instalar</button>':'')+'<button type="button" id="pwax" aria-label="Cerrar" style="background:none;border:0;color:#fff;font-size:1.1rem">✕</button>';
+    b.innerHTML='<span style="flex:1">'+(ev?'📲 Instala Cerebritos en este aparato':'📲 Para instalarlo: toca Compartir y «Añadir a pantalla de inicio»')+'</span>'+(ev?'<button type="button" id="pwai" style="background:#ffcf3f;color:#1a1040;border:0;border-radius:10px;padding:8px 12px;font-weight:800">Instalar</button>':'')+'<button type="button" id="pwax" aria-label="Cerrar" style="background:none;border:0;color:#fff;font-size:1.1rem">✕</button>';
     document.body.appendChild(b);
     const no=()=>{try{localStorage.setItem("rp_pwa_no",n+1)}catch(e){}b.remove()};
     document.getElementById("pwax").onclick=no;
     const i=document.getElementById("pwai");if(i)i.onclick=()=>{ev.prompt();ev.userChoice.finally(()=>{ev=null;b.remove()})};
     setTimeout(()=>b.remove(),15000);
   }
-  if(/iPhone|iPad|iPod/i.test(navigator.userAgent))setTimeout(()=>{if(!SALA_PWA())show()},4000);
+  if(esIOS)setTimeout(()=>{if(!SALA_PWA())show()},4000);
   function SALA_PWA(){return /[?&]sala=/.test(location.search)}
 })();
 /* ================= Arranque ================= */
