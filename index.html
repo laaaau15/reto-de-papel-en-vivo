@@ -3403,26 +3403,26 @@ const CATS=[["geo","🌍","Geografía"],["mapas","🗺️","Mapas y banderas"],[
  ["inventos","💡","Inventos"],["naturaleza","🐾","Naturaleza y animales"],["comida","🍲","Gastronomía"],["arte","🎨","Arte y literatura"],["mito","🐉","Mitología y cuentos"],
  ["cine","🎬","Cine"],["series","📺","Series"],["musica","🎵","Música"],["kpop","💜","K-pop"],["futbol","⚽","Fútbol"],["deportes","🏅","Deportes y récords"],
  ["cotilleos","💅","Cotilleos y famosos"],["videojuegos","🎮","Videojuegos"],["redes","📱","Internet y redes"],["marcas","🏷️","Marcas y logos"],["logos","🔎","Logo borroso"],["banderas","🚩","Banderas borrosas"],["precios","💶","¿Cuánto cuesta?"],["sintonias","📺","Adivina la sintonía"],["famosos","🕵️","¿Quién es?"],
- ["lenguaje","🔤","Palabras y lenguaje"],["curiosos","🤓","Datos curiosos"],["disney","🏰","Disney y animación"],["sagas","⚡","Harry Potter y sagas"],["anime","🍥","Anime y manga"],["tiktok","🤳","TikTok y memes"],["noventas","📼","Años 90 y 2000"],["moda","👗","Moda y belleza"],["bebidas","🍹","Bebidas y cócteles"],["tecno","💻","Tecnología"],["viajes","✈️","Viajes y monumentos"],["oficios","👷","Trabajo y profesiones"],["mascotas","🐶","Mascotas"],["dichos","💬","Dichos y expresiones"],["variado","🎲","Retos variados"],["cancion","🎵","Adivina la canción"],["escena","🎬","Adivina la peli o serie"],["retos","🧩","Retos y juegos de grupo"]];
+ ["lenguaje","🔤","Palabras y lenguaje"],["curiosos","🤓","Datos curiosos"],["disney","🏰","Disney y animación"],["sagas","⚡","Harry Potter y sagas"],["anime","🍥","Anime y manga"],["tiktok","🤳","TikTok y memes"],["noventas","📼","Años 90 y 2000"],["moda","👗","Moda y belleza"],["bebidas","🍹","Bebidas y cócteles"],["tecno","💻","Tecnología"],["viajes","✈️","Viajes y monumentos"],["oficios","👷","Trabajo y profesiones"],["mascotas","🐶","Mascotas"],["dichos","💬","Dichos y expresiones"],["navidad","🎄","Navidad y tradiciones"],["tele","📡","Tele en España"],["espacio","🚀","Espacio y astronomía"],["broadway","🎭","Musicales de Broadway"],["variado","🎲","Retos variados"],["cancion","🎵","Adivina la canción"],["escena","🎬","Adivina la peli o serie"],["retos","🧩","Retos y juegos de grupo"]];
 const PACKS=[["todo","🌈 Todas",CATS.filter(c=>c[0]!=="fam").map(c=>c[0])],
- ["friki","🤩 Friki y ocio",["cine","series","musica","kpop","futbol","deportes","cotilleos","videojuegos","redes","disney","sagas","anime","tiktok","noventas","moda","bebidas","cancion","escena","sintonias","famosos"]],
- ["cultura","🎓 Cultura general",["geo","mapas","banderas","imagen","historia","espana","ciencia","mates","inventos","naturaleza","comida","arte","mito","tecno","viajes","oficios","mascotas","variado"]],
+ ["friki","🤩 Friki y ocio",["cine","series","musica","kpop","futbol","deportes","cotilleos","videojuegos","redes","disney","sagas","anime","tiktok","noventas","moda","bebidas","cancion","escena","sintonias","famosos","tele","broadway"]],
+ ["cultura","🎓 Cultura general",["geo","mapas","banderas","imagen","historia","espana","ciencia","mates","inventos","naturaleza","comida","arte","mito","tecno","viajes","oficios","mascotas","variado","espacio","navidad"]],
  ["palabras","🔤 Palabras y curiosidades",["lenguaje","curiosos","marcas","logos","precios","dichos","variado"]],
- ["pantallas","🎬 Cine y series",["cine","series","disney","sagas","anime","escena","sintonias"]],
+ ["pantallas","🎬 Cine y series",["cine","series","disney","sagas","anime","escena","sintonias","tele","broadway"]],
  ["adivina","🎧 Adivina canciones y pelis",["cancion","escena","sintonias"]],
- ["musica","🎤 Música y famosos",["musica","kpop","cotilleos","tiktok","redes","cancion","famosos"]],
+ ["musica","🎤 Música y famosos",["musica","kpop","cotilleos","tiktok","redes","cancion","famosos","broadway"]],
  ["deporte","⚽ Deportes",["futbol","deportes"]],
- ["mundo","🌍 Viajar por el mundo",["geo","mapas","banderas","viajes","comida","bebidas"]],
+ ["mundo","🌍 Viajar por el mundo",["geo","mapas","banderas","viajes","comida","bebidas","navidad"]],
  ["pasado","🏛️ Historia y arte",["historia","espana","arte","mito"]],
- ["ciencia","🔬 Ciencia y naturaleza",["ciencia","mates","inventos","naturaleza","tecno","mascotas"]],
+ ["ciencia","🔬 Ciencia y naturaleza",["ciencia","mates","inventos","naturaleza","tecno","mascotas","espacio"]],
  ["nostalgia","📼 Nostalgia y ocio",["noventas","videojuegos","moda","marcas","imagen","logos"]],
- ["aqui","🇪🇸 Muy de aquí",["espana","dichos","lenguaje","comida","precios"]],
+ ["aqui","🇪🇸 Muy de aquí",["espana","dichos","lenguaje","comida","precios","tele","navidad"]],
  ["retos","🧩 Retos y juegos de grupo",["retos"]],
- ["fiesta","🎉 Fiesta con amigos",["tiktok","cotilleos","bebidas","noventas","musica","curiosos","variado","cancion","escena","sintonias","logos","precios"]]];
+ ["fiesta","🎉 Fiesta con amigos",["tiktok","cotilleos","bebidas","noventas","musica","curiosos","variado","cancion","escena","sintonias","logos","precios","tele","navidad","broadway"]]];
 const PACKG=[["Grandes grupos",["friki","cultura","palabras","retos"]],["Por temas",["adivina","pantallas","musica","deporte","mundo","pasado","ciencia","nostalgia","aqui","fiesta"]]];
 const DIFS=[["fam","👨‍👩‍👧","Familiar","para todos"],["normal","⚖️","Normal","equilibrado"],["exp","🧠","Experto","más exigente"]];
-const difName=d=>(DIFS.find(x=>x[0]===d)||DIFS[1])[2];
-const difOk=(c,d)=>d==="fam"?c.d===1:d==="exp"?c.d===3:true;
+/*J6_NODIF*/const difName=d=>"todas las tarjetas";
+const difOk=(c,d)=>true;
 const poolOk=(c,cats,d)=>cardOk(c,cats)&&difOk(c,d);
 const TEAMS=[["Coral","var(--coral)"],["Sol","var(--sun)"],["Menta","var(--mint)"],["Uva","var(--grape)"]];
 const cardOk=(c,cats)=>cats.includes(c.cat)||(cats.includes("fam")&&c.fam===1);
@@ -3685,7 +3685,7 @@ function loadCards(){
 function landing(){
   const cfg=Object.assign({total:10,dur:60,cats:PACKS[0][2].slice(),teams:0},store.get("rp3_cfg",{}));
   cfg.cats=PACKS[0][2].slice();
-  if(![0,2,3,4].includes(cfg.teams))cfg.teams=0;if(!["normal","super"].includes(cfg.modo))cfg.modo="normal";if(cfg.modo==="super")cfg.teams=0;if(!DIFS.some(x=>x[0]===cfg.dif))cfg.dif="normal";{const sv=store.get("rp3_sonido",null);SND.modo=[0,1,2].includes(sv)?sv:(store.get("rp3_musica",1)===0?0:2)}
+  if(![0,2,3,4].includes(cfg.teams))cfg.teams=0;if(!["normal","super"].includes(cfg.modo))cfg.modo="normal";if(cfg.modo==="super")cfg.teams=0;cfg.dif="normal";{const sv=store.get("rp3_sonido",null);SND.modo=[0,1,2].includes(sv)?sv:(store.get("rp3_musica",1)===0?0:2)}
   const rules=[["var(--coral)","8","Aciertos","Cada tarjeta da hasta 8 puntos según lo que aciertes (5 de 6 bien = 7 puntos). Las de una sola pregunta (Trivial, canción, escena) dan 6, y +2 al primero que acierta."],["var(--mint)","+2","Pleno","Toda la tarjeta bien: 2 puntos extra."],
     ["var(--sun)","⚡","Rayo","Envía la tarjeta completa en el primer tercio del tiempo (en las de una sola pregunta, en 5 s): +1."],["var(--sky)","🔥","Rachas","Una tarjeta es buena si aciertas al menos 3 de cada 4 (en Pistas, si aciertas con 1 o 2 pistas). 2 buenas seguidas +1; 3 o más seguidas +2 cada vez."],
     ["var(--pink)","×2","Doble o nada","Una vez por partida: si aciertas al menos 3 de cada 4, la ronda vale el doble; si no, −2."],["var(--grape)","×3","Gran Reto","La última tarjeta vale el triple."],
@@ -3716,7 +3716,7 @@ function landing(){
         <div class="lrow"><label for="ntot">Tarjetas</label>
           <div class="numrow"><input type="number" id="ntot" min="1" max="200" value="${cfg.total}" inputmode="numeric">
           ${[5,10,20,30].map(n=>`<button type="button" class="chipbtn" data-n="${n}" aria-pressed="${cfg.total==n}">${n}</button>`).join("")}<span class="status muted" id="durinfo"></span></div></div>
-        <div class="lrow"><label>Dificultad</label>
+        <div class="lrow" hidden style="display:none"><label>Dificultad</label>
           <div class="difs" id="segDif">${DIFS.map(([k,e,t,d])=>`<button type="button" class="chipbtn" data-dif="${k}" aria-pressed="${cfg.dif===k}">${e} ${t}<small>${d}</small></button>`).join("")}</div></div>
         <div class="lrow"><label>Categorías</label>
           <div class="numrow"><button type="button" class="chipbtn" id="todas">🌈 Todas</button>
@@ -3764,7 +3764,7 @@ function landing(){
   document.getElementById("rulesok").onclick=()=>{document.getElementById("rulesd").open=false};
   const ntot=document.getElementById("ntot");
   const sumUpd=()=>{const s=document.getElementById("custsum");if(!s)return;const all=samePack(cfg.cats,PACKS[0][2]);
-    s.textContent=`${cfg.total} tarjetas · ${difName(cfg.dif)} · ${all?"todas las categorías":cfg.cats.length+(cfg.cats.length===1?" categoría":" categorías")}${TARJETAS?` (${fmt(TARJETAS.filter(c=>poolOk(c,cfg.cats,cfg.dif)).length+grpAvail(cfg.cats,cfg.dif))} disponibles)`:""} · ${cfg.dur===60?"1 min":cfg.dur===90?"1 min y medio":"2 min"} · ${["sin sonido","solo efectos TV","show TV completo"][SND.modo]}`};
+    s.textContent=`${cfg.total} tarjetas · ${all?"todas las categorías":cfg.cats.length+(cfg.cats.length===1?" categoría":" categorías")}${TARJETAS?` (${fmt(TARJETAS.filter(c=>poolOk(c,cfg.cats,cfg.dif)).length+grpAvail(cfg.cats,cfg.dif))} disponibles)`:""} · ${cfg.dur===60?"1 min":cfg.dur===90?"1 min y medio":"2 min"} · ${["sin sonido","solo efectos TV","show TV completo"][SND.modo]}`};
   const upd=()=>{let n=Math.max(1,Math.min(200,parseInt(ntot.value)||0));cfg.total=n;sumUpd();store.set("rp3_cfg",cfg);
     document.querySelectorAll("[data-n]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.n===n));
     const min=Math.round(n*(cfg.dur+30)/60);document.getElementById("durinfo").textContent=`≈ ${min} min de partida`};
@@ -3784,7 +3784,7 @@ function landing(){
     const n=TARJETAS.filter(c=>poolOk(c,cfg.cats,cfg.dif)).length+grpAvail(cfg.cats,cfg.dif);
     const cnt=`🃏 <b>${fmt(n)}</b> ${n===1?"tarjeta disponible":"tarjetas disponibles"}`;
     document.getElementById("popn").innerHTML=cnt;
-    document.getElementById("ncards").innerHTML=`<span class="ncount">${cnt}</span> con esta selección (${difName(cfg.dif)}) · ${fmt(TARJETAS.length)} en el juego · ${(()=>{const u=new Set(store.get("rp3_usadas",[]));const left=TARJETAS.filter(c=>poolOk(c,cfg.cats,cfg.dif)&&medAvail(c)&&!u.has(c.n)).length+grpAvail(cfg.cats,cfg.dif);const pg=Math.floor(left/Math.max(1,cfg.total));
+    document.getElementById("ncards").innerHTML=`<span class="ncount">${cnt}</span> con esta selección · ${fmt(TARJETAS.length)} en el juego · ${(()=>{const u=new Set(store.get("rp3_usadas",[]));const left=TARJETAS.filter(c=>poolOk(c,cfg.cats,cfg.dif)&&medAvail(c)&&!u.has(c.n)).length+grpAvail(cfg.cats,cfg.dif);const pg=Math.floor(left/Math.max(1,cfg.total));
       return pg>=1?`Os quedan <b>${pg}</b> ${pg===1?"partida":"partidas"} de ${cfg.total} tarjetas sin repetir${pg<3?' <b style="color:var(--sun)">⚠️ Pocas: añade categorías o cambia de nivel</b>':""}.`:'<b style="color:var(--sun)">⚠️ Ya habéis jugado casi todas: si empezáis, vuelven a salir desde el principio.</b>'})()}`;
     if(!cfg.cats.length){info.innerHTML='<span class="err">Elige al menos una categoría.</span>';cr.disabled=true;return}
     if(!n){info.innerHTML='<span class="err">No hay tarjetas de este nivel en esas categorías.</span>';cr.disabled=true;return}
@@ -3884,7 +3884,7 @@ async function startHost(cfg){
     try{const r=await roomInit(code);client=await connect(list[bi],{will:{topic:r.tp+"/estado",payload:r.off,retain:true,qos:1}});H.code=code;H.burl=list[bi];H.bkp=list.length>1&&bi>0}catch(e){}
   }
   if(!client){st.innerHTML='<span class="err">No he podido conectar. Comprueba que el ordenador tiene internet y vuelve a pulsar el botón.</span>';document.getElementById("crear").disabled=false;return}
-  Object.assign(H,{c:client,total:Math.min(cfg.total,TARJETAS.filter(c=>poolOk(c,cfg.cats,cfg.dif)).length+grpAvail(cfg.cats,cfg.dif))||1,dif:cfg.dif||"normal",dur:cfg.dur,qDur:cfg.dur,cats:cfg.cats.slice(),teams:cfg.teams,tsort:cfg.tsort==="azar"?"azar":"mano",modo:cfg.modo||"normal",maxp:MAXPS.includes(cfg.maxp)?cfg.maxp:16,expl:cfg.expl!==false,big:!!cfg.big,calm:!!cfg.calm,howSeen:[],banned:[],pen:-1,penIds:[],duel:-1,duelIds:[],granI:-1,nBase:0,stats:[],view:"",players:{},order:[],cards:[],ri:-1,phase:"lobby",ans:{},done:{},res:{},game:0,awards:{}});
+  Object.assign(H,{c:client,total:Math.min(cfg.total,TARJETAS.filter(c=>poolOk(c,cfg.cats,cfg.dif)).length+grpAvail(cfg.cats,cfg.dif))||1,dif:"normal",dur:cfg.dur,qDur:cfg.dur,cats:cfg.cats.slice(),teams:cfg.teams,tsort:cfg.tsort==="azar"?"azar":"mano",modo:cfg.modo||"normal",maxp:MAXPS.includes(cfg.maxp)?cfg.maxp:16,expl:cfg.expl!==false,big:!!cfg.big,calm:!!cfg.calm,howSeen:[],banned:[],pen:-1,penIds:[],duel:-1,duelIds:[],granI:-1,nBase:0,stats:[],view:"",players:{},order:[],cards:[],ri:-1,phase:"lobby",ans:{},done:{},res:{},game:0,awards:{}});
   hostWire(client);hostUI();
   renderHost();pub();
 }
@@ -4443,7 +4443,7 @@ function showRx(pid,e){const p=H.players[pid];if(!p||!Number.isInteger(e)||e<0||
   d.innerHTML=`<span class="rxe">${REACS[e][0]}</span><span class="rxw">${avc(p.av,p.bg)}${esc(p.name)}</span>`;l.appendChild(d);setTimeout(()=>d.remove(),3500);
   if(now-(H.lastCrowd||0)>350){H.lastCrowd=now;SND.crowd(e)}}
 function showIntro(){H.phase="intro";clearTimeout(H.introT);pub();renderHost();SND.fanfare();setTimeout(()=>SND.crowd(0),700);
-  const n=H.order.length;chySet([`🎬 ¡Bienvenidos a Cerebritos en vivo! Hoy ${n===1?"juega 1 concursante":`juegan ${n} concursantes`}.`,`🃏 ${H.nBase} tarjetas · ${packName(H.cats)} · nivel ${difName(H.dif)}`,"📱 Desde el móvil podéis mandar aplausos, risas… ¡y tomatazos!"]);
+  const n=H.order.length;chySet([`🎬 ¡Bienvenidos a Cerebritos en vivo! Hoy ${n===1?"juega 1 concursante":`juegan ${n} concursantes`}.`,`🃏 ${H.nBase} tarjetas · ${packName(H.cats)}`,"📱 Desde el móvil podéis mandar aplausos, risas… ¡y tomatazos!"]);
   H.introT=setTimeout(()=>{if(H.phase==="intro")nextCard()},Math.min(9500,3000+n*500))}
 /* ---- rótulo inferior (chyron) con comentarios automáticos ---- */
 const CHY={list:[],i:0,timer:null};
@@ -4558,7 +4558,7 @@ function renderHost0(){
       :`<div class="cons">${H.order.map((id,i)=>con(id,i)).join("")}</div>`;
     app.innerHTML=`<div class="row" style="justify-content:space-between">${logo("clamp(1.4rem,3vw,2.2rem)")}<span class="live">En directo</span></div>
       <div class="intro"><p class="ik">Cerebritos en vivo presenta</p><h1>¡Hoy juegan…!</h1>${body}
-      <p class="iinfo">${H.nBase} tarjetas · ${esc(packName(H.cats))} · nivel ${difName(H.dif)}${H.modo==="super"?" · ❤️ Supervivencia":""}</p>
+      <p class="iinfo">${H.nBase} tarjetas · ${esc(packName(H.cats))}${H.modo==="super"?" · ❤️ Supervivencia":""}</p>
       <button class="btn" data-next id="ishow">▶ ¡Que empiece el show!</button></div>`;
     document.getElementById("ishow").onclick=()=>{clearTimeout(H.introT);if(H.phase==="intro")nextCard()};return}
   if(H.phase==="lobby"){
@@ -4587,7 +4587,7 @@ function renderHost0(){
           </div>
           <div class="row" style="margin-top:4px">
             <button class="btn" data-next id="go" ${n?"":"disabled"}>¡Empezar!</button>
-            <span class="status">${H.total} tarjetas · ${mmss(H.dur)} ${H.dur>=60?"min":"s"} cada una · ${esc(packName(H.cats))} · nivel ${difName(H.dif)} · la última es el Gran Reto${H.modo==="super"?" · ❤️ Supervivencia: 3 vidas":""}${H.reiniciadas?" · Ya habíais jugado todas las tarjetas de estas categorías: empiezan de nuevo":""}</span>
+            <span class="status">${H.total} tarjetas · ${mmss(H.dur)} ${H.dur>=60?"min":"s"} cada una · ${esc(packName(H.cats))} · la última es el Gran Reto${H.modo==="super"?" · ❤️ Supervivencia: 3 vidas":""}${H.reiniciadas?" · Ya habíais jugado todas las tarjetas de estas categorías: empiezan de nuevo":""}</span>
           </div>
         </div>
       </div>`;
@@ -4707,7 +4707,7 @@ function endBind(){
 
 /* ================= Jugador (móvil) ================= */
 const J={};
-const GAMEV=12; // tanda 3: súbelo cuando cambie lo que se envían la pantalla y los móviles
+const GAMEV=15; // tanda 3: súbelo cuando cambie lo que se envían la pantalla y los móviles
 function rxBar(){return `<div class="rxbar"><p>📣 Reacciona en la pantalla grande:</p>${REACS.map(([e,t],i)=>`<button type="button" class="rxb" data-rx="${i}" aria-label="${t}">${e}<small>${t}</small></button>`).join("")}</div>`}
 document.addEventListener("click",e=>{const b=e.target.closest(".rxb");if(!b||!J.c)return;const now=Date.now();if(now-(J.lastRx||0)<700)return;J.lastRx=now;
   try{pubE(J.c,J.code,"/j/"+J.pid,JSON.stringify({t:"rx",e:+b.dataset.rx,tok:J.tok}),{qos:0})}catch(x){}b.classList.add("hit");setTimeout(()=>b.classList.remove("hit"),250);vib(15)});
@@ -7138,8 +7138,8 @@ const J5={IMP_DUR:150,OND_DUR:60,ESC_W:50,ESC_V:60,PAT_DUR:60,PAT_MIN:20,PAT_MAX
  [ESCV,"opt","Letras","✍️","¿Quién ha escrito cada una?","Vota quién ha escrito cada respuesta."],
  [PATM,"txt","Letras","💣","Que no te explote","Sale una lista (por ejemplo, «Frutas») y una bomba. Quien la tiene escribe en su móvil algo de la lista que no haya salido y la bomba pasa a otra persona. Explota entre los 20 y los 45 segundos, sin avisar: a quien la tenga, −3 puntos; los demás, +2."]
 ].forEach(([m,k,c,e,d,h])=>{KIND[m]=k;MK[m]=c;EICON[m]=e;ICON[m]=`<span class="eic" aria-hidden="true">${e}</span>`;MECDESC[m]=d;HOWTO[m]=h});
-const j5Mine=R=>!!R&&!!(R.imp||R.onda||R.esc||R.pat);
-const j5Type=R=>!R?"":R.mim?"mim":R.imp?"imp":R.onda?"onda":R.esc?"esc":R.pat?"pat":"";
+const j5Mine=R=>!!R&&!!(R.imp||R.onda||R.esc||R.pat||R.caj);
+const j5Type=R=>!R?"":R.mim?"mim":R.imp?"imp":R.onda?"onda":R.caj?"caj":R.fun?"deb":R.esc?"esc":R.pat?"pat":"";
 const j5ph=()=>(H.order||[]).filter(id=>H.players[id]&&!H.players[id].nm&&alive(id));
 const j5n=()=>980000+Math.floor(Math.random()*9999);
 const j5css=document.createElement("style");j5css.textContent=`
@@ -7234,7 +7234,7 @@ function patTick(){const c=H.cards&&H.cards[H.ri];if(!c||!c.R.pat||H.phase!=="q"
 // tiempo de cada prueba
 const pub0_j5=pub;
 pub=function(){if(H.phase==="q"&&H.cards&&H.cards[H.ri]&&H.ri!==H.pen){const R=H.cards[H.ri].R;if(j5Mine(R)){const k=H.ri+"|"+H.game+"|"+(R.st||"");
-    if(H.j5k!==k){H.j5k=k;H.j5d=R.imp?J5.IMP_DUR:R.onda?J5.OND_DUR:R.esc?(R.st==="v"?J5.ESC_V:J5.ESC_W):J5.PAT_DUR}H.qDur=H.j5d}}
+    if(H.j5k!==k){H.j5k=k;H.j5d=R.imp?J5.IMP_DUR:R.onda?J5.OND_DUR:R.esc?(R.st==="v"?J5.ESC_V:J5.ESC_W):R.caj?150:J5.PAT_DUR}H.qDur=H.j5d}}
   return pub0_j5.apply(this,arguments)};
 ["j5k","j5d","patLoser","patFuse","patI","patN"].forEach(k=>{if(!HKEYS.includes(k))HKEYS.push(k)});
 // partida retomada a medias con la bomba en marcha
@@ -7620,6 +7620,337 @@ renderChallenge=function(s){renderChallenge0_lbi.apply(this,arguments);const R=s
       const dd=draft();dd.a[i]=t===""||t===","?null:lbiNum(t);saveDrafts();clearTimeout(J.deb);J.deb=setTimeout(()=>sendAns(false),400);
       const b=document.getElementById("send");if(b)b.textContent=`Enviar (${filledCount(R,dd.a)}/${size(R)})`})})};
 /*/LBI_JS*/
+/*T12_JS*/
+/* ================= 8 dic (tanda 12): imágenes que se aclaran y pregunta con foto =================
+   · «Dibujo que se aclara» (Adivina la imagen), «Silueta que se aclara» (Mapas y banderas) y «Foto que se aclara»:
+     tarjetas scene.loc como «Logo borroso» (6 → 1 punto, se aclara cada 2 s).
+   · «Pregunta con foto» (scene.k "ver"): la foto se ve clara desde el principio y se pregunta algo sobre ella. */
+Object.assign(LBI.NAME,{dib:"Dibujo que se aclara",sil:"Silueta que se aclara",img:"Foto que se aclara",ver:"Pregunta con foto"});
+Object.assign(LBI.CRED,{dib:"Dibujo: game-icons.net (CC BY 3.0)",sil:"Mapa: Natural Earth / IGN",img:"Foto: Wikimedia Commons",ver:"Foto: Wikimedia Commons"});
+EICON["Dibujo que se aclara"]="✏️";EICON["Silueta que se aclara"]="🗺️";EICON["Foto que se aclara"]="📷";EICON["Pregunta con foto"]="🖼️";
+for(const m of ["Dibujo que se aclara","Silueta que se aclara","Foto que se aclara","Pregunta con foto"])ICON[m]=`<span class="eic" aria-hidden="true">${EICON[m]}</span>`;
+MECDESC["Dibujo que se aclara"]="El dibujo se va aclarando";MECDESC["Silueta que se aclara"]="El mapa se va aclarando";MECDESC["Foto que se aclara"]="La foto se va aclarando";MECDESC["Pregunta con foto"]="Mira la foto y responde";
+HOWTO["Dibujo que se aclara"]="Sale un dibujo muy borroso y con mucho zoom, y cada 2 segundos se ve un poco mejor. Toca qué es en cuanto lo sepas, pero solo una vez: al principio vale 6 puntos y cada 2 segundos uno menos, hasta 1. Fallar no quita puntos.";
+HOWTO["Silueta que se aclara"]="Sale la forma de un país o de una provincia, muy borrosa y con mucho zoom, y cada 2 segundos se ve un poco mejor. Toca cuál es en cuanto lo sepas, pero solo una vez: al principio vale 6 puntos y cada 2 segundos uno menos, hasta 1. Fallar no quita puntos.";
+HOWTO["Foto que se aclara"]="Sale una foto muy borrosa y con mucho zoom, y cada 2 segundos se ve un poco mejor. Toca qué es en cuanto lo sepas, pero solo una vez: al principio vale 6 puntos y cada 2 segundos uno menos, hasta 1. Fallar no quita puntos.";
+HOWTO["Pregunta con foto"]="Mira bien la foto de la pantalla y elige en el móvil la respuesta correcta entre las cuatro.";
+const T12K={dib:1,sil:1,img:1,ver:1};
+const prepare0_t12=prepare;
+prepare=function(card){const x=prepare0_t12.apply(this,arguments);if(!x||!x.R||!card||!card.scene||!T12K[card.scene.k])return x;const R=x.R;const k=card.scene.k;
+  if(k==="ver"){delete R.prog;delete R.zo;R.ins=card.rows[0][0].replace(/^\S+\s/,"")+" Mira la foto y elige la respuesta.";return x}
+  R.ins=k==="dib"?"El dibujo se va aclarando. ¿Qué es? ¡Toca la respuesta en cuanto lo sepas! Solo vale una.":
+    k==="sil"?"La silueta se va aclarando. ¿Cuál es? ¡Toca la respuesta en cuanto lo sepas! Solo vale una.":
+    "La foto se va aclarando. "+card.rows[0][0].replace(/^\S+\s/,"")+" ¡Toca la respuesta en cuanto lo sepas! Solo vale una.";
+  return x};
+const howDemo0_t12=howDemo;
+howDemo=function(m){
+  if(m==="Dibujo que se aclara"||m==="Silueta que se aclara"||m==="Foto que se aclara")return howDemo0_t12("Escena borrosa").replace("Borrosa → clara",m==="Dibujo que se aclara"?"✏️ Dibujo borroso → claro":m==="Silueta que se aclara"?"🗺️ Silueta borrosa → clara":"📷 Foto borrosa → clara");
+  if(m==="Pregunta con foto")return `<div class="hx" aria-hidden="true"><div class="hq">🖼️ ¿En qué país está este monumento?</div><div class="ho"><div class="o hit">Francia</div><div class="o">Italia</div><div class="o">Bélgica</div><div class="o">Austria</div></div><div class="cap">Mira la foto y responde</div></div>`;
+  return howDemo0_t12.apply(this,arguments)};
+const mediaQ0_t12=mediaQ;
+mediaQ=function(R){const h=mediaQ0_t12.apply(this,arguments);if(!R||!T12K[R.lbk])return h;
+  return h.replace(/alt="(Logo|Foto|Bandera) misteriosa"/,`alt="${R.lbk==="dib"?"Dibujo misterioso":R.lbk==="sil"?"Silueta misteriosa":"Foto"}"`)};
+/*/T12_JS*/
+/*J6_PERFIL_JS*/
+// ---- Perfil del jugador y logros (se guardan en el móvil de cada persona) ----
+const LOGROS=[
+ ["deb","🌱","Debutante","Juega tu primera partida",p=>p.p>=1],
+ ["hab","🎲","Habitual","Juega 5 partidas",p=>p.p>=5],
+ ["vet","🎖️","Veterano","Juega 20 partidas",p=>p.p>=20],
+ ["pod","🥉","En el podio","Acaba entre los 3 primeros",p=>p.pod>=1],
+ ["cam","🏆","Campeón","Gana una partida",p=>p.v>=1],
+ ["tri","👑","Tricampeón","Gana 3 partidas",p=>p.v>=3],
+ ["ple","🎯","Pleno","Haz tu primer pleno",p=>p.pl>=1],
+ ["fra","🏹","Francotirador","Haz 10 plenos",p=>p.pl>=10],
+ ["ray","⚡","Rayo","Consigue 3 Rayos de velocidad",p=>p.ray>=3],
+ ["rac","🔥","Racha de fuego","Encadena 3 tarjetas buenas seguidas",p=>p.st>=3],
+ ["pts","💯","Cien puntos","Suma 100 puntos entre todas tus partidas",p=>p.pts>=100],
+ ["kpt","💎","Medio millar","Suma 500 puntos en total",p=>p.pts>=500],
+ ["rec","🚀","Partidón","Haz 60 puntos o más en una partida",p=>p.best>=60],
+ ["aci","🧠","Cerebrito","Acumula 100 aciertos",p=>p.aci>=100],
+ ["soc","🎉","Fiesta grande","Juega con 6 personas o más",p=>p.mxn>=6]];
+const PERF0=()=>({p:0,v:0,pod:0,pts:0,best:0,pl:0,aci:0,ray:0,st:0,mxn:0,last:"",lg:{},nuevo:[]});
+function perfGet(){const x=store.get("rp_perfil",null);return Object.assign(PERF0(),x&&typeof x==="object"?x:{})}
+function perfAdd(m){
+  const P=perfGet();const key=String(m.code)+"|"+String(m.gm);if(P.last===key)return P;P.last=key;
+  const n=x=>Math.max(0,Math.min(100000,+x||0));
+  P.p++;if(m.pos===1&&n(m.sc)>0)P.v++;if(m.pos>=1&&m.pos<=3&&m.n>=2&&n(m.sc)>0)P.pod++;
+  P.pts+=n(m.sc);P.best=Math.max(P.best,n(m.sc));P.pl+=n(m.pl);P.aci+=n(m.aci);P.ray+=n(m.ray);P.st=Math.max(P.st,n(m.st));P.mxn=Math.max(P.mxn,n(m.n));
+  LOGROS.forEach(l=>{if(!P.lg[l[0]]&&l[4](P)){P.lg[l[0]]=Date.now();P.nuevo.push(l[0])}});
+  store.set("rp_perfil",P);return P}
+function perfToast(txt){let t=document.getElementById("j6toast");if(!t){t=document.createElement("button");t.type="button";t.id="j6toast";t.className="j6toast";document.body.appendChild(t);t.onclick=()=>{t.classList.remove("on");perfOpen()}}
+  t.textContent=txt;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),6000)}
+function perfOpen(){
+  if(document.getElementById("j6prof"))return;const P=perfGet();const nuevo=new Set(P.nuevo);
+  const o=document.createElement("div");o.id="j6prof";o.className="j6prof";o.setAttribute("role","dialog");o.setAttribute("aria-label","Mi perfil y logros");
+  const got=LOGROS.filter(l=>P.lg[l[0]]).length;
+  const st=[["Partidas",P.p],["Victorias",P.v],["Puntos",fmt(P.pts)],["Mejor partida",fmt(P.best)],["Plenos",P.pl],["Aciertos",fmt(P.aci)],["Rayos",P.ray],["Mejor racha",P.st]];
+  o.innerHTML=`<div class="j6card glass"><button type="button" class="j6x" aria-label="Cerrar">✕</button>
+   <div class="j6top">${avc(J.av||"🙂",J.bg||1,"profav")}<h2>${esc(J.name||"Jugador")}</h2><p class="status">${P.p?`${P.p} ${P.p===1?"partida":"partidas"} · ${got} de ${LOGROS.length} logros`:"Aún no has jugado ninguna partida: ¡al terminar la primera se abre tu primer logro!"}</p></div>
+   <div class="j6st">${st.map(([a,b])=>`<div><b>${b}</b><small>${a}</small></div>`).join("")}</div>
+   <p class="kicker" style="margin:12px 0 6px">🏅 Logros</p>
+   <div class="j6lg">${LOGROS.map(l=>{const ok=!!P.lg[l[0]];return `<div class="j6l ${ok?"ok":"no"}${nuevo.has(l[0])?" new":""}"><span class="j6i">${ok?l[1]:"🔒"}</span><span><b>${l[2]}${nuevo.has(l[0])?" · ¡nuevo!":""}</b><small>${l[3]}</small></span></div>`}).join("")}</div>
+   <p class="status" style="margin-top:10px;text-align:center">Tu perfil y tus logros se guardan en este móvil.</p></div>`;
+  document.body.appendChild(o);o.querySelector(".j6x").onclick=()=>{o.remove();const P2=perfGet();if(P2.nuevo.length){P2.nuevo=[];store.set("rp_perfil",P2)}};
+  o.addEventListener("click",e=>{if(e.target===o)o.querySelector(".j6x").click()})}
+document.addEventListener("click",e=>{const b=e.target.closest(".phead .me, #j6pb");if(b&&typeof J!=="undefined"&&J.pid){e.preventDefault();perfOpen()}});
+{const st=document.createElement("style");st.textContent=`
+.phead .me{cursor:pointer}
+.j6toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,160%);z-index:60;border:0;border-radius:16px;padding:12px 16px;font:inherit;font-weight:700;color:#fff;background:linear-gradient(135deg,#b26bff,#ff4fa8);box-shadow:0 8px 28px rgba(0,0,0,.45);transition:transform .35s;max-width:92vw}
+.j6toast.on{transform:translate(-50%,0)}
+.j6prof{position:fixed;inset:0;z-index:70;background:rgba(8,6,24,.82);display:grid;place-items:center;padding:12px;overflow:auto}
+.j6card{position:relative;width:min(440px,100%);max-height:94vh;overflow:auto;padding:18px;border-radius:22px}
+.j6x{position:absolute;right:10px;top:10px;border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:50%;width:34px;height:34px;font-size:1rem}
+.j6top{display:grid;justify-items:center;gap:6px;text-align:center}
+.j6st{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.j6st div{background:rgba(255,255,255,.07);border-radius:12px;padding:8px 4px;text-align:center}
+.j6st b{display:block;font-size:1.15rem}.j6st small{font-size:.68rem;opacity:.8}
+.j6lg{display:grid;gap:8px}
+.j6l{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.07)}
+.j6l small{display:block;opacity:.8;font-size:.78rem}.j6i{font-size:1.6rem;width:36px;text-align:center}
+.j6l.no{opacity:.55}.j6l.new{outline:2px solid #ffd23f;background:rgba(255,210,63,.14)}
+`;document.head.appendChild(st)}
+// ---- el presentador manda a cada móvil su resumen al terminar ----
+{const rv=reveal;reveal=function(){const r=rv.apply(this,arguments);try{
+  const k=H.game+"|"+H.ri;if(H.j6k!==k&&H.phase==="reveal"){H.j6k=k;
+   const a=H.awards&&H.awards.rayo;if(a&&H.players[a[0]])H.players[a[0]].nRay=(H.players[a[0]].nRay||0)+1;
+   H.order.forEach(id=>{const p=H.players[id];if(p)p.mxSt=Math.max(p.mxSt||0,p.streak||0)})}}catch(e){}return r}}
+{const fi=finish;finish=function(){const r=fi.apply(this,arguments);try{
+  const rk=ranking();rk.forEach(p=>{const pos=1+rk.filter(q=>q.score>p.score).length;
+   priv(p.id,{t:"fin6",gm:String(H.game),code:H.code,sc:p.score,pos,n:rk.length,pl:p.plenos||0,aci:p.aci||0,ray:p.nRay||0,st:p.mxSt||0})})}catch(e){}return r}}
+{const op=onPriv;onPriv=function(m){if(m&&m.t==="fin6"){try{const antes=new Set(Object.keys(perfGet().lg));const P=perfAdd(Object.assign({},m,{code:J.code}));
+   const nw=P.nuevo.filter(k=>!antes.has(k));const l=nw.length&&LOGROS.find(x=>x[0]===nw[0]);
+   perfToast(l?`🏅 ¡Logro desbloqueado: ${l[2]}!${nw.length>1?` (+${nw.length-1})`:""}`:"🏅 Tu perfil se ha actualizado")}catch(e){}return}
+  return op.apply(this,arguments)}}
+// botón en la tarjeta de perfil (antes de entrar a la sala)
+{const ps=playerStart;playerStart=function(){const r=ps.apply(this,arguments);try{const g=document.getElementById("pgo");if(g&&!document.getElementById("j6pb")){
+   const b=document.createElement("button");b.type="button";b.id="j6pb";b.className="linkbtn";b.textContent="🏅 Mi perfil y logros";g.insertAdjacentElement("afterend",b)}}catch(e){}return r}}
+/*/J6_PERFIL_JS*/
+/*J6_JUEGOS_JS*/
+// ============ La caja fuerte (cooperativa) y «La respuesta más graciosa» (premisas polémicas) ============
+const CAJM="La caja fuerte",DEBM="La respuesta más graciosa",DEBV="La respuesta más graciosa · Votación";
+[[CAJM,"txt","Pistas","🔐","Abrid la caja fuerte entre todos","Todos ganáis o todos perdéis. Hay un código secreto de 4 cifras. Cada móvil recibe en secreto algunas pistas, y NINGUNA persona tiene suficientes para sacarlo sola: hablad, juntad las pistas y probad el código en cualquier móvil. Tenéis 4 intentos y 2 minutos y medio. Si abrís la caja: +6 para todos y +1 por cada intento que os sobre (hasta +2)."],
+ [DEBM,"txt","Letras","😈","Responde lo más gracioso","Sale una situación o una opinión de dudosa moralidad. Cada uno escribe en el móvil su respuesta más graciosa, sin que nadie la vea. Después salen todas sin nombre y votáis la más graciosa (la tuya no se puede votar). +2 por cada voto, +3 a la ganadora y +1 a quien votó a la ganadora."],
+ [DEBV,"opt","Letras","😈","¿Cuál es la más graciosa?","Vota la respuesta más graciosa."]
+].forEach(([m,k,c,e,d,h])=>{KIND[m]=k;MK[m]=c;EICON[m]=e;ICON[m]=`<span class="eic" aria-hidden="true">${e}</span>`;MECDESC[m]=d;HOWTO[m]=h});
+const DEB_Q=[
+"Encuentras una cartera con 500 € y el DNI de la persona que más te cae mal del trabajo. ¿Qué haces?",
+"Tu pareja te pregunta si ha engordado. Tu respuesta más creativa es…",
+"Un amigo te cuenta que le ha puesto los cuernos a su pareja con tu otro amigo. Lo primero que le dices es…",
+"Descubres que tu vecino cultiva algo raro en el balcón. ¿Cómo lo gestionas?",
+"Si pudieras borrar un día de la historia de España, ¿cuál sería y por qué?",
+"Un desconocido te ofrece un millón de euros por no volver a usar el móvil nunca más. Tu respuesta es…",
+"Estás en un funeral y te entra un ataque de risa. ¿Qué excusa pones?",
+"Tu jefe te pide que mientas por él. ¿Cuál es la mentira más épica que cuentas?",
+"Te dan a elegir: perdonar una deuda de 10.000 € a tu peor enemigo o a tu mejor amigo. ¿A quién y por qué?",
+"Un genio te concede un deseo, pero el deseo tiene que ser ligeramente inmoral. ¿Cuál pides?",
+"Pillas a tu madre mirando tu historial del móvil. ¿Qué le dices?",
+"Si pudieras hacerte pasar por otra persona un día entero sin consecuencias, ¿a quién y qué harías?",
+"Tienes que dar un discurso en el funeral de alguien muy odiado. Empiezas diciendo…",
+"Es legal y gratis: tienes una máquina para leer la mente durante 1 minuto. ¿A quién se la aplicas?",
+"Tu mejor amigo te pide que seas el padrino de su boda… y no te cae bien su pareja. ¿Qué haces?",
+"Una persona famosa te pide que le guardes un secreto muy turbio. ¿Qué cobras por callarte?",
+"Se te cae la comida al suelo en una cita. ¿Cuál es tu excusa más caradura para comértela igual?",
+"Ves a un compañero robar bolígrafos de la oficina. ¿Cómo le chantajeas?",
+"Puedes eliminar de la existencia una cosa que usamos a diario. ¿Cuál y quién te lo agradecerá?",
+"Una abuela te pide que le hagas un «favor» que no es del todo legal. ¿Qué es y qué haces?",
+"Te toca la lotería y no se lo cuentas a nadie. ¿Cuál es la primera cosa egoísta que compras?",
+"Ganas un reality, pero solo si traicionas a tu mejor amigo. ¿Cómo lo justificas?",
+"Estás en el avión y el piloto anuncia un problema. ¿Qué es lo último que confiesas en voz alta?",
+"Te piden definir a este grupo con una mala palabra cariñosa. ¿Cuál es?",
+"Alguien de esta mesa va a ser abandonado en una isla desierta. ¿Quién y cuál es el motivo?",
+"Si pudieras cambiar la nota de un examen en secreto, ¿qué haces y a quién perjudicas?",
+"Tu ex te escribe a las 3 de la mañana. ¿Cuál es tu respuesta más ruin y más graciosa?",
+"Te encuentras a tu profesor favorito en una situación comprometida. ¿Qué dices?",
+"Si cada persona de la mesa tuviera un superpoder pero inútil, ¿cuál sería el tuyo?",
+"Te ofrecen vivir 200 años pero sin poder volver a comer algo que amas. ¿Qué eliges dejar?",
+"«Fingir una enfermedad para librarte de una boda es totalmente aceptable». Defiende o ataca esta frase.",
+"«Es mejor dejar a alguien por mensaje que en persona». Defiende o ataca esta frase con tu mejor argumento.",
+"«Los niños deberían poder votar a partir de los 8 años». Defiende o ataca esta frase de forma muy seria.",
+"«Revisar el móvil de tu pareja es una prueba de amor». Defiende esta frase como si te fuera la vida en ello.",
+"«Un buen refrito de tortilla de patata sin cebolla es un delito». Dictad sentencia.",
+"«Hay que cobrar por usar el aire acondicionado de los demás». Defiéndelo en tres líneas.",
+"«Mentir en el currículum es solo marketing personal». Defiende esta frase como un político.",
+"«Las vacaciones en familia son el peor invento de la humanidad». Defiende o ataca con un caso real inventado.",
+"«El que llega tarde siempre debería pagar la cuenta». Justifica la ley más justa del mundo.",
+"«Es aceptable dejar en visto a tu mejor amigo si tiene mala racha». Defiende o ataca.",
+"«Los cumpleaños deberían ser un día de trabajo normal». Defiende esta frase con pasión.",
+"«Regalar dinero en una boda es de mala educación». Defiende o ataca con elegancia.",
+"«Hay que denunciar al vecino que hace ruido a las 8 de la mañana un domingo». Defiende la sentencia.",
+"«Es normal tener un «amigo» al que solo ves para pedirle favores». Defiende esta amistad.",
+"Si te dieran inmunidad por un solo delito pequeño durante un día, ¿cuál cometerías?",
+"Tu pareja ha perdido el anillo de compromiso de tu abuela. ¿Qué historia inventas para salvarle?",
+"Te cuelas en una fiesta a la que no estás invitado. ¿Quién dices que eres?",
+"Un compañero se atribuye tu idea delante del jefe. ¿Cómo te vengas con clase?",
+"Te encuentras a tu mejor amigo besándose con tu ex. Tu primera frase es…",
+"¿Cuál es la peor excusa que darías para no ir a una cena de empresa?",
+"Si tu perro pudiera hablar, ¿qué secreto tuyo contaría en la cena de Navidad?",
+"Te toca hacer de abogado defensor de la peor persona de esta mesa. Empiezas con…",
+"El mejor titular de periódico sobre tu vida el día que te detengan sería…",
+"Se filtra tu historial de búsquedas. Tu comunicado oficial dice…",
+"Si pudieras dejar un mensaje anónimo en cada puerta del edificio, ¿qué pondrías?",
+"Descubres que el pastel de cumpleaños lo ha hecho alguien que odias. ¿Cómo lo disimulas?",
+"Una IA te pide consejo para ser más humana. Le recomiendas hacer algo moralmente dudoso: ¿qué?",
+"Tienes que elegir a alguien de esta mesa para esconder un cadáver (de mentira). ¿A quién y por qué?",
+"Tu suegra te pregunta qué opinas de su comida. Tu respuesta diplomática pero cruel es…",
+"Si el karma existiera de verdad, ¿qué te caería a ti esta semana?",
+"Un extraterrestre aterriza y pregunta qué es lo peor de los humanos. Tu respuesta es…",
+"Te hacen un test de moralidad y suspendes en una sola pregunta. ¿Cuál fue?"];
+// ---- generador de pistas de la caja fuerte (cada móvil ve solo algunas; entre todas, el código es único) ----
+const CAJ_ORD=["primera","segunda","tercera","cuarta"];
+function cajPool(){const P=[];
+  for(let i=0;i<4;i++){P.push({t:`La ${CAJ_ORD[i]} cifra es par.`,f:c=>c[i]%2===0});P.push({t:`La ${CAJ_ORD[i]} cifra es impar.`,f:c=>c[i]%2===1});
+    P.push({t:`La ${CAJ_ORD[i]} cifra es múltiplo de 3 (el 0 cuenta).`,f:c=>c[i]%3===0});
+    for(const t of [2,3,4,5,6,7]){P.push({t:`La ${CAJ_ORD[i]} cifra es mayor que ${t}.`,f:c=>c[i]>t});P.push({t:`La ${CAJ_ORD[i]} cifra es menor que ${t}.`,f:c=>c[i]<t})}
+    for(let j=0;j<4;j++)if(i!==j){P.push({t:`La ${CAJ_ORD[i]} cifra es mayor que la ${CAJ_ORD[j]}.`,f:c=>c[i]>c[j]});
+      if(i<j){P.push({t:`La ${CAJ_ORD[i]} y la ${CAJ_ORD[j]} cifra suman ${"?"}`,f:c=>true,sum:[i,j]});P.push({t:"",f:c=>true,dif:[i,j]});P.push({t:`La ${CAJ_ORD[i]} y la ${CAJ_ORD[j]} cifra son iguales.`,f:c=>c[i]===c[j]})}}}
+  P.push({t:"Ninguna cifra se repite.",f:c=>new Set(c).size===4});P.push({t:"Alguna cifra está repetida.",f:c=>new Set(c).size<4});
+  for(let k=0;k<=4;k++)P.push({t:`Hay exactamente ${k} ${k===1?"cifra par":"cifras pares"}.`,f:c=>c.filter(x=>x%2===0).length===k});
+  P.push({sumAll:1,t:"",f:c=>true});P.push({maxc:1,t:"",f:c=>true});P.push({minc:1,t:"",f:c=>true});return P}
+function cajClues(code){
+  const pool=cajPool().map(x=>{
+    if(x.sum){const [i,j]=x.sum;const s=code[i]+code[j];return {t:`La ${CAJ_ORD[i]} y la ${CAJ_ORD[j]} cifra suman ${s}.`,f:c=>c[i]+c[j]===s}}
+    if(x.dif){const [i,j]=x.dif;const d=Math.abs(code[i]-code[j]);return {t:d===0?`La ${CAJ_ORD[i]} y la ${CAJ_ORD[j]} cifra son iguales.`:`La ${CAJ_ORD[i]} y la ${CAJ_ORD[j]} cifra se llevan ${d} de diferencia.`,f:c=>Math.abs(c[i]-c[j])===d}}
+    if(x.sumAll){const s=code.reduce((a,b)=>a+b,0);return {t:`Las cuatro cifras suman ${s}.`,f:c=>c.reduce((a,b)=>a+b,0)===s}}
+    if(x.maxc){const m=Math.max(...code);return {t:`La cifra más alta es el ${m}.`,f:c=>Math.max(...c)===m}}
+    if(x.minc){const m=Math.min(...code);return {t:`La cifra más baja es el ${m}.`,f:c=>Math.min(...c)===m}}
+    return x}).filter(x=>x.f(code));
+  const all=[];for(let n=0;n<10000;n++)all.push([Math.floor(n/1000),Math.floor(n/100)%10,Math.floor(n/10)%10,n%10]);
+  const keep=(cs,s)=>s.filter(c=>cs.every(x=>x.f(c)));return {pool,all,keep}}
+function cajMake(nPl){
+  for(let tries=0;tries<60;tries++){
+    const code=[0,0,0,0].map(()=>Math.floor(Math.random()*10));const {pool,all,keep}=cajClues(code);
+    let cur=all,ch=[];const left=shuffle(pool.slice());
+    while(cur.length>1&&ch.length<12){let best=null;for(const x of left.slice(0,25)){if(ch.includes(x))continue;const nx=cur.filter(c=>x.f(c));if(nx.length<cur.length&&(!best||nx.length<best[1].length*1.6&&Math.random()<.5||!best))best=[x,nx]}
+      if(!best)break;ch.push(best[0]);cur=best[1];left.splice(left.indexOf(best[0]),1)}
+    if(cur.length!==1)continue;
+    const want=Math.max(nPl,Math.min(nPl*2,ch.length+1));let guard=0;while(ch.length<want&&guard++<80){const x=left[Math.floor(Math.random()*left.length)];if(x&&!ch.includes(x))ch.push(x)}
+    if(ch.length>nPl*3)continue;
+    const sh=shuffle(ch.slice());const per=Array.from({length:nPl},()=>[]);sh.forEach((x,i)=>per[i%nPl].push(x));
+    if(per.some(a=>!a.length))continue;
+    if(per.some(a=>keep(a,all).length<=1))continue;
+    return {code:code.join(""),per:per.map(a=>a.map(x=>x.t))}}
+  const code=[Math.floor(Math.random()*10),Math.floor(Math.random()*10),Math.floor(Math.random()*10),Math.floor(Math.random()*10)];
+  return {code:code.join(""),per:Array.from({length:nPl},(_,i)=>[`La ${CAJ_ORD[i%4]} cifra es el ${code[i%4]}.`])}}
+function cajCard(){return {R:{n:j5n(),tema:"🔐 La caja fuerte",mec:CAJM,cat:"variado",caj:1,maxT:4,tries:0,hist:[],open:false,ids:[],ready:0,
+  ins:"🔐 Cada móvil tiene pistas distintas del código. Hablad, juntad las pistas y probad el código de 4 cifras en cualquier móvil.",rows:[{q:"Abrid la caja fuerte entre todos",letters:""}]},S:{code:"",cl:[],w:[""],k:[0]}}}
+function debCard(){const q=j4pick(DEB_Q,"rp3_deb",x=>x);
+  return {R:{n:j5n(),tema:"😈 La respuesta más graciosa",mec:DEBM,cat:"variado",esc:1,fun:1,st:"w",prompt:q,ins:"Escribe tu respuesta más graciosa: luego se votan todas sin nombre.",rows:[{q,letters:""}],ids:[]},S:{w:[""],auth:[],k:[]}}}
+J5_MK.caj=cajCard;J5_MK.deb=debCard;
+["caj","deb"].forEach(t=>{if(!GRP.T.includes(t))GRP.T.push(t)});Object.assign(GRP.NAME,{caj:"La caja fuerte",deb:"La respuesta más graciosa"});
+J5_MIN.caj=3;J5_MIN.deb=3;
+{const ga=grpAvail;grpAvail=function(){const n=ga.apply(this,arguments);return n?n+DEB_Q.length+30:0}}
+// ---- partida: preparar la caja y mandar las pistas ----
+{const sq=startQ;startQ=function(){
+  const cur=H.cards&&H.cards[H.ri];const R=cur&&cur.R;const ph=j5ph();
+  if(R&&R.caj&&!R.ready&&ph.length>=3){const m=cajMake(ph.length);R.ids=ph.slice();R.ready=1;R.tries=0;R.hist=[];R.open=false;cur.S.code=m.code;cur.S.cl=ph.map((id,i)=>({id,c:m.per[i]}));H.j5k=null}
+  const r=sq.apply(this,arguments);
+  try{const R2=curR5();if(R2&&R2.caj&&R2.ready&&H.phase==="q"){setTimeout(()=>{const c=H.cards[H.ri];if(c&&c.R===R2)R2.ids.forEach(cajSend)},700);setTimeout(()=>chyPush("🔐 ¡La caja fuerte! Cada móvil tiene pistas distintas: hablad entre vosotros"),500)}}catch(e){console.error(e)}
+  return r}}
+function cajSend(id){const c=H.cards[H.ri];if(!c||!c.R.caj)return;const x=c.S.cl.find(q=>q.id===id);if(x)priv(id,{t:"cajc",g:H.game,r:H.ri+1,c:x.c})}
+{const hm=hostMsg;hostMsg=function(pid,m){const cur=H.cards&&H.cards[H.ri];const R=cur&&cur.R;
+  if(m&&(m.t==="cajq"||m.t==="cajg")){const p=H.players[pid];if(!p||typeof m.tok!=="string"||p.tok!==m.tok||!H.order.includes(pid))return;p.seen=Date.now();
+    if(!R||!R.caj||H.phase!=="q"||m.g!==H.game||m.r!==H.ri+1||H.paused)return;
+    if(m.t==="cajq"){cajSend(pid);return}
+    const c=String(m.c==null?"":m.c).replace(/\D/g,"");if(c.length!==4||R.open||R.tries>=R.maxT||!R.ids.includes(pid))return;
+    H.cajL=H.cajL||{};const now=Date.now();if(now-(H.cajL[pid]||0)<1200)return;H.cajL[pid]=now;
+    let k=0;for(let i=0;i<4;i++)if(c[i]===cur.S.code[i])k++;
+    R.tries++;R.hist.push([c,k,p.name]);
+    if(c===cur.S.code){R.open=true;try{SND.fanfare()}catch(e){}chyPush(`🔓 ¡${p.name} abre la caja con ${c}!`);setTimeout(()=>{if(H.phase==="q"&&curR5()===R)reveal()},1800)}
+    else{try{SND.whoosh()}catch(e){}chyPush(`🔐 ${p.name} prueba ${c}: ${k} ${k===1?"cifra en su sitio":"cifras en su sitio"}`);
+      if(R.tries>=R.maxT)setTimeout(()=>{if(H.phase==="q"&&curR5()===R)reveal()},1800)}
+    H.renderedR=-1;renderHost();pub();return}
+  return hm.apply(this,arguments)}}
+// ---- puntos ----
+{const jf=j5Fix;j5Fix=function(R,S){
+  if(R.caj){const act=activeIds();const left=Math.max(0,R.maxT-R.tries);const extra=Math.min(2,left);S.open=!!R.open;
+    act.forEach(id=>{if(!H.res[id])return;
+      if(R.open)j5Set(id,1,6+extra,[["🔐 ¡Caja abierta entre todos!",6],...(extra?[[`🔑 Intentos que sobraron (${left})`,extra]]:[])],true);
+      else j5Set(id,0,0,[["🔐 La caja sigue cerrada",0]],false)});return}
+  if(R.fun&&R.st==="v"){const act=activeIds();const n=R.rows[0].opts.length;const votes=Array(n).fill(0),voters=Array.from({length:n},()=>[]);
+    act.forEach(id=>{const a=H.ans[id];if(!a||a.skip)return;const v=(a.a||[])[0];if(Number.isInteger(v)&&v>=0&&v<n&&R.ids[S.auth[v]]!==id){votes[v]++;voters[v].push(id)}});
+    const mx=Math.max(0,...votes);const win=mx>0?votes.map((v,i)=>v===mx?i:-1).filter(i=>i>=0):[];S.votes=votes;S.voters=voters;S.win=win;
+    const winAuth=new Set(win.map(i=>R.ids[S.auth[i]]));
+    act.forEach(id=>{if(!H.res[id])return;const br=[];let t=0;const mi=S.auth.findIndex(k=>R.ids[k]===id);
+      if(mi>=0){const v=votes[mi];br.push(["✍️ Has respondido",1]);t+=1;if(v){br.push([`😂 ${v} ${v===1?"voto":"votos"} para la tuya`,2*v]);t+=2*v}if(win.includes(mi)){br.push(["🏆 ¡La más graciosa!",3]);t+=3}}
+      const a=H.ans[id];const vv=a&&!a.skip?(a.a||[])[0]:null;if(Number.isInteger(vv)&&win.includes(vv)&&R.ids[S.auth[vv]]!==id){br.push(["👀 Buen ojo: votaste a la ganadora",1]);t+=1}
+      j5Set(id,t>0?1:0,t,br.length?br:[["😶 Sin respuesta ni voto",0]],winAuth.has(id))});return}
+  return jf.apply(this,arguments)}}
+// ---- la respuesta más graciosa: al acabar de escribir, se vota la más graciosa ----
+{const rv=reveal;reveal=function(){const cur=H.cards&&H.cards[H.ri];const R=cur&&cur.R;const go=H.phase==="q"&&cur&&H.ri!==H.pen;
+  if(go&&R.fun&&R.st==="w"){const act=activeIds();const au=act.filter(id=>H.ans[id]&&!H.ans[id].skip&&String((H.ans[id].a||[])[0]||"").trim());
+    if(au.length>=3){const list=shuffle(au.map(id=>({id,t:String(H.ans[id].a[0]).replace(/\s+/g," ").trim().slice(0,100)})));
+      R.ids=au.slice();R.st="v";R.mec=DEBV;R.n+=100000;R.rows=[{q:"¿Cuál es la respuesta más graciosa?",opts:list.map(x=>x.t)}];cur.S.auth=list.map(x=>au.indexOf(x.id));cur.S.k=[0];
+      R.ins="Vota la respuesta más graciosa (la tuya no cuenta). +2 por voto a la tuya, +3 si gana y +1 si votas a la ganadora.";
+      H.ans={};H.done={};H.res={};clearTimeout(H.closeT);H.closing=false;H.qStart=Date.now();H.lastTic=null;H.j5k=null;H.renderedR=-1;
+      chyPush("😈 ¡A votar la respuesta más graciosa en el móvil!");try{SND.whoosh()}catch(e){}renderHost();pub();return}
+    R.st="x"}
+  const r=rv.apply(this,arguments);try{if(go&&R.fun&&R.st==="v")setTimeout(()=>{const S=cur.S;const w=(S.win||[])[0];const a=w!=null?H.players[R.ids[S.auth[w]]]:null;chyPush(a?`😂 ¡La más graciosa es de ${a.name}!`:"😶 Nadie ha votado")},900)}catch(e){}return r}}
+// ---- pantalla grande ----
+const cajSlots=(code,open)=>`<div class="cajs">${[0,1,2,3].map(i=>`<span class="cj${open?" on":""}">${open?esc(code[i]):"?"}</span>`).join("")}</div>`;
+const cajKeys=R=>`<div class="cajk">${Array.from({length:R.maxT},(_,i)=>`<span class="${i<R.tries?"used":""}">🔑</span>`).join("")}</div>`;
+const cajHist=R=>(R.hist||[]).length?`<div class="cajh">${R.hist.map(h=>`<div><b>${esc(h[0])}</b><span>${h[1]}/4 en su sitio</span><small>${esc(h[2]||"")}</small></div>`).join("")}</div>`:"";
+{const cb=cardBody;cardBody=function(R){
+  if(R&&R.caj)return `<div class="j5big"><span class="e">🔐</span><p class="pulq" style="margin:0">La caja fuerte</p>${cajSlots("",false)}${cajKeys(R)}${cajHist(R)}
+    <p class="palrul">Cada móvil tiene <b>pistas distintas</b>: hablad y juntadlas · probad el código en cualquier móvil · <b>${R.maxT}</b> intentos · si abrís: <b>+6</b> para todos</p></div>`;
+  if(R&&R.fun){if(R.st==="v")return `<p class="pulq">😈 ${esc(R.prompt)}</p><div class="escl">${R.rows[0].opts.map(t=>`<div>${esc(t)}</div>`).join("")}</div><p class="palrul">Votad en el móvil la más graciosa · tu propia respuesta no cuenta · <b>+2</b> por voto · <b>+3</b> a la ganadora</p>`;
+    return `<p class="pulq">😈 ${esc(R.prompt)}</p><p class="palrul">Escribid en el móvil vuestra respuesta más graciosa, sin que nadie la vea. Luego se votan todas sin nombre.</p>`}
+  return cb.apply(this,arguments)}}
+{const sb=solBody;solBody=function(R,S,counts,n,who){
+  if(R&&R.caj){const cl=(S.cl||[]).map(x=>{const p=H.players[x.id];return p?`<div class="cajp">${avc(p.av,p.bg,"wav")}<b>${esc(p.name)}</b><ul>${x.c.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`:""}).join("");
+    return `<div class="j5big"><span class="e">${S.open?"🔓":"🔒"}</span><p class="pulq" style="margin:0">${S.open?"¡Caja abierta! Todos suman":"No habéis abierto la caja"}</p>${cajSlots(S.code,true)}${cajKeys(R)}${cajHist(R)}</div><details class="cajd" ${S.open?"":"open"}><summary>Las pistas de cada uno</summary><div class="cajc">${cl}</div></details>`}
+  if(R&&R.fun){if(R.st!=="v")return `<p class="pulq">😈 ${esc(R.prompt)}</p><p class="muted" style="text-align:center">Hacen falta al menos 3 respuestas para votar. ¡La próxima vez!</p>`;
+    const w=new Set(S.win||[]);return `<p class="pulq">😈 ${esc(R.prompt)}</p><div class="escl">${R.rows[0].opts.map((t,i)=>`<div class="${w.has(i)?"dwin":""}">${w.has(i)?"🏆 ":""}${esc(t)}<small>${pl5(R.ids[S.auth[i]])} · ${(S.votes||[])[i]||0} ${(S.votes||[])[i]===1?"voto":"votos"}${whoH((S.voters||[])[i]||[])}</small></div>`).join("")}</div>`}
+  return sb.apply(this,arguments)}}
+{const hd=howDemo;howDemo=function(m){const fin='<span class="fin" aria-hidden="true">👆</span>';
+  if(m===CAJM)return `<div class="hx" aria-hidden="true"><div class="typ">🔐 ? ? ? ?</div><div class="cap">«La 2ª cifra es par» + «suman 17» + …</div>${fin}</div>`;
+  if(m===DEBM)return `<div class="hx" aria-hidden="true"><div class="typ">😈 «Encuentras una cartera con 500 €…»</div><div class="cap">Escribe lo más gracioso y se vota</div>${fin}</div>`;
+  return hd.apply(this,arguments)}}
+// ---- móvil ----
+{const op=onPriv;onPriv=function(m){try{const s=J.state;if(m&&m.t==="cajc"){if(!s||s.phase!=="q"||!s.card||!s.card.caj||m.g!==s.g||m.r!==s.r)return;const d=draft();d.cj=Array.isArray(m.c)?m.c.slice(0,6).map(x=>String(x).slice(0,120)):[];d.got=1;saveDrafts();clearInterval(J.tick);renderChallenge(s);return}}catch(e){console.error(e)}return op.apply(this,arguments)}}
+function cajUI(s){const R=s.card;const d=draft();if(!d.got)j5ask(s,"cajq");nueHide(["trP","trU","trS"]);const b=document.getElementById("body");if(!b)return;
+  const left=Math.max(0,R.maxT-R.tries);const done=R.open||left===0;
+  b.innerHTML=`<div class="cajm"><p class="kicker" style="margin:0">🔐 La caja fuerte · todos ganáis o todos perdéis</p>
+   <div class="cajk">${Array.from({length:R.maxT},(_,i)=>`<span class="${i<R.tries?"used":""}">🔑</span>`).join("")}</div>
+   <div class="cajpl">${d.got?(d.cj&&d.cj.length?d.cj.map(t=>`<div class="cajt">🔎 ${esc(t)}</div>`).join(""):"<p class='muted'>No tienes pistas esta vez: escucha a los demás.</p>"):"<p style='text-align:center;font-weight:900'>Recibiendo tus pistas secretas…</p>"}</div>
+   <p class="muted" style="margin:4px 0">Nadie tiene todas las pistas: ¡contad las vuestras en voz alta!</p>
+   ${(R.hist||[]).length?`<div class="cajh">${R.hist.map(h=>`<div><b>${esc(h[0])}</b><span>${h[1]}/4 en su sitio</span></div>`).join("")}</div>`:""}
+   ${done?`<p class="big ${R.open?"res-ok":"res-bad"}" style="text-align:center">${R.open?"🔓 ¡Caja abierta!":"🔒 Sin intentos"}</p>`:`<label class="q" for="cajin" style="font-weight:800">Código de 4 cifras</label>
+   <input class="ain" id="cajin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000" style="text-align:center;letter-spacing:.4em;font-size:1.6rem">
+   <button type="button" class="btn pink" id="cajgo" style="width:100%;margin-top:8px">Probar código</button>`}</div>`;
+  const sb=document.getElementById("send");if(sb)sb.style.display="none";
+  const go=document.getElementById("cajgo");if(go){const inp=document.getElementById("cajin");inp.addEventListener("input",e=>{e.stopPropagation();inp.value=inp.value.replace(/\D/g,"").slice(0,4)});
+    go.onclick=()=>{const c=inp.value;if(c.length!==4){vib(60);return}try{pubE(J.c,J.code,"/j/"+J.pid,JSON.stringify({t:"cajg",g:s.g,r:s.r,c,tok:J.tok}),{qos:1})}catch(e){}inp.value="";vib(20)}}}
+function debUI(s){const R=s.card;const d=draft();const k=s.g+"|"+s.r;J.escMine=J.escMine||{};nueHide(["trP","trU","trS"]);
+  if(R.st==="v"){if(d.fin){nueFinMsg("🗳️ ¡Voto enviado!","¿Habrá ganado la tuya?");return}
+    j5dob("Si votas a la que gana, vale el doble; si no, −2.");const b=document.getElementById("body");if(!b)return;
+    const mine=String(J.escMine[k]||"").replace(/\s+/g," ").trim().slice(0,100);
+    b.querySelectorAll(".copt").forEach(x=>{const i=+x.dataset.k;if(mine&&R.rows[0].opts[i]===mine)x.style.display="none"});
+    const q=b.querySelector(".q .t");if(q)q.innerHTML=`😈 ${esc(R.prompt)}<br><small>¿Cuál es la más graciosa? La tuya no sale.</small>`;
+    const sb=document.getElementById("send");if(sb)sb.textContent="Votar";return}
+  if(d.fin){nueFinMsg(`✓ ¡Enviado! «${esc(String(d.a[0]||""))}»`,"Ahora se votan todas sin nombre.");return}
+  j5dob("Lo que escribas se votará sin tu nombre. ¡Sé gracioso!");const b=document.getElementById("body");if(!b)return;
+  b.querySelectorAll(".letras").forEach(x=>x.style.display="none");
+  b.querySelectorAll("input.ain").forEach(x=>{x.placeholder="Tu respuesta más graciosa";x.maxLength=100;x.setAttribute("autocapitalize","sentences");x.addEventListener("input",()=>{J.escMine[k]=x.value})});
+  if(d.a[0])J.escMine[k]=d.a[0];const q=b.querySelector(".q .t");if(q)q.classList.add("pulqm")}
+{const eu=escUI;escUI=function(s){if(s&&s.card&&s.card.fun)return debUI(s);return eu.apply(this,arguments)}}
+{const rc=renderChallenge;renderChallenge=function(s){const r=rc.apply(this,arguments);try{const R=s&&s.card;if(R&&R.caj&&document.querySelector(".pin"))cajUI(s)}catch(e){console.error(e)}return r}}
+{const rr=renderCorrection;renderCorrection=function(s){const r=rr.apply(this,arguments);try{const R=s&&s.card;const S=s.sol;const x=(s.res||{})[J.pid];if(!R||!S||!(R.caj||R.fun))return r;
+  const big=document.querySelector(".pin > p.big");const c=document.querySelector(".corr");const nm=id=>{const p=s.players.find(q=>q[0]===id);return p?p[1]:""};
+  if(R.caj){if(big&&x&&!x.sk){big.className="big "+(S.open?"res-ok":"res-bad");big.textContent=S.open?`🔓 ¡Caja abierta! +${x.t}`:"🔒 La caja sigue cerrada"}if(c)c.innerHTML=`<div><span class="mark y">🔐</span><span class="t">El código era <b>${esc(S.code)}</b></span></div>`}
+  if(R.fun){if(R.st!=="v"){if(big)big.textContent="😈 No hubo votación";return}if(big&&x&&!x.sk){big.className="big "+(x.t>0?"res-ok":"res-bad");big.textContent=x.t>0?`😂 ${x.t} ${x.t===1?"punto":"puntos"}`:"😶 Esta vez no"}
+    if(c)c.innerHTML=R.rows[0].opts.map((t,i)=>`<div><span class="mark y">${(S.win||[]).includes(i)?"🏆":"😂"}</span><span class="t">«${esc(t)}» → <b>${esc(nm(R.ids[S.auth[i]]))}</b> (${(S.votes||[])[i]||0})</span></div>`).join("")}
+}catch(e){console.error(e)}return r}}
+{const st=document.createElement("style");st.textContent=`
+.cajs{display:flex;gap:10px;justify-content:center;margin:10px 0}.cj{width:clamp(48px,7vw,86px);height:clamp(62px,9vw,110px);display:grid;place-items:center;border-radius:14px;font-size:clamp(2rem,5vw,3.6rem);font-weight:900;background:rgba(255,255,255,.08);border:2px solid rgba(70,227,255,.5)}.cj.on{background:rgba(70,227,255,.18);color:#ffd23f}
+.cajk{display:flex;gap:8px;justify-content:center;font-size:1.5rem;margin:6px 0}.cajk .used{opacity:.25;filter:grayscale(1)}
+.cajh{display:grid;gap:4px;margin:6px 0}.cajh div{display:flex;gap:10px;align-items:baseline;justify-content:center}.cajh b{letter-spacing:.2em;font-size:1.2rem}.cajh span{opacity:.85}.cajh small{opacity:.6}
+.cajm{display:grid;gap:8px}.cajt{background:rgba(255,210,63,.13);border:1px solid rgba(255,210,63,.45);border-radius:14px;padding:10px 12px;font-weight:700}.cajpl{display:grid;gap:8px}
+.cajc{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:8px}.cajp{background:rgba(255,255,255,.06);border-radius:12px;padding:8px 10px}.cajp ul{margin:4px 0 0;padding-left:18px}
+.cajd summary{cursor:pointer;text-align:center;opacity:.85}
+.escl .dwin{outline:2px solid #ffd23f;background:rgba(255,210,63,.14)}
+`;document.head.appendChild(st)}
+/*/J6_JUEGOS_JS*/
 /* ================= Arranque ================= */
 const SALA=(P.get("sala")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,5);
 if(typeof mqtt==="undefined"){app.innerHTML='<p class="err" style="padding:20px">No se ha podido cargar el juego. Recarga la página.</p>'}
