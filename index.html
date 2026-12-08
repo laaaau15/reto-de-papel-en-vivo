@@ -969,10 +969,6 @@ body .ctlbar .cb button{min-height:48px}
 .mispill{background:rgba(180,140,255,.18);border:1px dashed #b48cff;border-radius:12px;padding:8px 12px}
 .mispill summary{cursor:pointer;font-weight:900}
 .mpd{margin:6px 0}
-#mipf{position:fixed;inset:0;z-index:999;overflow:auto;background:rgba(15,8,40,.96);padding:16px}
-#mipf form{display:grid;gap:12px;max-width:430px;margin:0 auto}
-#mipf .avprev{justify-content:center}#mipf .avs{max-height:220px;overflow:auto}#mipf label.btn{cursor:pointer}
-.plfr{display:block;width:100%;font-size:.7em;opacity:.8}
 .phprev{width:56px;height:56px;border-radius:50%;overflow:hidden;display:inline-grid;place-items:center;font-size:32px;background:rgba(255,255,255,.1)}
 .phprev img{width:100%;height:100%;object-fit:cover}
 .parej{margin-top:6px}.parej summary{cursor:pointer;font-weight:800}.parej input{margin-top:6px;width:100%}
@@ -4793,7 +4789,7 @@ async function playerConnect(){
   if(!document.getElementById("ppo"))document.body.insertAdjacentHTML("beforeend",'<div id="ppo" role="alert"><div><b>⏸ Pausa</b>El presentador ha parado el reloj. Espera un momento.</div></div>');
   playerRender();
 }
-function sendJoin(){if(J.kicked)return;try{pubE(J.c,J.code,"/j/"+J.pid,JSON.stringify({t:"join",name:J.name,av:J.av,bg:J.bg,tok:J.tok,lejos:J.lejos?1:0,fr:store.get("rp_frase","")}),{qos:1})}catch(e){}J.lastJoin=Date.now()}
+function sendJoin(){if(J.kicked)return;try{pubE(J.c,J.code,"/j/"+J.pid,JSON.stringify({t:"join",name:J.name,av:J.av,bg:J.bg,tok:J.tok,lejos:J.lejos?1:0}),{qos:1})}catch(e){}J.lastJoin=Date.now()}
 // tanda 1: jugar a distancia (sin ver la pantalla grande)
 J.lejos=P.get("lejos")==="1"?true:store.get("rp3_lejos",false);if(P.get("lejos")==="1")store.set("rp3_lejos",true);
 function lejosBtn(){return `<button type="button" class="lejos" id="lejosb" aria-pressed="${!!J.lejos}"><span style="font-size:1.6em">📡</span><span>${J.lejos?"<b>Juegas a distancia</b><br><small>Verás en tu pantalla las imágenes, la música y la clasificación. Toca si estás delante de la tele.</small>":"<b>¿Juegas desde lejos?</b><br><small>Toca si no ves la pantalla grande: te enseñamos aquí imágenes, música y clasificación.</small>"}</span></button>`}
@@ -5423,17 +5419,17 @@ if(!HKEYS.includes("photos"))HKEYS.push("photos");
 // ---------- Móvil: foto, pareja, misión y tarjeta repartida ----------
 const sendJoin0_t6=sendJoin;
 sendJoin=function(){if(J.kicked)return;const ph=store.get("rp_ph","");if(!ph||!PHRE.test(ph))return sendJoin0_t6.apply(this,arguments);
-  try{pubE(J.c,J.code,"/j/"+J.pid,JSON.stringify({t:"join",name:J.name,av:J.av,bg:J.bg,tok:J.tok,lejos:J.lejos?1:0,fr:store.get("rp_frase",""),ph}),{qos:1})}catch(e){}J.lastJoin=Date.now()};
+  try{pubE(J.c,J.code,"/j/"+J.pid,JSON.stringify({t:"join",name:J.name,av:J.av,bg:J.bg,tok:J.tok,lejos:J.lejos?1:0,ph}),{qos:1})}catch(e){}J.lastJoin=Date.now()};
 function phTake(file,done){const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const c=document.createElement("canvas");c.width=c.height=96;const g=c.getContext("2d");
   const s=Math.min(img.width,img.height);g.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,96,96);URL.revokeObjectURL(u);done(c.toDataURL("image/jpeg",.72))};img.src=u}
 const playerStart0_t6=playerStart;
 playerStart=function(code){const r=playerStart0_t6.apply(this,arguments);try{const f=document.getElementById("fn");if(f&&!document.getElementById("phb")){
   const ph=store.get("rp_ph","");const par=store.get("rp_pareja","");
-  f.insertAdjacentHTML("beforebegin",`<div class="field phf"><label>📸 Foto (opcional): sale en la pantalla grande en lugar del avatar</label><div class="row" style="gap:10px;align-items:center;flex-wrap:wrap">
-    <span class="phprev" id="phprev">${ph?`<img src="${ph}" alt="Tu foto">`:"🙂"}</span><label class="btn ghost" id="phb" style="cursor:pointer">📷 Cámara<input type="file" accept="image/*" capture="user" id="phin" hidden></label><label class="btn ghost" style="cursor:pointer">🖼️ Galería<input type="file" accept="image/*" id="phgal" hidden></label>${ph?'<button type="button" class="linkbtn" id="phx">Quitar</button>':""}</div>
+  f.insertAdjacentHTML("beforebegin",`<div class="field phf"><label>📸 Foto (opcional): sale en la pantalla grande en lugar del avatar</label><div class="row" style="gap:10px;align-items:center">
+    <span class="phprev" id="phprev">${ph?`<img src="${ph}" alt="Tu foto">`:"🙂"}</span><label class="btn ghost" id="phb" style="cursor:pointer">${ph?"Cambiar foto":"Hacerme una foto"}<input type="file" accept="image/*" capture="user" id="phin" hidden></label>${ph?'<button type="button" class="linkbtn" id="phx">Quitar</button>':""}</div>
     <small class="muted">No se guarda en ningún servidor: viaja cifrada a la pantalla de la partida.</small></div>`);
   const pn=document.getElementById("pname");pn.insertAdjacentHTML("afterend",`<details class="parej" ${par?"open":""}><summary>👥 ¿Jugáis en pareja con este móvil?</summary><input type="text" id="ppar" maxlength="12" placeholder="Nombre de tu pareja" value="${esc(par)}"><small class="muted">Saldréis los dos con un solo nombre, por ejemplo «Ana y Luis».</small></details>`);
-  document.getElementById("phin").onchange=document.getElementById("phgal").onchange=e=>{const fl=e.target.files&&e.target.files[0];if(!fl)return;phTake(fl,d=>{store.set("rp_ph",d);J.editProfile=true;playerStart(code)})};
+  document.getElementById("phin").onchange=e=>{const fl=e.target.files&&e.target.files[0];if(!fl)return;phTake(fl,d=>{store.set("rp_ph",d);J.editProfile=true;playerStart(code)})};
   const x=document.getElementById("phx");if(x)x.onclick=()=>{store.set("rp_ph","");J.editProfile=true;playerStart(code)};
   f.addEventListener("submit",()=>{const b=(document.getElementById("ppar").value||"").replace(/\s+/g," ").trim();store.set("rp_pareja",b);
     if(b){let a=pn.value.trim().replace(/ y .*$/,"");const both=`${a} y ${b}`;pn.value=both.length<=16?both:`${a.slice(0,Math.max(3,13-b.length))} y ${b}`.slice(0,16)}},true)}}catch(e){console.error(e)}return r};
@@ -8054,62 +8050,35 @@ add(CAH_O,["Una infidelidad con el repartidor de pizzas","Mi doble vida con otra
 (function(){
   try{if("serviceWorker" in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
   const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone;
-  const esIOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
-  const movil=esIOS||/Android/i.test(navigator.userAgent)||matchMedia("(hover:none) and (pointer:coarse)").matches;
+  const movil=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   let ev=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;setTimeout(show,2500)});
   function show(){
     if(standalone()||!movil||document.getElementById("pwab"))return;
     let n=0;try{n=+localStorage.getItem("rp_pwa_no")||0}catch(e){}
     if(n>=2)return;
-    const ios=esIOS;
+    const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);
     if(!ev&&!ios)return;
     const b=document.createElement("div");b.id="pwab";
     b.style.cssText="position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9999;background:#2a1d66;color:#fff;border:1px solid #ffffff33;border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center;font:600 .9rem system-ui,sans-serif;box-shadow:0 6px 24px #0008";
-    b.innerHTML='<span style="flex:1">'+(ev?'📲 Instala Cerebritos en este aparato':'📲 Para instalarlo: toca Compartir y «Añadir a pantalla de inicio»')+'</span>'+(ev?'<button type="button" id="pwai" style="background:#ffcf3f;color:#1a1040;border:0;border-radius:10px;padding:8px 12px;font-weight:800">Instalar</button>':'')+'<button type="button" id="pwax" aria-label="Cerrar" style="background:none;border:0;color:#fff;font-size:1.1rem">✕</button>';
+    b.innerHTML='<span style="flex:1">'+(ev?'📲 Instala Cerebritos en tu móvil':'📲 Para instalarlo: toca Compartir y «Añadir a pantalla de inicio»')+'</span>'+(ev?'<button type="button" id="pwai" style="background:#ffcf3f;color:#1a1040;border:0;border-radius:10px;padding:8px 12px;font-weight:800">Instalar</button>':'')+'<button type="button" id="pwax" aria-label="Cerrar" style="background:none;border:0;color:#fff;font-size:1.1rem">✕</button>';
     document.body.appendChild(b);
     const no=()=>{try{localStorage.setItem("rp_pwa_no",n+1)}catch(e){}b.remove()};
     document.getElementById("pwax").onclick=no;
     const i=document.getElementById("pwai");if(i)i.onclick=()=>{ev.prompt();ev.userChoice.finally(()=>{ev=null;b.remove()})};
     setTimeout(()=>b.remove(),15000);
   }
-  if(esIOS)setTimeout(()=>{if(!SALA_PWA())show()},4000);
+  if(/iPhone|iPad|iPod/i.test(navigator.userAgent))setTimeout(()=>{if(!SALA_PWA())show()},4000);
   function SALA_PWA(){return /[?&]sala=/.test(location.search)}
 })();
+/*QUITAR_JS*/
+// 8 dic: Laura quita La caja fuerte, La respuesta más graciosa y Las cartas de dudosa moralidad
+["caj","deb","cah"].forEach(t=>{const i=GRP.T.indexOf(t);if(i>=0)GRP.T.splice(i,1)});
 /* ================= Arranque ================= */
 const SALA=(P.get("sala")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,5);
 if(typeof mqtt==="undefined"){app.innerHTML='<p class="err" style="padding:20px">No se ha podido cargar el juego. Recarga la página.</p>'}
 else if(SALA&&/^[a-z0-9]{12,32}$/.test(P.get("mando")||""))mandoStart(SALA,P.get("mando"));
 else if(SALA)playerStart(SALA);
 else landing();
-/*PERFIL_JS*/
-/* Mi perfil en la portada + frase graciosa que sale en la sala de espera */
-{const hm=hostMsg;hostMsg=function(pid,m){const r=hm.apply(this,arguments);try{if(m&&m.t==="join"){const p=H.players[pid];if(p&&p.tok===m.tok){const f=String(m.fr||"").replace(/\s+/g," ").trim().slice(0,60);if((p.fr||"")!==f){p.fr=f;renderHost()}}}}catch(e){console.error(e)}return r};
-const pc=plChip;plChip=function(id){const h=pc.apply(this,arguments);const p=H.players[id];if(H.phase!=="lobby"||!p||!p.fr)return h;const i=h.lastIndexOf("</span>");return h.slice(0,i)+`<small class="plfr">«${esc(p.fr)}»</small>`+h.slice(i)};}
-function miPerfil(){document.getElementById("mipf")?.remove();
-  let av=store.get("rp_av",null);if(!AVATARES.includes(av))av=AVATARES[0];let bg=bgOk(store.get("rp_avbg",1)),ph=store.get("rp_ph","");if(!PHRE.test(ph))ph="";
-  const d=document.createElement("div");d.id="mipf";d.setAttribute("role","dialog");d.setAttribute("aria-label","Mi perfil");
-  d.innerHTML=`<form class="panel">
-    <h2>👤 Mi perfil</h2><div class="avprev" id="mpv"></div>
-    <div class="row" style="gap:8px;flex-wrap:wrap"><label class="btn ghost">📷 Cámara<input type="file" accept="image/*" capture="user" hidden></label><label class="btn ghost">🖼️ Galería<input type="file" accept="image/*" hidden></label><button type="button" class="linkbtn" id="mpx">Quitar foto</button></div>
-    <div class="field"><label for="mpn">Tu mote</label><input type="text" id="mpn" maxlength="16" value="${esc(store.get("rp_nombre",""))}" placeholder="Ej.: La Reina del Quiz"></div>
-    <div class="field"><label for="mpf">Tu frase graciosa</label><input type="text" id="mpf" maxlength="60" value="${esc(store.get("rp_frase",""))}" placeholder="Ej.: Vengo por los aperitivos"></div>
-    <div class="avs" id="mpa"></div><div class="bgs" id="mpb">${AVBG.map((c,i)=>`<button type="button" data-b="${i}" style="--c:${c}" aria-label="Fondo ${i+1}"></button>`).join("")}</div>
-    <button class="btn pink" type="submit">Guardar</button><button type="button" class="linkbtn" id="mpc">Cancelar</button></form>`;
-  document.body.appendChild(d);const q=s=>d.querySelector(s);
-  const draw=()=>{q("#mpv").innerHTML=ph?`<span class="phprev"><img src="${ph}" alt="Tu foto"></span>`:avc(av,bg,"profav");q("#mpx").hidden=!ph;
-    q("#mpa").innerHTML=AVG.flatMap(g=>g[2]).map(a=>`<button type="button" data-a="${esc(a)}" style="--avbg:${AVBG[bg]}" aria-pressed="${a===av}" aria-label="Avatar">${avOk(a)}</button>`).join("");
-    d.querySelectorAll("#mpb button").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.b===bg))};
-  draw();
-  q("#mpa").onclick=e=>{const b=e.target.closest("button");if(b){av=b.dataset.a;const t=q("#mpa").scrollTop;draw();q("#mpa").scrollTop=t}};
-  q("#mpb").onclick=e=>{const b=e.target.closest("button");if(b){bg=+b.dataset.b;draw()}};
-  d.querySelectorAll("input[type=file]").forEach(i=>i.onchange=()=>{const f=i.files&&i.files[0];if(f)phTake(f,x=>{ph=x;draw()})});
-  q("#mpx").onclick=()=>{ph="";draw()};q("#mpc").onclick=()=>d.remove();
-  q("form").onsubmit=e=>{e.preventDefault();store.set("rp_nombre",q("#mpn").value.trim().slice(0,16));store.set("rp_frase",q("#mpf").value.trim().slice(0,60));store.set("rp_av",av);store.set("rp_avbg",bg);store.set("rp_ph",ph);d.remove();landing()}}
-function mipfBtn(){try{const j=app.querySelector(".L .join");if(j&&!document.getElementById("mipfb")){const n=store.get("rp_nombre","");
-  j.insertAdjacentHTML("afterbegin",`<button type="button" class="btn ghost" id="mipfb">👤 ${n?"Mi perfil · "+esc(n):"Crear mi perfil"}</button>`);document.getElementById("mipfb").onclick=miPerfil}}catch(e){console.error(e)}}
-{const l=landing;landing=function(){const r=l.apply(this,arguments);mipfBtn();return r};}
-mipfBtn();
-/*/PERFIL_JS*/
 </script>
 </body>
 </html>
