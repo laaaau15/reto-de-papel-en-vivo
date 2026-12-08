@@ -4749,7 +4749,7 @@ function playerStart(code){
       <p class="status">Tu avatar y tu mote se guardan en este móvil para las próximas partidas.</p>
     </div></div>`;
   const inp=document.getElementById("pname");
-  const prev=()=>{document.getElementById("avprev").innerHTML=`${avc(J.av,J.bg,"profav")}<b>${esc(inp.value.trim()||"Tu mote")}</b>`};
+  const prev=()=>{document.getElementById("avprev").innerHTML=`${perfAv("profav")}<b>${esc(inp.value.trim()||"Tu mote")}</b>`};
   const grid=()=>{const g=AVG.find(x=>x[0]===J.avTab)||AVG[0];document.getElementById("avs").innerHTML=g[2].map(a=>`<button type="button" data-a="${esc(a)}" style="--avbg:${AVBG[J.bg]}" aria-pressed="${a===J.av}" aria-label="Avatar">${avOk(a)}</button>`).join("")};
   grid();prev();
   document.getElementById("avtabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;J.avTab=b.dataset.g;document.querySelectorAll("#avtabs button").forEach(x=>x.setAttribute("aria-pressed",x===b));grid()};
