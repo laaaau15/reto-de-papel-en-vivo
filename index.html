@@ -4707,7 +4707,7 @@ function endBind(){
 
 /* ================= Jugador (móvil) ================= */
 const J={};
-const GAMEV=15; // tanda 3: súbelo cuando cambie lo que se envían la pantalla y los móviles
+const GAMEV=16; // tanda 3: súbelo cuando cambie lo que se envían la pantalla y los móviles
 function rxBar(){return `<div class="rxbar"><p>📣 Reacciona en la pantalla grande:</p>${REACS.map(([e,t],i)=>`<button type="button" class="rxb" data-rx="${i}" aria-label="${t}">${e}<small>${t}</small></button>`).join("")}</div>`}
 document.addEventListener("click",e=>{const b=e.target.closest(".rxb");if(!b||!J.c)return;const now=Date.now();if(now-(J.lastRx||0)<700)return;J.lastRx=now;
   try{pubE(J.c,J.code,"/j/"+J.pid,JSON.stringify({t:"rx",e:+b.dataset.rx,tok:J.tok}),{qos:0})}catch(x){}b.classList.add("hit");setTimeout(()=>b.classList.remove("hit"),250);vib(15)});
@@ -7139,7 +7139,7 @@ const J5={IMP_DUR:150,OND_DUR:60,ESC_W:50,ESC_V:60,PAT_DUR:60,PAT_MIN:20,PAT_MAX
  [PATM,"txt","Letras","💣","Que no te explote","Sale una lista (por ejemplo, «Frutas») y una bomba. Quien la tiene escribe en su móvil algo de la lista que no haya salido y la bomba pasa a otra persona. Explota entre los 20 y los 45 segundos, sin avisar: a quien la tenga, −3 puntos; los demás, +2."]
 ].forEach(([m,k,c,e,d,h])=>{KIND[m]=k;MK[m]=c;EICON[m]=e;ICON[m]=`<span class="eic" aria-hidden="true">${e}</span>`;MECDESC[m]=d;HOWTO[m]=h});
 const j5Mine=R=>!!R&&!!(R.imp||R.onda||R.esc||R.pat||R.caj);
-const j5Type=R=>!R?"":R.mim?"mim":R.imp?"imp":R.onda?"onda":R.caj?"caj":R.fun?"deb":R.esc?"esc":R.pat?"pat":"";
+const j5Type=R=>!R?"":R.mim?"mim":R.imp?"imp":R.onda?"onda":R.caj?"caj":R.cah?"cah":R.fun?"deb":R.esc?"esc":R.pat?"pat":"";
 const j5ph=()=>(H.order||[]).filter(id=>H.players[id]&&!H.players[id].nm&&alive(id));
 const j5n=()=>980000+Math.floor(Math.random()*9999);
 const j5css=document.createElement("style");j5css.textContent=`
@@ -7957,6 +7957,99 @@ document.addEventListener("click",e=>{const l=e.target.closest(".logo");if(!l||l
   H.leaving=true;try{hostClear()}catch(x){}try{H.c&&H.c.publish(base(H.code)+"/estado","",{retain:true,qos:1})}catch(x){}setTimeout(()=>location.reload(),400)});
 {const st=document.createElement("style");st.textContent=`body.tv .logo,.top .logo,#app>.row>.logo{cursor:pointer}`;document.head.appendChild(st)}
 /*/J6_JUEGOS_JS*/
+/*J6_CARTAS_JS*/
+// ============ Cartas de dudosa moralidad: premisa normal + 3 cartas privadas por jugador, se vota la mejor ============
+const CARM="Cartas de dudosa moralidad";
+[[CARM,"opt","Letras","🃏","Elige tu carta más descarada","Sale una premisa normal. Cada móvil recibe en secreto 3 cartas de dudosa moralidad: elige la que haga más gracia con esa premisa. Después salen todas sin nombre y votáis la mejor (la tuya no se puede votar). +1 por jugar, +2 por voto, +3 la ganadora y +1 a quien votó a la ganadora."]
+].forEach(([m,k,c,e,d,h])=>{KIND[m]=k;MK[m]=c;EICON[m]=e;ICON[m]=`<span class="eic" aria-hidden="true">${e}</span>`;MECDESC[m]=d;HOWTO[m]=h});
+const CAH_P=[
+"¿Cuál es el mejor plan para animar una cena de empresa?","¿Qué le dirías a tu suegra en Nochebuena?","¿Qué esconde tu vecino en el trastero?","¿Cuál es el secreto mejor guardado de este grupo?",
+"¿Qué pasa de verdad en el grupo de WhatsApp de la familia?","¿Qué hace tu jefe cuando nadie le ve?","¿Qué te llevarías a una isla desierta?","¿Cuál es el mejor regalo para el cumpleaños de tu ex?",
+"¿Cómo te vengarías de un compañero que te roba el táper?","¿Qué pone en el currículum de tu primo?","¿Qué escondes en el móvil?","¿Cuál es el mejor titular de periódico sobre tu familia?",
+"¿Qué harías con un millón de euros en mano y sin testigos?","¿Cómo acabará esta noche?","¿Qué le pides al genio de la lámpara?","¿Cuál es el mejor consejo para una primera cita?",
+"¿Qué dice tu historial de búsquedas de madrugada?","¿Qué es lo que nadie confiesa en una boda?","¿Qué te hace falta para sobrevivir al lunes?","¿Cuál es tu excusa para no ir a la reunión de padres?",
+"¿Qué hay realmente dentro del tupper de tu madre?","¿Cuál es el nuevo deporte olímpico más raro?","¿Qué harías si fueras invisible un día?","¿Qué pone en tu testamento?",
+"¿Cómo se rompió el sofá de tus padres?","¿Cuál será tu último mensaje antes de que te bloqueen?","¿Qué aprendiste en la despedida de soltero?","¿Cómo conseguiste ese ascenso?",
+"¿Qué le cuentas al taxista a las 4 de la mañana?","¿Cuál es el mejor negocio para hacerse rico rápido?","¿Qué hace tu perro cuando te vas de casa?","¿Qué le escribes a tu casero para no pagar este mes?",
+"¿Qué se esconde bajo la cama de tu mejor amigo?","¿Qué es lo primero que harías si fueras presidente del Gobierno?","¿Cuál es el truco para ligar en el gimnasio?","¿Cómo te libras de una multa?",
+"¿Qué te dice tu conciencia a las 3 de la mañana?","¿Qué se dice en el funeral de alguien que no caía bien?","¿Con qué excusa llegas tarde a casa?","¿Cuál es la verdadera razón de tu divorcio?",
+"¿Qué llevas siempre en el bolso o en la mochila y no deberías?","¿Qué es lo más raro que has hecho por dinero?","¿Qué hará el próximo concursante de reality?","¿Cuál es la última frase antes de un desastre?",
+"¿Qué es lo que mejor te sale cuando nadie te mira?","¿Qué pondrá en tu lápida?","¿Qué le regalarías al jefe para que te suba el sueldo?","¿Cuál es el mejor nombre para tu grupo de música?"];
+const CAH_O=[
+"Fingir mi propia muerte y cobrar el seguro","Chantajear al cartero","Vender los órganos de mi cuñado","Usar la cuenta de Netflix de mi ex hasta que muera",
+"Llevarme las toallas del hotel y también el albornoz","Decir que fue un regalo","Culpar al perro, otra vez","Mentir en el currículum sin ninguna vergüenza",
+"Esconder el cadáver de una planta que se me ha muerto","Colarme en una boda para cenar","Cobrar la paga extra de mi abuelo","Hacerme pasar por mi hermano gemelo (no tengo)",
+"Sobornar al árbitro con un bocadillo","Prender fuego al grupo de WhatsApp","Dejar a alguien en visto para siempre","Pedir un préstamo a un desconocido y mudarme de ciudad",
+"Estafar a mi tía con una pirámide de croquetas","Robar la bici de un influencer","Hacerme pasar por médico en una fiesta","Reutilizar una bolsa de té ya usada y regalarla",
+"Una mentira piadosa que acabó en un juicio","Falsificar la firma de mi madre","Regalar lo que me regalaron el año pasado","Echarle la culpa a la inteligencia artificial",
+"Comerme el último trozo de tarta sin preguntar","Cobrar entrada por entrar al baño de mi casa","Soltar un secreto de oficina en el altavoz","Acusar a un inocente de haberse comido mi yogur",
+"Ocultar un mensaje del ex entre los de la lavandería","Rebajar la nota de mi hermano con un rotulador","Vender entradas falsas de un concierto que no existe","Beberme la botella del vecino «para probar»",
+"Un abrazo muy largo a un desconocido en el metro","Dar un nombre falso en urgencias","Poner un anuncio de «se vende suegra»","Quedarme con el cambio de la propina del vecino",
+"Contar mi vida entera en un ascensor","Una disculpa pública bien falsa","Un chantaje con foto del último cumpleaños","Abandonar a un amigo en una gasolinera",
+"Desactivar la alarma del vecino para «ayudar»","Echarle laxante al café de la oficina","Colarme en la fila de los discapacitados (de mentira)","Pasarme una cena sin pagar y salir por la ventana",
+"Esconder un pez en el bolso de mi madre","Cambiar la cerradura de la casa de mi ex","Cambiarle el nombre a un perro ajeno","Cobrar por un servicio que nadie pidió",
+"Cantar en un funeral sin que nadie me lo pida","Contarle spoilers a un niño llorando","Echar la culpa de un pedo al abuelo",
+"Un sermón de dos horas a los camareros","Una carta anónima al director del colegio",
+"Vender mis recuerdos en Wallapop","Gastar la herencia en un monopatín eléctrico","Pedir perdón con un gif de gatitos","Un certificado de buena conducta comprado en un mercadillo",
+"Llevarme un gato que no es mío","Mandar un mensaje de voz de 12 minutos a las 3 de la mañana","Robar un bolígrafo de un banco",
+"Besar a mi cuñado para ganar una apuesta","Usar la tarjeta de mi abuela para mis caprichos","Inventarme un hermano para dar pena",
+"Hacerle trampas a mi abuela al parchís","Vender el coche de mi padre sin avisar","Aprovechar el funeral para pedir dinero prestado","Llamar al 112 para quejarme de una película",
+"Dormir en el coche del jefe","Quemar el árbol de Navidad del vecino por accidente (a propósito)","Cambiar las etiquetas del supermercado","Ir a la boda de mi ex con vestido blanco",
+"Falsificar una baja médica en 2 minutos","Esconder las pruebas debajo de la alfombra","Una coartada que se cae al segundo","Poner mi nombre al trabajo de otro",
+"Amenazar a un camarero con una mala reseña","Quedarme con el vuelto de la tía","Prometer un ascenso que no existe","Cobrar una multa que no me corresponde",
+"Hacer ver que no oigo al pedirme dinero","Vender mi alma a cambio de wifi gratis","Usar a mi madre de excusa para todo","Dejar el hielo en la bañera de mi vecino",
+"Montar una secta en el grupo de padres del cole","Hacer una competición de quién traiciona antes","Pedir un deseo a una estrella fugaz y que sea una caja de bombones","Fichar por un club rival en secreto",
+"Dar a probar a mi suegra mi cocina de «la última vez»","Una confesión en directo en la radio","Colarme en el ascensor del VIP","Atrapar al ladrón y pedirle su número",
+"Resucitar a mi ex para pedirle perdón (y dinero)","Casarme por conveniencia con mi vecino","Un perdón a medias con un guiño","Ser el único testigo y negarlo todo",
+"Cambiarme el nombre por correo","Hacerme pasar por mi jefe en el chat de empresa","Encerrar a mi cuñado en el baño de un tren","Despedir a mi psicólogo por exceso de verdad",
+"Declararle la guerra a la comunidad de vecinos","Fotografiar los apuntes del examen con cara de santo","Subir las fotos de mis padres a un portal de citas",
+"Hacer un chiste verde en la comunión de mi sobrino","Declarar mi amor al repartidor de pizzas","Poner el volumen al máximo a las 7 de la mañana por «amor al arte»","Cobrar a mis amigos por asistir a mi fiesta"];
+const CAH_N=3;
+function cahDeal(n){let used=store.get("rp3_cah",[]);if(!Array.isArray(used)||used.length>CAH_O.length-n*CAH_N)used=[];
+  const free=CAH_O.map((t,i)=>i).filter(i=>!used.includes(i));const pick=shuffle(free).slice(0,n*CAH_N);while(pick.length<n*CAH_N)pick.push(Math.floor(Math.random()*CAH_O.length));
+  store.set("rp3_cah",used.concat(pick));return Array.from({length:n},(_,i)=>pick.slice(i*CAH_N,i*CAH_N+CAH_N).map(k=>CAH_O[k]))}
+function cahCard(){const q=j4pick(CAH_P,"rp3_cahp",x=>x);
+  return {R:{n:j5n(),tema:"🃏 Cartas de dudosa moralidad",mec:CARM,cat:"variado",esc:1,fun:1,cah:1,st:"w",prompt:q,ins:"Elige en el móvil la carta que más gracia haga con esta premisa.",rows:[{q,opts:["A","B","C"]}],ids:[],ready:0},S:{w:[""],auth:[],k:[0],hand:{}}}}
+J5_MK.cah=cahCard;if(!GRP.T.includes("cah"))GRP.T.push("cah");GRP.NAME.cah="Cartas de dudosa moralidad";J5_MIN.cah=3;
+{const ga=grpAvail;grpAvail=function(){const n=ga.apply(this,arguments);return n?n+CAH_P.length:0}}
+function cahSend(id){const c=H.cards[H.ri];if(!c||!c.R.cah||c.R.st!=="w")return;const h=c.S.hand[id];if(h)priv(id,{t:"carh",g:H.game,r:H.ri+1,o:h})}
+{const sq=startQ;startQ=function(){
+  const cur=H.cards&&H.cards[H.ri];const R=cur&&cur.R;const ph=j5ph();
+  if(R&&R.cah&&!R.ready&&ph.length>=3){const hs=cahDeal(ph.length);R.ids=ph.slice();R.ready=1;cur.S.hand={};ph.forEach((id,i)=>cur.S.hand[id]=hs[i])}
+  const r=sq.apply(this,arguments);
+  try{const R2=curR5();if(R2&&R2.cah&&R2.ready&&R2.st==="w"&&H.phase==="q"){setTimeout(()=>{const c=H.cards[H.ri];if(c&&c.R===R2)R2.ids.forEach(cahSend)},700);setTimeout(()=>chyPush("🃏 ¡Cartas de dudosa moralidad! Elegid la vuestra en el móvil"),500)}}catch(e){console.error(e)}
+  return r}}
+{const hm=hostMsg;hostMsg=function(pid,m){const cur=H.cards&&H.cards[H.ri];const R=cur&&cur.R;
+  if(m&&m.t==="carq"){const p=H.players[pid];if(!p||typeof m.tok!=="string"||p.tok!==m.tok||!H.order.includes(pid))return;p.seen=Date.now();if(R&&R.cah&&H.phase==="q"&&m.g===H.game&&m.r===H.ri+1)cahSend(pid);return}
+  return hm.apply(this,arguments)}}
+// al acabar de elegir, las cartas jugadas se convierten en respuestas y empieza la votación (motor de «La respuesta más graciosa»)
+{const rv=reveal;reveal=function(){const cur=H.cards&&H.cards[H.ri];const R=cur&&cur.R;
+  if(H.phase==="q"&&cur&&R&&R.cah&&R.st==="w"&&!R.cahMapped){R.cahMapped=1;
+    Object.keys(H.ans||{}).forEach(id=>{const a=H.ans[id];if(!a||a.skip)return;const i=(a.a||[])[0];const t=cur.S.hand&&cur.S.hand[id]&&cur.S.hand[id][i];if(Number.isInteger(i)&&t)a.a=[t];else a.skip=true})}
+  return rv.apply(this,arguments)}}
+// ---- móvil ----
+{const op=onPriv;onPriv=function(m){try{const s=J.state;if(m&&m.t==="carh"){if(!s||s.phase!=="q"||!s.card||!s.card.cah||m.g!==s.g||m.r!==s.r)return;const d=draft();d.hand=Array.isArray(m.o)?m.o.slice(0,3).map(x=>String(x).slice(0,120)):[];d.got=1;saveDrafts();clearInterval(J.tick);renderChallenge(s);return}}catch(e){console.error(e)}return op.apply(this,arguments)}}
+function cahUI(s){const R=s.card;const d=draft();const k=s.g+"|"+s.r;J.escMine=J.escMine||{};if(!d.got)j5ask(s,"carq");nueHide(["trP","trU","trS"]);
+  if(d.fin){const t=(d.hand||[])[d.a[0]];nueFinMsg("🃏 ¡Carta jugada!",t?`«${esc(t)}»`:"Ahora se vota la mejor.");return}
+  const b=document.getElementById("body");if(!b)return;const co=b.querySelector(".copts");if(co)co.style.display="none";
+  b.querySelectorAll(".cahw").forEach(x=>x.remove());
+  const q=b.querySelector(".q .t");if(q)q.innerHTML=`🃏 ${esc(R.prompt)}`;
+  const w=document.createElement("div");w.className="cahw";
+  w.innerHTML=d.got?(d.hand||[]).map((t,i)=>`<button type="button" class="cahc" data-i="${i}">${esc(t)}</button>`).join(""):"<p style='text-align:center;font-weight:900'>Repartiendo tus cartas…</p>";
+  (q&&q.parentNode?q.parentNode:b).insertAdjacentElement("afterend",w);
+  w.querySelectorAll(".cahc").forEach(btn=>btn.onclick=()=>{const i=+btn.dataset.i;J.cahSel=J.cahSel||{};J.cahSel[k]=i;const dd=draft();dd.a=[i];saveDrafts();
+    J.escMine[k]=(d.hand||[])[i]||"";w.querySelectorAll(".cahc").forEach(x=>x.classList.toggle("sel",+x.dataset.i===i));vib(15)});
+  J.cahSel=J.cahSel||{};const sel0=J.cahSel[k];if(sel0!=null&&(d.hand||[])[sel0]){J.escMine[k]=d.hand[sel0];const bb=w.querySelector(`.cahc[data-i="${sel0}"]`);if(bb)bb.classList.add("sel")}
+  j5dob("Se votan todas sin nombre. Si ganas, ¡puntos extra!");const sb=document.getElementById("send");if(sb)sb.textContent="Jugar esta carta"}
+{const eu=escUI;escUI=function(s){if(s&&s.card&&s.card.cah&&s.card.st==="w")return cahUI(s);return eu.apply(this,arguments)}}
+{const sa=sendAns;sendAns=function(fin){try{const s=J.state;if(s&&s.card&&s.card.cah&&s.card.st==="w"){const i=(J.cahSel||{})[s.g+"|"+s.r];if(i!=null)draft().a=[i]}}catch(e){}return sa.apply(this,arguments)}}
+// ---- pantalla grande ----
+{const cb=cardBody;cardBody=function(R){if(R&&R.cah&&R.st==="w")return `<p class="pulq">🃏 ${esc(R.prompt)}</p><p class="palrul">Cada móvil tiene <b>3 cartas secretas</b> de dudosa moralidad · elegid la que más gracia haga con esta premisa · luego votamos la mejor</p>`;return cb.apply(this,arguments)}}
+{const hd=howDemo;howDemo=function(m){const fin='<span class="fin" aria-hidden="true">👆</span>';
+  if(m===CARM)return `<div class="hx" aria-hidden="true"><div class="typ">🃏 «¿Cuál es el mejor plan para…?»</div><div class="cap">Eliges 1 de tus 3 cartas y se vota</div>${fin}</div>`;
+  return hd.apply(this,arguments)}}
+{const st=document.createElement("style");st.textContent=`.cahw{display:grid;gap:8px;margin:10px 0}.cahc{border:2px solid rgba(255,79,168,.55);background:rgba(255,79,168,.1);color:inherit;border-radius:14px;padding:12px 14px;font:inherit;font-weight:800;text-align:left}.cahc.sel{background:linear-gradient(135deg,#b26bff,#ff4fa8);color:#fff;border-color:#fff}`;document.head.appendChild(st)}
+/*/J6_CARTAS_JS*/
 /* ================= Arranque ================= */
 const SALA=(P.get("sala")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,5);
 if(typeof mqtt==="undefined"){app.innerHTML='<p class="err" style="padding:20px">No se ha podido cargar el juego. Recarga la página.</p>'}
