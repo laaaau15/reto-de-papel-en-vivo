@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="pwa/manifest.webmanifest"><meta name="theme-color" content="#1a1040"><link rel="icon" href="pwa/icon-192.png"><link rel="apple-touch-icon" href="pwa/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Cerebritos">
 <title>Cerebritos en vivo</title>
 <meta name="description" content="Concurso de preguntas en directo: la pantalla grande pone las tarjetas y cada jugador responde desde su móvil, esté donde esté.">
 <meta property="og:type" content="website">
@@ -8040,6 +8041,30 @@ add(CAH_P,["Lo que mi pareja no sabe de mí: ____.","Lo que hice con el dinero q
 add(CAH_O,["Una infidelidad con el repartidor de pizzas","Mi doble vida con otra familia","Un chantaje con una foto del Carnaval de 2011","Una pirámide financiera de croquetas","Un perfil falso con la foto de mi vecino","Un secreto de oficina grabado con el móvil","Un soborno a mi propia madre","Una herencia gastada en apuestas","Un cuñado que me debe 3.000 euros desde 2017","Una puñalada trapera en el grupo de WhatsApp","Un ex con mi contraseña de Netflix","Una cena de empresa con consecuencias judiciales","Una carta anónima al jefe de mi compañero","Un amante muy poco discreto","Un ligue de gimnasio que resultó ser mi profesor","Mi mejor amigo, mintiéndome en la cara","Un chat de grupo donde se hablaba de mí","Una pelea de pareja a 140 por la autopista","Un viaje de trabajo con mi cuñada","Un amigo que me quitó el novio","La tarjeta de crédito de mi madre","Un préstamo a un amigo y una huida a Portugal","Una factura de 800 euros en copas","Una mujer con una fotografía muy comprometida","Un pasado muy turbio en Tinder","Una infidelidad con mi mejor amiga","Un seguro del coche que no cubría nada","Una confesión borracho en un grupo de 200 personas","El ex de mi novia en mi sofá","Una resaca llena de remordimientos","Un tatuaje con el nombre del ex equivocado","Una baja fingida de dos meses","Un viaje a Ibiza pagado con la tarjeta de la empresa","Un perdón forzado con un ramo de gasolinera","Un amigo que cuenta todos mis secretos","Una declaración de amor a la persona equivocada","Un vídeo de la fiesta que no debe ver mi madre","Un regalo reciclado del año pasado, con tarjeta incluida","Una reseña falsa de cinco estrellas escrita por mi suegro","Una guerra de mensajes de voz de 8 minutos","Una trampa en el examen con los apuntes en la funda del móvil","Un vecino que lleva meses sin pagar la comunidad","Una venta de entradas falsas","Un favor de mi jefe que ya me estoy cobrando","Un secreto que se escapó en un brindis","Mi ex, con una sudadera mía que no me devuelve","Un ligue de una noche que resultó ser el novio de mi hermana","Un pacto de silencio con mi hermano","Un baile muy comprometido en la boda del año","Un cuñado que roba bolígrafos en el banco","Un mensaje para mi ex a las 3 de la mañana","Una excusa de mentira para dejar el gimnasio","Un perro que vigila al ex de mi pareja","Una tarjeta regalo gastada en una cena para dos (para dos)","Mi nombre en la lista de los más buscados de la comunidad","Un bote de crema para la cara de mi suegra","Una fiesta de cumpleaños sorpresa con una sorpresa muy desagradable","Un currículum creativo hasta el exceso","Un fin de semana en un hotel con mi psicólogo","Una conversación que no debía grabarse","Un ligue por Wallapop","Un fotomatón con mi vecina","Una boda con un invitado de más"]);
 }
 /*/J6_EXTRA_JS*/
+/*PWA_JS*/
+(function(){
+  try{if("serviceWorker" in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register("pwa/sw.js").catch(()=>{})}catch(e){}
+  const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+  const movil=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  let ev=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;setTimeout(show,2500)});
+  function show(){
+    if(standalone()||!movil||document.getElementById("pwab"))return;
+    let n=0;try{n=+localStorage.getItem("rp_pwa_no")||0}catch(e){}
+    if(n>=2)return;
+    const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+    if(!ev&&!ios)return;
+    const b=document.createElement("div");b.id="pwab";
+    b.style.cssText="position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9999;background:#2a1d66;color:#fff;border:1px solid #ffffff33;border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center;font:600 .9rem system-ui,sans-serif;box-shadow:0 6px 24px #0008";
+    b.innerHTML='<span style="flex:1">'+(ev?'📲 Instala Cerebritos en tu móvil':'📲 Para instalarlo: toca Compartir y «Añadir a pantalla de inicio»')+'</span>'+(ev?'<button type="button" id="pwai" style="background:#ffcf3f;color:#1a1040;border:0;border-radius:10px;padding:8px 12px;font-weight:800">Instalar</button>':'')+'<button type="button" id="pwax" aria-label="Cerrar" style="background:none;border:0;color:#fff;font-size:1.1rem">✕</button>';
+    document.body.appendChild(b);
+    const no=()=>{try{localStorage.setItem("rp_pwa_no",n+1)}catch(e){}b.remove()};
+    document.getElementById("pwax").onclick=no;
+    const i=document.getElementById("pwai");if(i)i.onclick=()=>{ev.prompt();ev.userChoice.finally(()=>{ev=null;b.remove()})};
+    setTimeout(()=>b.remove(),15000);
+  }
+  if(/iPhone|iPad|iPod/i.test(navigator.userAgent))setTimeout(()=>{if(!SALA_PWA())show()},4000);
+  function SALA_PWA(){return /[?&]sala=/.test(location.search)}
+})();
 /* ================= Arranque ================= */
 const SALA=(P.get("sala")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,5);
 if(typeof mqtt==="undefined"){app.innerHTML='<p class="err" style="padding:20px">No se ha podido cargar el juego. Recarga la página.</p>'}
