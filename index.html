@@ -7701,8 +7701,9 @@ function perfOpen(){
    <div class="j6st">${st.map(([a,b])=>`<div><b>${b}</b><small>${a}</small></div>`).join("")}</div>
    <p class="kicker" style="margin:12px 0 6px">🏅 Logros</p>
    <div class="j6lg">${LOGROS.map(l=>{const ok=!!P.lg[l[0]];return `<div class="j6l ${ok?"ok":"no"}${nuevo.has(l[0])?" new":""}"><span class="j6i">${ok?l[1]:"🔒"}</span><span><b>${l[2]}${nuevo.has(l[0])?" · ¡nuevo!":""}</b><small>${l[3]}</small></span></div>`}).join("")}</div>
+   ${J.code?"":`<button type="button" class="btn pink" id="j6ed" style="width:100%;margin-top:12px">✏️ Editar mi perfil</button>`}
    <p class="status" style="margin-top:10px;text-align:center">Tu perfil y tus logros se guardan en este móvil.</p></div>`;
-  document.body.appendChild(o);o.querySelector(".j6x").onclick=()=>{o.remove();const P2=perfGet();if(P2.nuevo.length){P2.nuevo=[];store.set("rp_perfil",P2)}};
+  document.body.appendChild(o);const ed=o.querySelector("#j6ed");if(ed)ed.onclick=()=>{o.querySelector(".j6x").click();perfEdit()};o.querySelector(".j6x").onclick=()=>{o.remove();const P2=perfGet();if(P2.nuevo.length){P2.nuevo=[];store.set("rp_perfil",P2)}};
   o.addEventListener("click",e=>{if(e.target===o)o.querySelector(".j6x").click()})}
 document.addEventListener("click",e=>{const b=e.target.closest(".phead .me, #j6pb, #j6home");if(b&&typeof J!=="undefined"&&(J.pid||b.id==="j6home")){e.preventDefault();perfOpen()}});
 {const st=document.createElement("style");st.textContent=`
@@ -7736,6 +7737,34 @@ document.addEventListener("click",e=>{const b=e.target.closest(".phead .me, #j6p
 // botón en la tarjeta de perfil (antes de entrar a la sala)
 {const ps=playerStart;playerStart=function(){const r=ps.apply(this,arguments);try{const g=document.getElementById("pgo");if(g&&!document.getElementById("j6pb")){
    const b=document.createElement("button");b.type="button";b.id="j6pb";b.className="linkbtn";b.textContent="🏅 Mi perfil y logros";g.insertAdjacentElement("afterend",b)}}catch(e){}return r}}
+// editor del perfil desde la portada: mote, avatar, color y foto
+function perfEdit(){
+  if(document.getElementById("j6edit"))return;
+  const D={name:store.get("rp_nombre","")||"",av:J.av,bg:J.bg,tab:(AVG.find(g=>g[2].includes(J.av))||AVG[0])[0]};
+  const o=document.createElement("div");o.id="j6edit";o.className="j6prof";o.setAttribute("role","dialog");o.setAttribute("aria-label","Editar mi perfil");
+  document.body.appendChild(o);
+  const draw=()=>{const ph=store.get("rp_ph","");const phOk=ph&&PHRE.test(ph);
+   const g=AVG.find(x=>x[0]===D.tab)||AVG[0];
+   o.innerHTML=`<div class="j6card glass" style="display:grid;gap:12px"><button type="button" class="j6x" aria-label="Cerrar">✕</button>
+    <h2 style="text-align:center">Editar mi perfil</h2>
+    <div class="avprev">${phOk?perfAv("profav"):avc(D.av,D.bg,"profav")}<b>${esc(D.name.trim()||"Tu mote")}</b></div>
+    <div class="field"><label for="j6n">Tu mote</label><input type="text" id="j6n" maxlength="16" autocomplete="nickname" value="${esc(D.name)}" placeholder="Ej.: La Reina del Quiz"></div>
+    <div class="field phf"><label>📸 Foto (opcional)</label><div class="row" style="gap:10px;align-items:center"><span class="phprev">${phOk?`<img src="${ph}" alt="Tu foto">`:"🙂"}</span>
+     <label class="btn ghost" style="cursor:pointer">${phOk?"Cambiar foto":"Elegir foto"}<input type="file" accept="image/*" id="j6f" hidden></label>${phOk?'<button type="button" class="linkbtn" id="j6fx">Quitar</button>':""}</div></div>
+    <div class="avtabs" id="j6t">${AVG.map(([k,t])=>`<button type="button" data-g="${k}" aria-pressed="${k===D.tab}">${t}</button>`).join("")}</div>
+    <div class="avs" id="j6a">${g[2].map(a=>`<button type="button" data-a="${esc(a)}" style="--avbg:${AVBG[bgOk(D.bg)]}" aria-pressed="${a===D.av}" aria-label="Avatar">${avOk(a)}</button>`).join("")}</div>
+    <div class="field"><label>Color de fondo</label><div class="bgs" id="j6b">${AVBG.map((c,i)=>`<button type="button" data-b="${i}" style="--c:${c}" aria-pressed="${i===D.bg}" aria-label="Fondo ${i+1}"></button>`).join("")}</div></div>
+    <button type="button" class="btn pink" id="j6sv" style="width:100%">Guardar</button></div>`;
+   const n=o.querySelector("#j6n");n.oninput=()=>{D.name=n.value;const b=o.querySelector(".avprev b");if(b)b.textContent=D.name.trim()||"Tu mote"};
+   o.querySelector(".j6x").onclick=()=>o.remove();
+   o.querySelector("#j6t").onclick=e=>{const b=e.target.closest("button");if(!b)return;D.tab=b.dataset.g;draw()};
+   o.querySelector("#j6a").onclick=e=>{const b=e.target.closest("button");if(!b)return;D.av=b.dataset.a;draw()};
+   o.querySelector("#j6b").onclick=e=>{const b=e.target.closest("button");if(!b)return;D.bg=+b.dataset.b;J.bg=D.bg;J.av=D.av;draw()};
+   o.querySelector("#j6f").onchange=e=>{const fl=e.target.files&&e.target.files[0];if(!fl)return;phTake(fl,d=>{store.set("rp_ph",d);J.av=D.av;J.bg=D.bg;draw()})};
+   const fx=o.querySelector("#j6fx");if(fx)fx.onclick=()=>{store.set("rp_ph","");draw()};
+   o.querySelector("#j6sv").onclick=()=>{const v=D.name.trim();if(!v){n.focus();return}
+     J.name=v.slice(0,16);J.av=D.av;J.bg=D.bg;store.set("rp_nombre",J.name);store.set("rp_av",J.av);store.set("rp_avbg",J.bg);o.remove();perfOpen()}};
+  draw()}
 // botón en la portada: ver el perfil y los logros sin tener que entrar en una sala
 {const l0=landing;landing=function(){const r=l0.apply(this,arguments);try{const f=document.getElementById("fj");if(f&&!document.getElementById("j6home")){
    const b=document.createElement("button");b.type="button";b.id="j6home";b.className="linkbtn";b.style.cssText="display:block;margin:10px auto 0";b.textContent="🏅 Mi perfil y logros";f.insertAdjacentElement("afterend",b)}}catch(e){}return r}}
