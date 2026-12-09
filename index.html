@@ -7687,7 +7687,12 @@ function perfAv(cls){let ph="";try{ph=store.get("rp_ph","")}catch(e){}
 function perfToast(txt){let t=document.getElementById("j6toast");if(!t){t=document.createElement("button");t.type="button";t.id="j6toast";t.className="j6toast";document.body.appendChild(t);t.onclick=()=>{t.classList.remove("on");perfOpen()}}
   t.textContent=txt;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),6000)}
 function perfOpen(){
-  if(document.getElementById("j6prof"))return;const P=perfGet();const nuevo=new Set(P.nuevo);
+  if(document.getElementById("j6prof"))return;
+  // desde la portada todavía no hay sala: se cogen el mote y el avatar guardados en el móvil
+  if(!J.name){J.name=store.get("rp_nombre","");}
+  if(!J.av||!AVATARES.includes(J.av))J.av=AVATARES.includes(store.get("rp_av",null))?store.get("rp_av",null):"🙂";
+  if(!J.bg)J.bg=bgOk(store.get("rp_avbg",1));
+  const P=perfGet();const nuevo=new Set(P.nuevo);
   const o=document.createElement("div");o.id="j6prof";o.className="j6prof";o.setAttribute("role","dialog");o.setAttribute("aria-label","Mi perfil y logros");
   const got=LOGROS.filter(l=>P.lg[l[0]]).length;
   const st=[["Partidas",P.p],["Victorias",P.v],["Puntos",fmt(P.pts)],["Mejor partida",fmt(P.best)],["Plenos",P.pl],["Aciertos",fmt(P.aci)],["Rayos",P.ray],["Mejor racha",P.st]];
@@ -7699,7 +7704,7 @@ function perfOpen(){
    <p class="status" style="margin-top:10px;text-align:center">Tu perfil y tus logros se guardan en este móvil.</p></div>`;
   document.body.appendChild(o);o.querySelector(".j6x").onclick=()=>{o.remove();const P2=perfGet();if(P2.nuevo.length){P2.nuevo=[];store.set("rp_perfil",P2)}};
   o.addEventListener("click",e=>{if(e.target===o)o.querySelector(".j6x").click()})}
-document.addEventListener("click",e=>{const b=e.target.closest(".phead .me, #j6pb");if(b&&typeof J!=="undefined"&&J.pid){e.preventDefault();perfOpen()}});
+document.addEventListener("click",e=>{const b=e.target.closest(".phead .me, #j6pb, #j6home");if(b&&typeof J!=="undefined"&&(J.pid||b.id==="j6home")){e.preventDefault();perfOpen()}});
 {const st=document.createElement("style");st.textContent=`
 .phead .me{cursor:pointer}
 .j6toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,160%);z-index:60;border:0;border-radius:16px;padding:12px 16px;font:inherit;font-weight:700;color:#fff;background:linear-gradient(135deg,#b26bff,#ff4fa8);box-shadow:0 8px 28px rgba(0,0,0,.45);transition:transform .35s;max-width:92vw}
@@ -7731,6 +7736,9 @@ document.addEventListener("click",e=>{const b=e.target.closest(".phead .me, #j6p
 // botón en la tarjeta de perfil (antes de entrar a la sala)
 {const ps=playerStart;playerStart=function(){const r=ps.apply(this,arguments);try{const g=document.getElementById("pgo");if(g&&!document.getElementById("j6pb")){
    const b=document.createElement("button");b.type="button";b.id="j6pb";b.className="linkbtn";b.textContent="🏅 Mi perfil y logros";g.insertAdjacentElement("afterend",b)}}catch(e){}return r}}
+// botón en la portada: ver el perfil y los logros sin tener que entrar en una sala
+{const l0=landing;landing=function(){const r=l0.apply(this,arguments);try{const f=document.getElementById("fj");if(f&&!document.getElementById("j6home")){
+   const b=document.createElement("button");b.type="button";b.id="j6home";b.className="linkbtn";b.style.cssText="display:block;margin:10px auto 0";b.textContent="🏅 Mi perfil y logros";f.insertAdjacentElement("afterend",b)}}catch(e){}return r}}
 /*/J6_PERFIL_JS*/
 /*J6_JUEGOS_JS*/
 // ============ La caja fuerte (cooperativa) y «La respuesta más graciosa» (premisas polémicas) ============
