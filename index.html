@@ -8108,6 +8108,74 @@ function lisRescore(){const cur=H.cards[H.ri];if(!cur||!cur.R.lis||H.phase!=="re
       if(pend.length||ex.length){box.insertAdjacentHTML("afterend",`<div id="lisq" class="j4chips" style="margin:8px 0">${pend.length?'<small class="muted" style="flex-basis:100%">Palabras que no reconozco: toca las que valgan para aceptarlas</small>':""}${pend.map(w=>`<button type="button" class="q" data-lisq="${esc(w)}">${esc(w)} ?</button>`).join("")}${ex.map(w=>`<button type="button" class="c" data-lisx="${esc(w)}">${esc(w)} ✓</button>`).join("")}</div>`);
         document.querySelectorAll("[data-lisq]").forEach(b=>b.onclick=e=>{e.stopPropagation();(S.extra=S.extra||[]).push(b.dataset.lisq);S.items.push([b.dataset.lisq]);lisRescore()});
         document.querySelectorAll("[data-lisx]").forEach(b=>b.onclick=e=>{e.stopPropagation();const w=b.dataset.lisx;if(lisOpen(cur.R))(H.lisno=H.lisno||[]).push(j4k(w));S.extra=(S.extra||[]).filter(x=>x!==w);S.items=S.items.filter(it=>!(it.length===1&&it[0]===w));lisRescore()})}}}}catch(e){console.error(e)}return r}}
+/*SOLO_JS*/
+/* ================= Modo solitario (9 dic): jugar en un solo móvil, sin pantalla grande =================
+   La página hace a la vez de pantalla (escondida) y de móvil (un iframe a pantalla completa en modo «a distancia»).
+   No usa internet para la sala: los mensajes van por un «buzón» dentro de la propia página. */
+const SOLO_CSS=`html.solo,html.solo body{overflow:hidden!important}#soloifr{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;border:0;z-index:2147483000;background:#0b0820;display:block}
+html.solo #pwab,html.solo-ph #pwab{display:none!important}
+.solob{margin-top:10px;background:linear-gradient(180deg,#8ff3ff,#33c3ee)!important;color:#00303f!important}.solost{margin:6px 0 0;text-align:center;font-size:.85rem}
+.soloX{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:inherit;font:700 1rem/1 inherit;cursor:pointer;margin-right:6px;display:grid;place-items:center}
+html.solo-ph .phead .cdot,html.solo-ph .rxbar{display:none!important}`;
+document.head.insertAdjacentHTML("beforeend","<style>"+SOLO_CSS+"</style>");
+const SOLO={on:false,ifr:null};
+const SOLO_PH=P.get("solo")==="1"&&window.parent!==window;
+// buzón local con la misma forma que un cliente MQTT (on/subscribe/publish/end, mensajes retenidos)
+function soloBus(){const w=SOLO_PH?window.parent:window;if(!w.__soloBus)w.__soloBus={cl:[],ret:{}};return w.__soloBus}
+function soloMatch(f,t){const a=f.split("/"),b=t.split("/");if(a.length!==b.length)return false;return a.every((x,i)=>x==="+"||x===b[i])}
+function soloClient(){const bus=soloBus();const ev={};const c={connected:true,subs:[],
+  on(k,f){(ev[k]=ev[k]||[]).push(f);return c},
+  emit(k,...a){(ev[k]||[]).forEach(f=>{try{f(...a)}catch(e){}})},
+  subscribe(t){if(!c.subs.includes(t))c.subs.push(t);const r=bus.ret;Object.keys(r).forEach(k=>{if(soloMatch(t,k)){const m=r[k];setTimeout(()=>c.emit("message",k,m),0)}});return c},
+  publish(t,p,o,cb){const m=p instanceof Uint8Array?p.slice():new Uint8Array(0);if(o&&o.retain){if(m.length)bus.ret[t]=m;else delete bus.ret[t]}
+    bus.cl.forEach(x=>{if(x.subs.some(f=>soloMatch(f,t)))setTimeout(()=>x.emit("message",t,m),0)});if(typeof cb==="function")setTimeout(cb,0);return c},
+  end(){const i=bus.cl.indexOf(c);if(i>=0)bus.cl.splice(i,1);c.connected=false;return c},reconnect(){return c}};
+  bus.cl.push(c);setTimeout(()=>c.emit("connect"),0);return c}
+{const connect0_solo=connect;connect=function(b,opts){if(SOLO.on||SOLO_PH)return Promise.resolve(soloClient());return connect0_solo.apply(this,arguments)}}
+// ---- lado «pantalla» (la página de fuera) ----
+{const hs0=hostSave;hostSave=function(){if(H.solo||SOLO.on)return;return hs0.apply(this,arguments)}}
+{const sh0_solo=startHost;startHost=async function(cfg){
+  if(!SOLO.on)return sh0_solo.apply(this,arguments);
+  cfg=Object.assign({},cfg,{teams:0,expl:cfg.expl!==false});
+  const r=await sh0_solo.call(this,cfg);
+  if(!H.c||!H.code){SOLO.on=false;return r}
+  H.solo=true;H.ctl="";
+  // la música de las canciones suena en el móvil (no dos veces)
+  try{AUD.volume=0;AUD.muted=true;AUD.play=()=>Promise.resolve()}catch(e){}
+  soloOpen();return r}}
+function soloOpen(){
+  const code=H.code;if(store.get("rp_nombre",""))store.set("rp_in_"+code,true);
+  document.documentElement.classList.add("solo");
+  const f=document.createElement("iframe");f.id="soloifr";f.title="Cerebritos en vivo · modo solitario";f.allow="autoplay; fullscreen; wake-lock";
+  f.src=location.pathname+"?sala="+code+"&solo=1";document.body.appendChild(f);SOLO.ifr=f;
+  clearInterval(SOLO.t);SOLO.t=setInterval(soloTick,400)}
+// el único jugador lleva el mando; en la sala de espera la partida empieza sola
+function soloTick(){if(!H.solo)return;const id=H.order.find(x=>H.players[x]&&!H.players[x].nm);
+  if(id&&H.ctl!==id){H.ctl=id;pub()}
+  if(id&&H.phase==="lobby"&&!SOLO.going){const g=document.getElementById("go");if(g&&!g.disabled){SOLO.going=true;setTimeout(()=>{SOLO.going=false;if(H.phase==="lobby"){const b=document.getElementById("go");if(b&&!b.disabled)b.click()}},700)}}}
+window.soloExit=function(){H.leaving=true;try{hostClear()}catch(e){}try{const l=store.get("rp3_last",null);if(l&&l.code===H.code)localStorage.removeItem("rp3_last")}catch(e){}
+  try{localStorage.removeItem("rp_in_"+H.code);localStorage.removeItem("rp3_ans_"+H.code)}catch(e){}location.href=location.pathname};
+// botón en la portada
+{const l0_solo=landing;landing=function(){const r=l0_solo.apply(this,arguments);try{const cr=document.getElementById("crear");
+  if(cr&&!document.getElementById("solob")){cr.insertAdjacentHTML("afterend",`<button type="button" class="btn3d solob" id="solob"><span>🎯 Modo solitario</span><small>juega solo en este dispositivo, sin pantalla grande</small></button><p class="status muted solost">Usa las tarjetas, categorías y tiempo de «Personalizar partida». Sin equipos.</p>`);
+    document.getElementById("solob").onclick=()=>{SOLO.on=true;SND.unlock();cr.click()}}}catch(e){}return r}}
+// ---- lado «móvil» (el iframe) ----
+if(SOLO_PH){J.lejos=true;J.tic=false;document.documentElement.classList.add("solo-ph");
+  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-solo]");if(!b)return;const a=b.dataset.solo;
+    if(a==="exit"){if(J.state&&J.state.phase!=="end"&&J.state.phase!=="lobby"&&!confirm("¿Salir de la partida?"))return;try{window.parent.soloExit()}catch(x){}}});
+  const pr0_solo=playerRender;playerRender=function(){const r=pr0_solo.apply(this,arguments);try{soloPh()}catch(e){}return r};
+  const os0_solo=onState;onState=function(){const r=os0_solo.apply(this,arguments);try{soloPh()}catch(e){}return r};
+  const cb0_solo=ctlBar;ctlBar=function(){const r=cb0_solo.apply(this,arguments);try{const k=document.querySelector("#ctlbar .ck");if(k){const s=J.state||{};k.textContent=s.phase==="q"?"🎯 Modo solitario · cuando acabes, envía o corrige":s.phase==="end"?"🎯 Modo solitario · fin de la partida":"🎯 Modo solitario · pasa tú a la siguiente"}}catch(e){}return r}}
+function soloPh(){const h=document.querySelector(".phead");if(h&&!h.querySelector(".soloX")){h.insertAdjacentHTML("afterbegin",`<button type="button" class="soloX" data-solo="exit" title="Salir del modo solitario" aria-label="Salir del modo solitario">✕</button>`)}
+  const s=J.state;const ph=document.querySelector(".ph");
+  if(s&&s.phase==="end"&&ph&&!document.getElementById("solofin")){ph.insertAdjacentHTML("beforeend",`<div class="panel" id="solofin" style="display:grid;gap:10px;margin-top:12px;text-align:center"><b>🎯 ¿Otra partida en solitario?</b><p class="status" style="margin:0">Pulsa «Volver a jugar» abajo para empezar otra con los mismos ajustes, o sal al menú para cambiarlos.</p><button type="button" class="btn ghost" data-solo="exit">🏠 Salir al menú</button></div>`)}}
+// textos pensados para la tele: en solitario no hay pantalla grande
+const SOLO_TX=[[/Estás saliendo en la pantalla grande\. ¡Saluda al público!/g,"¡Que empiece el show!"],[/¡Mira la pantalla grande y memoriza!/g,"¡Mira y memoriza!"],[/Atentos a la pantalla grande/g,"¡Atención!"],
+  [/Mira la pantalla grande: (\S)/g,(m,c)=>c.toUpperCase()],[/ ?Mira la pantalla grande\./g,""],[/ (en|de) la pantalla grande/g,""],[/la pantalla grande/g,"la pantalla"]];
+function soloTxt(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;const L=[];while((n=w.nextNode()))if(n.nodeValue.includes("pantalla grande"))L.push(n);
+  L.forEach(t=>{let v=t.nodeValue;SOLO_TX.forEach(([a,b])=>{v=v.replace(a,b)});if(v!==t.nodeValue)t.nodeValue=v})}
+if(SOLO_PH){let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{soloTxt(document.body)}catch(e){}})}).observe(document.documentElement,{childList:true,subtree:true,characterData:true})}
+/*SOLO_JS_FIN*/
 /* ================= Arranque ================= */
 const SALA=(P.get("sala")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,5);
 if(typeof mqtt==="undefined"){app.innerHTML='<p class="err" style="padding:20px">No se ha podido cargar el juego. Recarga la página.</p>'}
