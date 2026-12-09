@@ -8255,6 +8255,19 @@ function puzUI(s){const R=s.card;const d=draft();if(!R.sh||!R.sh.length)return;
 @media (max-width:700px){.puzw{grid-template-columns:1fr}}
 `;document.head.appendChild(st)}
 /*/PUZ_JS*/
+/*AVFIX_JS*/
+/* 9 dic: en el móvil (1) la foto de perfil sale también en la presentación y en las listas, no el avatar de emoji;
+   (2) «Doble o nada», la apuesta y los trucos ya no van pegados abajo: solo el botón Enviar, así no tapan las respuestas. */
+function avfixMine(){let ph="";try{ph=store.get("rp_ph","")}catch(e){}return ph&&PHRE.test(ph)?ph:""}
+function avfixRun(){if(!P.get("sala")||J.mkey)return;
+  const sb=document.querySelector(".sendbar");
+  if(sb){const mv=[...sb.children].filter(x=>x.id!=="send");if(mv.length){const box=document.createElement("div");box.className="sbextra";box.style.cssText="display:grid;gap:8px";mv.forEach(x=>box.appendChild(x));sb.parentNode.insertBefore(box,sb)}}
+  const ph=avfixMine();if(!ph)return;
+  if(J.pid&&!AVATARES.includes("s:ph_"+J.pid))try{phReg(J.pid,ph)}catch(e){}
+  document.querySelectorAll(".avprev .av,.profav").forEach(el=>{if(el.querySelector("img")||el.closest("#avprev"))return;
+    const cls=[...el.classList].filter(c=>c!=="av"&&c!=="avb").join(" ");const t=document.createElement("span");t.innerHTML=perfAv(cls);const n=t.firstElementChild;if(n)el.replaceWith(n)})}
+if(P.get("sala")){let busy=false;new MutationObserver(()=>{if(busy)return;busy=true;try{avfixRun()}catch(e){}busy=false}).observe(document.documentElement,{childList:true,subtree:true})}
+/*AVFIX_JS_FIN*/
 /*SOLO_JS*/
 /* ================= Modo solitario (9 dic): jugar en un solo móvil, sin pantalla grande =================
    La página hace a la vez de pantalla (escondida) y de móvil (un iframe a pantalla completa en modo «a distancia»).
@@ -8262,8 +8275,9 @@ function puzUI(s){const R=s.card;const d=draft();if(!R.sh||!R.sh.length)return;
 const SOLO_CSS=`html.solo,html.solo body{overflow:hidden!important}#soloifr{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;border:0;z-index:2147483000;background:#0b0820;display:block}
 html.solo #pwab,html.solo-ph #pwab{display:none!important}
 .solob{margin-top:10px;background:linear-gradient(180deg,#8ff3ff,#33c3ee)!important;color:#00303f!important}.solost{margin:6px 0 0;text-align:center;font-size:.85rem}
+#soloplay{width:100%;font-size:1.15rem;padding:16px 12px}html:not(.solo-af) #soloplay{display:none}
 .soloX{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:inherit;font:700 1rem/1 inherit;cursor:pointer;margin-right:6px;display:grid;place-items:center}
-html.solo-ph .phead .cdot,html.solo-ph .rxbar,html.solo-aud .pmed:has(audio),html.solo-aud .pmed:has(#pprgon),html.solo-send #ctlbar{display:none!important}html.solo-send body.hasctl{padding-bottom:12px!important}html.solo-send body.hasctl .sendbar{bottom:env(safe-area-inset-bottom,0px)!important}`;
+html.solo-ph .phead .cdot,html.solo-ph .rxbar,html.solo-ph .pmed:has(audio),html.solo-ph .pmed:has(#pprgon),html.solo-send #ctlbar{display:none!important}html.solo-send body.hasctl{padding-bottom:12px!important}html.solo-send body.hasctl .sendbar{bottom:env(safe-area-inset-bottom,0px)!important}`;
 document.head.insertAdjacentHTML("beforeend","<style>"+SOLO_CSS+"</style>");
 const SOLO={on:false,ifr:null,audFail:false};window.SOLO=SOLO;
 const SOLO_PH=P.get("solo")==="1"&&window.parent!==window;
@@ -8288,8 +8302,12 @@ function soloClient(){const bus=soloBus();const ev={};const c={connected:true,su
   if(!H.c||!H.code){SOLO.on=false;return r}
   H.solo=true;H.ctl="";
   // las canciones suenan solas desde aquí, a trocitos y con el tiempo de la tele; el móvil no pone su propio reproductor
-  try{if(!AUD._soloW){AUD._soloW=1;const pl=AUD.play.bind(AUD);AUD.play=function(){const p=pl();if(p&&p.then)p.then(()=>{SOLO.audFail=false},()=>{if(H.solo)SOLO.audFail=true});return p}}}catch(e){}
+  // si el navegador no deja (NotAllowedError), el móvil enseña un botón grande «Escuchar» que vuelve a intentarlo con su toque
+  try{if(!AUD._soloW){AUD._soloW=1;const pl=AUD.play.bind(AUD);AUD.play=function(){const p=pl();if(p&&p.then)p.then(()=>soloAF(false),e=>{if(H.solo&&e&&e.name==="NotAllowedError")soloAF(true)});return p}}}catch(e){}
   soloOpen();return r}}
+function soloAF(v){if(SOLO.audFail===v)return;SOLO.audFail=v;try{SOLO.ifr&&SOLO.ifr.contentWindow.soloPh()}catch(e){}}
+// toque en el móvil cuando el audio estaba bloqueado: se reintenta desde aquí (el toque cuenta también para esta página)
+window.soloAudRetry=function(){if(!H.solo||!AUD.src||AUD.src.startsWith("data:"))return;try{const p=AUD.play();p&&p.catch&&p.catch(()=>{})}catch(e){}};
 function soloOpen(){
   const code=H.code;if(store.get("rp_nombre",""))store.set("rp_in_"+code,true);
   document.documentElement.classList.add("solo");
@@ -8308,14 +8326,18 @@ window.soloExit=function(){H.leaving=true;try{hostClear()}catch(e){}try{const l=
     document.getElementById("solob").onclick=()=>{SOLO.on=true;SND.unlock();cr.click()}}}catch(e){}return r}}
 // ---- lado «móvil» (el iframe) ----
 if(SOLO_PH){J.lejos=true;J.tic=false;
-  {const pp=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){if(soloAudFail())return pp.apply(this,arguments);try{this.pause()}catch(e){}return Promise.resolve()}}document.documentElement.classList.add("solo-ph");
+  HTMLMediaElement.prototype.play=function(){try{this.pause()}catch(e){}return Promise.resolve()};
+  document.addEventListener("pointerdown",()=>{if(soloAudFail())try{window.parent.soloAudRetry()}catch(e){}},true);document.documentElement.classList.add("solo-ph");
   document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-solo]");if(!b)return;const a=b.dataset.solo;
     if(a==="exit"){if(J.state&&J.state.phase!=="end"&&J.state.phase!=="lobby"&&!confirm("¿Salir de la partida?"))return;try{window.parent.soloExit()}catch(x){}}});
   const pr0_solo=playerRender;playerRender=function(){const r=pr0_solo.apply(this,arguments);try{soloPh()}catch(e){}return r};
   const os0_solo=onState;onState=function(){const r=os0_solo.apply(this,arguments);try{soloPh()}catch(e){}return r};
   const cb0_solo=ctlBar;ctlBar=function(){const r=cb0_solo.apply(this,arguments);try{const k=document.querySelector("#ctlbar .ck");if(k){const s=J.state||{};k.textContent=s.phase==="q"?"🎯 Modo solitario · cuando acabes, envía o corrige":s.phase==="end"?"🎯 Modo solitario · fin de la partida":"🎯 Modo solitario · pasa tú a la siguiente"}}catch(e){}return r}}
 function soloAudFail(){try{return !!window.parent.SOLO.audFail}catch(e){return true}}
-function soloPh(){document.documentElement.classList.toggle("solo-aud",!soloAudFail());
+window.soloPh=soloPh;
+function soloPh(){const pm=document.querySelector(".pmed");const song=!!(pm&&pm.querySelector("audio,#pprgon"));
+  document.documentElement.classList.toggle("solo-af",song&&soloAudFail());
+  if(song&&!document.getElementById("soloplay"))pm.insertAdjacentHTML("afterend",'<button type="button" class="btn pink" id="soloplay" onclick="try{window.parent.soloAudRetry()}catch(e){}">🔊 Toca para escuchar la canción</button>');
   // en la tarjeta, «Enviar» ya corrige (solo hay un jugador): la barra del mando sobra y quita sitio
   document.documentElement.classList.toggle("solo-send",!!document.getElementById("send"));const h=document.querySelector(".phead");if(h&&!h.querySelector(".soloX")){h.insertAdjacentHTML("afterbegin",`<button type="button" class="soloX" data-solo="exit" title="Salir del modo solitario" aria-label="Salir del modo solitario">✕</button>`)}
   const s=J.state;const ph=document.querySelector(".ph");
@@ -8327,19 +8349,6 @@ function soloTxt(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TE
   L.forEach(t=>{let v=t.nodeValue;SOLO_TX.forEach(([a,b])=>{v=v.replace(a,b)});if(v!==t.nodeValue)t.nodeValue=v})}
 if(SOLO_PH){let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{soloTxt(document.body)}catch(e){}})}).observe(document.documentElement,{childList:true,subtree:true,characterData:true})}
 /*SOLO_JS_FIN*/
-/*AVFIX_JS*/
-/* 9 dic: en el móvil (1) la foto de perfil sale también en la presentación y en las listas, no el avatar de emoji;
-   (2) «Doble o nada», la apuesta y los trucos ya no van pegados abajo: solo el botón Enviar, así no tapan las respuestas. */
-function avfixMine(){let ph="";try{ph=store.get("rp_ph","")}catch(e){}return ph&&PHRE.test(ph)?ph:""}
-function avfixRun(){if(!P.get("sala")||J.mkey)return;
-  const sb=document.querySelector(".sendbar");
-  if(sb){const mv=[...sb.children].filter(x=>x.id!=="send");if(mv.length){const box=document.createElement("div");box.className="sbextra";box.style.cssText="display:grid;gap:8px";mv.forEach(x=>box.appendChild(x));sb.parentNode.insertBefore(box,sb)}}
-  const ph=avfixMine();if(!ph)return;
-  if(J.pid&&!AVATARES.includes("s:ph_"+J.pid))try{phReg(J.pid,ph)}catch(e){}
-  document.querySelectorAll(".avprev .av,.profav").forEach(el=>{if(el.querySelector("img")||el.closest("#avprev"))return;
-    const cls=[...el.classList].filter(c=>c!=="av"&&c!=="avb").join(" ");const t=document.createElement("span");t.innerHTML=perfAv(cls);const n=t.firstElementChild;if(n)el.replaceWith(n)})}
-if(P.get("sala")){let busy=false;new MutationObserver(()=>{if(busy)return;busy=true;try{avfixRun()}catch(e){}busy=false}).observe(document.documentElement,{childList:true,subtree:true})}
-/*AVFIX_JS_FIN*/
 /* ================= Arranque ================= */
 const SALA=(P.get("sala")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,5);
 if(typeof mqtt==="undefined"){app.innerHTML='<p class="err" style="padding:20px">No se ha podido cargar el juego. Recarga la página.</p>'}
