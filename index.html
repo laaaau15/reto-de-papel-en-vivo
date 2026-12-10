@@ -4708,7 +4708,7 @@ function endBind(){
 
 /* ================= Jugador (móvil) ================= */
 const J={};
-const GAMEV=18; // tanda 3: súbelo cuando cambie lo que se envían la pantalla y los móviles
+const GAMEV=19; // tanda 3: súbelo cuando cambie lo que se envían la pantalla y los móviles
 function rxBar(){return `<div class="rxbar"><p>📣 Reacciona en la pantalla grande:</p>${REACS.map(([e,t],i)=>`<button type="button" class="rxb" data-rx="${i}" aria-label="${t}">${e}<small>${t}</small></button>`).join("")}</div>`}
 document.addEventListener("click",e=>{const b=e.target.closest(".rxb");if(!b||!J.c)return;const now=Date.now();if(now-(J.lastRx||0)<700)return;J.lastRx=now;
   try{pubE(J.c,J.code,"/j/"+J.pid,JSON.stringify({t:"rx",e:+b.dataset.rx,tok:J.tok}),{qos:0})}catch(x){}b.classList.add("hit");setTimeout(()=>b.classList.remove("hit"),250);vib(15)});
@@ -8329,7 +8329,7 @@ function soloClient(){const bus=soloBus();const ev={};const c={connected:true,su
     bus.cl.forEach(x=>{if(x.subs.some(f=>soloMatch(f,t)))setTimeout(()=>x.emit("message",t,m),0)});if(typeof cb==="function")setTimeout(cb,0);return c},
   end(){const i=bus.cl.indexOf(c);if(i>=0)bus.cl.splice(i,1);c.connected=false;return c},reconnect(){return c}};
   bus.cl.push(c);setTimeout(()=>c.emit("connect"),0);return c}
-{const connect0_solo=connect;connect=function(b,opts){if(SOLO.on||SOLO_PH)return Promise.resolve(soloClient());return connect0_solo.apply(this,arguments)}}
+{const connect0_solo=connect;connect=function(b,opts){if((SOLO.on&&!SOLO.mov)||(SOLO_PH&&P.get("mov")!=="1"))return Promise.resolve(soloClient());return connect0_solo.apply(this,arguments)}}
 // ---- lado «pantalla» (la página de fuera) ----
 {const hs0=hostSave;hostSave=function(){if(H.solo||SOLO.on)return;return hs0.apply(this,arguments)}}
 {const sh0_solo=startHost;startHost=async function(cfg){
@@ -8349,7 +8349,7 @@ function soloOpen(){
   const code=H.code;if(store.get("rp_nombre",""))store.set("rp_in_"+code,true);
   document.documentElement.classList.add("solo");
   const f=document.createElement("iframe");f.id="soloifr";f.title="Cerebritos en vivo · modo solitario";f.allow="autoplay; fullscreen; wake-lock";
-  f.src=location.pathname+"?sala="+code+"&solo=1";document.body.appendChild(f);SOLO.ifr=f;
+  f.src=location.pathname+"?sala="+code+"&solo=1"+(SOLO.mov?"&mov=1"+(P.get("broker")?"&broker="+encodeURIComponent(P.get("broker")):""):"");document.body.appendChild(f);SOLO.ifr=f;
   clearInterval(SOLO.t);SOLO.t=setInterval(soloTick,400)}
 // el único jugador lleva el mando; en la sala de espera la partida empieza sola
 function soloTick(){if(!H.solo)return;const id=H.order.find(x=>H.players[x]&&!H.players[x].nm);
@@ -8366,7 +8366,7 @@ if(SOLO_PH){J.lejos=true;J.tic=false;
   HTMLMediaElement.prototype.play=function(){try{this.pause()}catch(e){}return Promise.resolve()};
   document.addEventListener("pointerdown",()=>{if(soloAudFail())try{window.parent.soloAudRetry()}catch(e){}},true);document.documentElement.classList.add("solo-ph");
   document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-solo]");if(!b)return;const a=b.dataset.solo;
-    if(a==="exit"){if(J.state&&J.state.phase!=="end"&&J.state.phase!=="lobby"&&!confirm("¿Salir de la partida?"))return;try{window.parent.soloExit()}catch(x){}}});
+    if(a==="exit"){if(J.state&&J.state.phase!=="end"&&J.state.phase!=="lobby"&&!confirm(P.get("mov")==="1"?"¿Salir? La partida se acabará para todos.":"¿Salir de la partida?"))return;try{window.parent.soloExit()}catch(x){}}});
   const pr0_solo=playerRender;playerRender=function(){const r=pr0_solo.apply(this,arguments);try{soloPh()}catch(e){}return r};
   const os0_solo=onState;onState=function(){const r=os0_solo.apply(this,arguments);try{soloPh()}catch(e){}return r};
   const cb0_solo=ctlBar;ctlBar=function(){const r=cb0_solo.apply(this,arguments);try{const k=document.querySelector("#ctlbar .ck");if(k){const s=J.state||{};k.textContent=s.phase==="q"?"🎯 Modo solitario · cuando acabes, envía o corrige":s.phase==="end"?"🎯 Modo solitario · fin de la partida":"🎯 Modo solitario · pasa tú a la siguiente"}}catch(e){}return r}}
@@ -8376,9 +8376,9 @@ function soloPh(){const pm=document.querySelector(".pmed");const song=!!(pm&&pm.
   document.documentElement.classList.toggle("solo-af",song&&soloAudFail());
   if(song&&!document.getElementById("soloplay"))pm.insertAdjacentHTML("afterend",'<button type="button" class="btn pink" id="soloplay" onclick="try{window.parent.soloAudRetry()}catch(e){}">🔊 Toca para escuchar la canción</button>');
   // en la tarjeta, «Enviar» ya corrige (solo hay un jugador): la barra del mando sobra y quita sitio
-  document.documentElement.classList.toggle("solo-send",!!document.getElementById("send"));const h=document.querySelector(".phead");if(h&&!h.querySelector(".soloX")){h.insertAdjacentHTML("afterbegin",`<button type="button" class="soloX" data-solo="exit" title="Salir del modo solitario" aria-label="Salir del modo solitario">✕</button>`)}
+  document.documentElement.classList.toggle("solo-send",P.get("mov")!=="1"&&!!document.getElementById("send"));const h=document.querySelector(".phead");if(h&&!h.querySelector(".soloX")){h.insertAdjacentHTML("afterbegin",`<button type="button" class="soloX" data-solo="exit" title="Salir del modo solitario" aria-label="Salir del modo solitario">✕</button>`)}
   const s=J.state;const ph=document.querySelector(".ph");
-  if(s&&s.phase==="end"&&ph&&!document.getElementById("solofin")){ph.insertAdjacentHTML("beforeend",`<div class="panel" id="solofin" style="display:grid;gap:10px;margin-top:12px;text-align:center"><b>🎯 ¿Otra partida en solitario?</b><p class="status" style="margin:0">Pulsa «Volver a jugar» abajo para empezar otra con los mismos ajustes, o sal al menú para cambiarlos.</p><button type="button" class="btn ghost" data-solo="exit">🏠 Salir al menú</button></div>`)}}
+  if(s&&s.phase==="end"&&ph&&P.get("mov")!=="1"&&!document.getElementById("solofin")){ph.insertAdjacentHTML("beforeend",`<div class="panel" id="solofin" style="display:grid;gap:10px;margin-top:12px;text-align:center"><b>🎯 ¿Otra partida en solitario?</b><p class="status" style="margin:0">Pulsa «Volver a jugar» abajo para empezar otra con los mismos ajustes, o sal al menú para cambiarlos.</p><button type="button" class="btn ghost" data-solo="exit">🏠 Salir al menú</button></div>`)}}
 // textos pensados para la tele: en solitario no hay pantalla grande
 const SOLO_TX=[[/Estás saliendo en la pantalla grande\. ¡Saluda al público!/g,"¡Que empiece el show!"],[/¡Mira la pantalla grande y memoriza!/g,"¡Mira y memoriza!"],[/Atentos a la pantalla grande/g,"¡Atención!"],
   [/Mira la pantalla grande: (\S)/g,(m,c)=>c.toUpperCase()],[/ ?Mira la pantalla grande\./g,""],[/ (en|de) la pantalla grande/g,""],[/la pantalla grande/g,"la pantalla"]];
@@ -8386,6 +8386,81 @@ function soloTxt(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TE
   L.forEach(t=>{let v=t.nodeValue;SOLO_TX.forEach(([a,b])=>{v=v.replace(a,b)});if(v!==t.nodeValue)t.nodeValue=v})}
 if(SOLO_PH){let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{soloTxt(document.body)}catch(e){}})}).observe(document.documentElement,{childList:true,subtree:true,characterData:true})}
 /*SOLO_JS_FIN*/
+/*MOV_JS*/
+/* ================= Partida entre móviles (10 dic): 2 o más móviles, cerca o lejos, sin pantalla grande =================
+   El móvil que crea la partida hace de pantalla (escondida, como en el modo solitario) y además juega en un iframe.
+   Los demás entran con el código o el enlace. Todos los móviles van en modo «a distancia»: ven la tarjeta, las imágenes,
+   la música y la clasificación. Quien crea la partida tiene el mando. Usa la sala de internet de siempre (MQTT). */
+const MOV_PH=SOLO_PH&&P.get("mov")==="1";
+const MOV_CSS=`.movb{margin-top:10px;background:linear-gradient(180deg,#ffe08a,#ffa94d)!important;color:#3a1d00!important}
+html.mov .rxbar,html.mov #lejosb{display:none!important}
+.movl{display:grid;gap:10px}.movl p{margin:0}.movcode{font:800 2.6rem/1 var(--display,inherit);letter-spacing:.22em;text-align:center;padding:12px 8px;border-radius:14px;background:rgba(255,255,255,.08);border:2px dashed rgba(255,255,255,.4)}
+.movps{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.movps>span{display:inline-flex;align-items:center;gap:6px;padding:3px 12px 3px 3px;border-radius:999px;background:rgba(255,255,255,.09);font-weight:800}
+.movps .av{width:34px;height:34px;font-size:1.2rem}
+.movqr{max-width:200px;margin:8px auto 0;background:#fff;border-radius:12px;padding:6px}.movqr svg{display:block;width:100%;height:auto}
+.movl details summary{cursor:pointer;font-weight:700;text-align:center}
+#movgo{font-size:1.2rem;padding:14px 12px}
+html.mov-lob #ctlbar{display:none!important}html.mov-lob body.hasctl{padding-bottom:12px!important}`;
+document.head.insertAdjacentHTML("beforeend","<style>"+MOV_CSS+"</style>");
+SOLO.mov=false;
+// ---- portada: botón debajo de «Modo solitario» ----
+{const l0_mov=landing;landing=function(){const r=l0_mov.apply(this,arguments);try{const cr=document.getElementById("crear");const sb=document.getElementById("solob");
+  if(cr&&sb&&!document.getElementById("movb")){const after=document.querySelector(".solost")||sb;
+    after.insertAdjacentHTML("afterend",`<button type="button" class="btn3d movb" id="movb"><span>📱 Partida entre móviles</span><small>2 o más móviles, juntos o a distancia, sin pantalla grande</small></button><p class="status muted solost">Tú creas la partida y también juegas. Los demás entran con el código desde su móvil. Sin equipos.</p>`);
+    sb.addEventListener("click",()=>{SOLO.mov=false},true);
+    document.getElementById("movb").onclick=()=>{SOLO.on=true;SOLO.mov=true;SND.unlock();cr.click()}}}catch(e){}return r}}
+// ---- lado «pantalla» (escondida en el móvil que crea la partida) ----
+{const sh0_mov=startHost;startHost=async function(cfg){const r=await sh0_mov.apply(this,arguments);
+  if(SOLO.mov&&H.solo&&H.c){H.mov=true;try{pub()}catch(e){}}else if(SOLO.mov&&!H.c){SOLO.mov=false}return r}}
+// todos juegan «a distancia» (así la pantalla les manda imágenes, canciones y clasificación)
+{const hm0_mov=hostMsg;hostMsg=function(pid,m){const r=hm0_mov.apply(this,arguments);try{if(H.mov&&H.players&&H.players[pid])H.players[pid].lejos=1}catch(e){}return r}}
+{const pe0_mov=pubE;pubE=function(c,code,t,txt,o,cb){if(t==="/estado"&&!SALA&&H.mov&&txt){try{const s=JSON.parse(txt);s.mov=1;txt=JSON.stringify(s)}catch(e){}}return pe0_mov.call(this,c,code,t,txt,o,cb)}}
+// el mando lo lleva quien crea la partida; la partida NO empieza sola: espera a que pulse «Empezar»
+{const st0_mov=soloTick;soloTick=function(){if(!H.mov)return st0_mov.apply(this,arguments);if(!H.solo)return;
+  const me=SOLO.me&&H.players[SOLO.me]?SOLO.me:H.order.find(x=>H.players[x]&&!H.players[x].nm);if(me&&H.ctl!==me){H.ctl=me;pub()}}}
+// salir: los demás ven que la partida se ha cerrado (en vez de quedarse esperando)
+{const se0_mov=window.soloExit;window.soloExit=function(){if(!H.mov)return se0_mov.apply(this,arguments);
+  try{H.c.publish(base(H.code)+"/estado",ROOM[H.code].off,{retain:true,qos:1})}catch(e){}setTimeout(()=>se0_mov.apply(this,arguments),400)}}
+// ---- lado «móvil» (todos los jugadores, también el iframe de quien crea) ----
+if(MOV_PH){document.documentElement.classList.add("mov");setInterval(()=>{try{if(J.pid)window.parent.SOLO.me=J.pid}catch(e){}},400)}
+function movOn(){if(J.movOn)return;J.movOn=true;J.lejos=true;document.documentElement.classList.add("mov");
+  let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{movTxt(document.body)}catch(e){}})}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});try{movTxt(document.body)}catch(e){}}
+const MOV_TX=[[/El presentador se ha desconectado/g,"Se ha desconectado el móvil que creó la partida"],[/la partida sigue en cuanto vuelva la pantalla grande\./g,"la partida sigue en cuanto vuelva."],
+  [/avisa a quien tiene el ordenador\./g,"avisa a quien creó la partida."],[/Pausa del presentador/g,"Pausa"],[/El presentador/g,"Quien creó la partida"]];
+function movTxt(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;const L=[];while((n=w.nextNode()))if(/pantalla grande|presentador|ordenador/.test(n.nodeValue))L.push(n);
+  L.forEach(t=>{let v=t.nodeValue;MOV_TX.forEach(([a,b])=>{v=v.replace(a,b)});SOLO_TX.forEach(([a,b])=>{v=v.replace(a,b)});if(v!==t.nodeValue)t.nodeValue=v})}
+{const os0_mov=onState;onState=function(){try{if(J.state&&J.state.mov)movOn()}catch(e){}return os0_mov.apply(this,arguments)}}
+{const pr0_mov=playerRender;playerRender=function(){const s=J.state;
+  if(s&&s.mov&&s.phase==="lobby"&&!J.off&&!J.kicked){clearInterval(J.tick);try{movLobby(s)}catch(e){console.error(e)}if(MOV_PH)try{soloPh()}catch(e){}setTimeout(ctlBar,0);return}
+  document.documentElement.classList.remove("mov-lob");const r=pr0_mov.apply(this,arguments);
+  try{if(s&&s.mov&&s.phase==="end"&&s.ctl===J.pid){const ph=document.querySelector(".ph");if(ph&&!document.getElementById("movfin"))ph.insertAdjacentHTML("beforeend",`<div class="panel" id="movfin" style="display:grid;gap:10px;margin-top:12px;text-align:center"><b>📱 ¿Otra partida?</b><p class="status" style="margin:0">Pulsa el botón de abajo para volver a la sala: los demás siguen dentro y podéis jugar otra con los mismos ajustes.</p>${MOV_PH?'<button type="button" class="btn ghost" data-solo="exit">🏠 Terminar y salir al menú</button>':""}</div>`)}}catch(e){}
+  return r}}
+function movUrl(){try{return window.parent.inviteUrl()}catch(e){}const u=new URL(location.href);u.search="";u.searchParams.set("sala",J.code);u.searchParams.set("lejos","1");return u.toString()}
+function movLobby(s){const mine=s.ctl===J.pid;document.documentElement.classList.toggle("mov-lob",mine);const cr=s.players.find(p=>p[0]===s.ctl);
+  const ps=`<div class="movps">${s.players.map(p=>`<span>${avc(p[2],p[8]||0)}${esc(p[1])}${p[0]===s.ctl?" 🎮":""}</span>`).join("")}</div>`;
+  if(!mine){pmsg(`<p class="kicker muted" style="margin:0">📱 Partida entre móviles · sala ${esc(J.code)}</p><p class="big" style="margin:0">${s.players.some(p=>p[0]===J.pid)?"¡Ya estás dentro!":"Entrando…"}</p>
+    <p style="margin:0;font-weight:800">En la sala (${s.players.length}):</p>${ps}
+    <p style="margin:0">Espera a que <b>${esc(cr?cr[1]:"quien ha creado la partida")}</b> empiece. Las preguntas, las imágenes y la clasificación saldrán en tu móvil.</p><p class="muted" style="margin:0">${s.total} tarjetas · Deja la pantalla encendida.</p>`);return}
+  const url=movUrl();let qr="";try{const q=qrcode(0,"M");q.addData(url);q.make();qr=q.createSvgTag({cellSize:5,margin:2,scalable:true})}catch(e){}
+  const solo1=s.players.length<2;
+  pmsg(`<div class="movl"><p class="kicker muted">📱 Partida entre móviles</p>
+    <p>Que los demás abran el juego en su móvil y pongan este código en «Únete con el código», o mándales el enlace:</p>
+    <div class="movcode" aria-label="Código de la sala">${esc(J.code)}</div>
+    ${navigator.share?'<button type="button" class="btn" id="movsh">📤 Enviar invitación</button>':""}
+    <a class="btn ${navigator.share?"ghost":""}" id="movwa" href="https://wa.me/?text=${encodeURIComponent(INVT(url))}" target="_blank" rel="noopener">💬 Enviar por WhatsApp</a>
+    <button type="button" class="btn ghost" id="movcp">🔗 Copiar enlace</button>
+    <details id="movqd"><summary>📷 ¿Están a tu lado? Enséñales este QR</summary><div class="movqr">${qr}</div></details>
+    <p style="font-weight:800">En la sala (${s.players.length}):</p>${ps}
+    ${solo1?'<p class="muted" style="text-align:center">Todavía estás tú solo. Espera a que entren los demás.</p>':""}
+    <button type="button" class="btn pink" id="movgo" ${s.nx?"":"disabled"}>▶ ¡Empezar la partida!</button>
+    <p class="muted" style="font-size:.9em">${s.total} tarjetas. Cada uno ve las preguntas y los resultados en su móvil. Tú pasas de pantalla. No cierres esta página ni bloquees el móvil mientras jugáis: la partida vive en tu móvil.</p></div>`);
+  const sh=document.getElementById("movsh");if(sh)sh.onclick=()=>navigator.share({title:"Cerebritos en vivo",text:INVT(""),url}).catch(()=>{});
+  document.getElementById("movcp").onclick=e=>copyTxt(url,e.currentTarget,"✅ Enlace copiado");
+  document.getElementById("movgo").onclick=e=>{const b=e.currentTarget;if(solo1&&!b.dataset.sure){b.dataset.sure=1;b.textContent="Estás tú solo. ¿Empezar igualmente? Toca otra vez";return}
+    ctlSend("next");b.disabled=true;setTimeout(()=>{if(b.isConnected)b.disabled=false},1500)}}
+// barra del mando en el móvil de quien crea
+{const cb0_mov=ctlBar;ctlBar=function(){const r=cb0_mov.apply(this,arguments);try{if(J.state&&J.state.mov){const k=document.querySelector("#ctlbar .ck");if(k){const s=J.state;k.textContent=s.phase==="q"?"📱 Tienes el mando · cuando acabéis, corrige":s.phase==="end"?"📱 Fin · vuelve a la sala para otra":"📱 Tienes el mando · pasa tú a la siguiente"}}}catch(e){}return r}}
+/*MOV_JS_FIN*/
 /* ================= Arranque ================= */
 const SALA=(P.get("sala")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,5);
 if(typeof mqtt==="undefined"){app.innerHTML='<p class="err" style="padding:20px">No se ha podido cargar el juego. Recarga la página.</p>'}
