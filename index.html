@@ -7676,7 +7676,7 @@ function perfAdd(m){
   const P=perfGet();const key=String(m.code)+"|"+String(m.gm);if(P.last===key)return P;P.last=key;
   const n=x=>Math.max(0,Math.min(100000,+x||0));
   P.p++;if(m.pos===1&&n(m.sc)>0)P.v++;if(m.pos>=1&&m.pos<=3&&m.n>=2&&n(m.sc)>0)P.pod++;
-  P.pts+=n(m.sc);P.best=Math.max(P.best,n(m.sc));P.pl+=n(m.pl);P.aci+=n(m.aci);P.ray+=n(m.ray);P.st=Math.max(P.st,n(m.st));P.mxn=Math.max(P.mxn,n(m.n));
+  P.pts+=n(m.sc);P.best=Math.max(P.best,n(m.sc));P.pl+=n(m.pl);P.aci+=n(m.aci);P.ray+=n(m.ray);P.st=Math.max(P.st,n(m.st));P.mxn=Math.max(P.mxn,n(m.n));try{perfAdd2(P,m)}catch(e){}
   LOGROS.forEach(l=>{if(!P.lg[l[0]]&&l[4](P)){P.lg[l[0]]=Date.now();P.nuevo.push(l[0])}});
   store.set("rp_perfil",P);return P}
 // foto propia (rp_ph) en lugar del avatar, también en el perfil y en la cabecera del móvil
@@ -7700,11 +7700,129 @@ function perfOpen(){
    <div class="j6top">${perfAv("profav")}<h2>${esc(J.name||"Jugador")}</h2><p class="status">${P.p?`${P.p} ${P.p===1?"partida":"partidas"} · ${got} de ${LOGROS.length} logros`:"Aún no has jugado ninguna partida: ¡al terminar la primera se abre tu primer logro!"}</p></div>
    <div class="j6st">${st.map(([a,b])=>`<div><b>${b}</b><small>${a}</small></div>`).join("")}</div>
    <p class="kicker" style="margin:12px 0 6px">🏅 Logros</p>
-   <div class="j6lg">${LOGROS.map(l=>{const ok=!!P.lg[l[0]];return `<div class="j6l ${ok?"ok":"no"}${nuevo.has(l[0])?" new":""}"><span class="j6i">${ok?l[1]:"🔒"}</span><span><b>${l[2]}${nuevo.has(l[0])?" · ¡nuevo!":""}</b><small>${l[3]}</small></span></div>`}).join("")}</div>
+   ${perfList(P,nuevo)}
    ${J.code?"":`<button type="button" class="btn pink" id="j6ed" style="width:100%;margin-top:12px">✏️ Editar mi perfil</button>`}
    <p class="status" style="margin-top:10px;text-align:center">Tu perfil y tus logros se guardan en este móvil.</p></div>`;
   document.body.appendChild(o);const ed=o.querySelector("#j6ed");if(ed)ed.onclick=()=>{o.querySelector(".j6x").click();perfEdit()};o.querySelector(".j6x").onclick=()=>{o.remove();const P2=perfGet();if(P2.nuevo.length){P2.nuevo=[];store.set("rp_perfil",P2)}};
   o.addEventListener("click",e=>{if(e.target===o)o.querySelector(".j6x").click()})}
+/*LOGROS2_JS*/
+// ---- 10 dic: muchos más logros (fáciles, medios y muy difíciles) ----
+// El presentador cuenta, por cada jugador, lo que pasa en cada tarjeta y lo manda al terminar (campo lx); cada móvil lo suma en su perfil.
+const J7GK=["cif","pal","dib","lis","stop","col","proh","puz","imp","onda","mim","pat","quien","puls"];
+const J7GN={cif:"Cifras",pal:"Letras",dib:"Dibujo",lis:"Lista contrarreloj",stop:"¡Stop!",col:"Mente colmena",proh:"Palabras prohibidas",puz:"El puzle",imp:"El impostor",onda:"En la misma onda",mim:"Mímica y tarareo",pat:"Patata caliente",quien:"¿Quién lo ha escrito?",puls:"El pulsador"};
+function j7col(){
+  if(!H||H.phase!=="reveal"||!H.cards||!H.order)return;const k=H.game+"|"+H.ri;if(H.j7k===k)return;
+  const ci=H.cards[H.ri];if(!ci||!ci.R||!H.res||H.ri===H.pen)return;H.j7k=k;
+  const R=ci.R;const cat=String(R.cat||"");let gk="";for(const g of J7GK)if(R[g]){gk=g;break}
+  const act=H.order.filter(id=>H.res[id]&&!H.res[id].sk);if(!act.length)return;
+  const mxT=Math.max(...act.map(id=>H.res[id].t||0));
+  const rk=ranking();
+  act.forEach(id=>{const p=H.players[id],x=H.res[id];if(!p)return;const L=p.lx||(p.lx={});
+    const inc=(f,v)=>{L[f]=(L[f]||0)+(v===undefined?1:v)};const incO=(f,key)=>{const o=L[f]||(L[f]={});o[key]=(o[key]||0)+1};
+    inc("cd");if(x.pl){incO("cc",cat);incO("mc",String(R.mec||""))}if(x.h===0)inc("ko");
+    if(gk){inc("gp");incO("gk",gk);if(x.t>0&&x.t===mxT)inc("gw")}
+    const b=(x.br||[]).map(r=>String(r[0]));
+    if(b.some(s=>s.startsWith("Doble o nada ×2")))inc("dob");if(b.some(s=>s.startsWith("Doble o nada: fallaste")))inc("dobf");
+    if(b.some(s=>s.startsWith("💰 Apuesta ganada")))inc("bet");
+    if(isGran()){if(x.pl)inc("grp");if(x.half)inc("grw")}
+    if(H.duelRes&&H.duelRes[0]===id)inc("due");
+    L.mx=Math.max(L.mx||0,x.t||0);
+    const i=rk.findIndex(q=>q.id===id);L.wr=Math.max(L.wr||0,i+1)});
+}
+function j7lx(p){const L=p.lx||{};const o={};const nn=v=>Math.max(0,Math.min(100000,+v||0));
+  ["cd","ko","gp","gw","dob","dobf","bet","grp","grw","due","mx","wr"].forEach(f=>{o[f]=nn(L[f])});
+  ["cc","mc","gk"].forEach(f=>{o[f]={};Object.keys(L[f]||{}).slice(0,60).forEach(k=>{o[f][k]=nn(L[f][k])})});
+  o.tr=(p.pistaUsed?1:0)+(p.saltoUsed?1:0)+(p.pubUsed?1:0);o.su=H.modo==="super"&&p.lives>0?1:0;o.sm=H.modo==="super"?1:0;
+  o.eq=H.teams?1:0;o.sol=H.solo?1:0;o.mov=H.mov?1:0;o.nc=nn(H.nBase||H.total);return o}
+{const pb=pub;pub=function(){const r=pb.apply(this,arguments);try{j7col()}catch(e){}return r}}
+// suma al perfil del móvil (se llama desde perfAdd, antes de mirar los logros)
+function perfAdd2(P,m){
+  const L=m.lx&&typeof m.lx==="object"?m.lx:{};const n=x=>Math.max(0,Math.min(100000,+x||0));
+  ["cd","ko","gp","gw","dob","dobf","bet","grp","grw","due","tr","eq","sol","mov"].forEach(f=>{P[f]=(P[f]||0)+n(L[f])});
+  P.mx=Math.max(P.mx||0,n(L.mx));
+  ["cc","mc","gk"].forEach(f=>{const o=P[f]&&typeof P[f]==="object"?P[f]:(P[f]={});const s=L[f]&&typeof L[f]==="object"?L[f]:{};
+    Object.keys(s).filter(k=>/^[\wáéíóúñ¿?¡! ]{1,30}$/i.test(k)).slice(0,60).forEach(k=>{o[k]=(o[k]||0)+n(s[k])})});
+  const pos=n(m.pos),pn=n(m.n);
+  if(pos===1&&n(L.wr)>=3&&pn>=3)P.rem=(P.rem||0)+1;
+  if(pos===1&&n(L.wr)===1&&n(L.nc)>=5&&pn>=2)P.wtw=(P.wtw||0)+1;
+  if(n(L.nc)>=5&&n(L.cd)>=5&&n(L.ko)===0)P.perf=(P.perf||0)+1;
+  if(pos===pn&&pn>=3)P.ult=(P.ult||0)+1;
+  if(L.sm&&L.su)P.sup=(P.sup||0)+1;if(L.sm&&L.su&&pos===1)P.supw=(P.supw||0)+1;
+  if(n(L.nc)>=20)P.big=(P.big||0)+1;if(n(L.nc)>=40)P.big2=(P.big2||0)+1;
+  const d=new Date(),h=d.getHours();if(h<5)P.noc=(P.noc||0)+1;else if(h<8)P.mad=(P.mad||0)+1;if(d.getDay()===0||d.getDay()===6)P.fin=(P.fin||0)+1;
+  const ds=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  let dy=Array.isArray(P.dy)?P.dy.filter(x=>/^\d{4}-\d\d-\d\d$/.test(x)):[];if(!dy.includes(ds)){dy.push(ds);P.nd=(P.nd||0)+1}dy=dy.slice(-60);P.dy=dy;
+  let run=1;for(let i=dy.length-1;i>0;i--){const a=new Date(dy[i]+"T12:00:00"),b=new Date(dy[i-1]+"T12:00:00");if(Math.round((a-b)/864e5)===1)run++;else break}
+  P.dst=Math.max(P.dst||0,run)}
+// ---- lista ampliada ----
+{const SEC0={deb:1,hab:2,vet:2,pod:2,cam:2,tri:2,ple:4,fra:4,ray:4,rac:4,pts:3,kpt:3,rec:3,aci:3,soc:6};
+ LOGROS.forEach(l=>{l[5]=SEC0[l[0]]||1;l[6]=l[6]||({deb:1,hab:1,pod:1,ple:1,pts:1,cam:2,rac:2,ray:2,aci:2,soc:2,vet:2,tri:2,kpt:2,rec:2,fra:3}[l[0]]||2)});
+ const A=(id,ic,nm,ds,fn,sec,t)=>LOGROS.push([id,ic,nm,ds,fn,sec,t]);
+ const g=(P,k)=>P[k]||0,o=(P,f)=>P[f]||{};
+ // 2 partidas y victorias
+ [[10,"🎈","Calentando","Juega 10 partidas",1],[50,"🛋️","De la casa","Juega 50 partidas",2],[100,"💯","Centenario","Juega 100 partidas",3],[250,"🏛️","Leyenda de la sala","Juega 250 partidas",3],[500,"🌋","Incansable","Juega 500 partidas",4],[1000,"♾️","Eterno","Juega 1.000 partidas",4]].forEach(([k,ic,nm,ds,t])=>A("p"+k,ic,nm,ds,P=>P.p>=k,2,t));
+ [[5,"🖐️","Manita de victorias","Gana 5 partidas",2],[10,"🥇","Dominador","Gana 10 partidas",2],[25,"🛡️","Imbatible","Gana 25 partidas",3],[50,"🦁","Rey del salón","Gana 50 partidas",3],[100,"🐉","Mito viviente","Gana 100 partidas",4]].forEach(([k,ic,nm,ds,t])=>A("v"+k,ic,nm,ds,P=>P.v>=k,2,t));
+ [[5,"🥈","Habitual del podio","Acaba 5 veces entre los 3 primeros",1],[25,"🏅","Fijo en el podio","Acaba 25 veces entre los 3 primeros",2],[100,"🏟️","Pisa más podios que nadie","Acaba 100 veces entre los 3 primeros",4]].forEach(([k,ic,nm,ds,t])=>A("pod"+k,ic,nm,ds,P=>P.pod>=k,2,t));
+ A("rem","🧗","Remontada","Gana una partida (3+ jugadores) después de haber ido por detrás",P=>g(P,"rem")>=1,2,3);
+ A("rem5","🎢","Rey de las remontadas","Remonta y gana 5 partidas",P=>g(P,"rem")>=5,2,4);
+ A("wtw","🚩","De principio a fin","Gana yendo primero tras todas las tarjetas (5+ tarjetas)",P=>g(P,"wtw")>=1,2,4);
+ A("perf","✨","Sin un solo fallo","Acierta algo en todas las tarjetas de una partida (5+ tarjetas)",P=>g(P,"perf")>=1,2,3);
+ A("perf5","🌟","Siempre acierto algo","Hazlo en 5 partidas distintas",P=>g(P,"perf")>=5,2,4);
+ A("ult","🐢","Lo importante es participar","Acaba última en una partida de 3+ jugadores",P=>g(P,"ult")>=1,2,1);
+ // 3 puntos y aciertos
+ [[1000,"💰","Mil puntos",2],[2500,"🏦","Dos mil quinientos",3],[5000,"🪙","Cinco mil",3],[10000,"👛","Diez mil",3],[25000,"💎","Veinticinco mil",4],[50000,"👑","Cincuenta mil",4],[100000,"🌌","Cien mil puntos",4]].forEach(([k,ic,nm,t])=>A("pt"+k,ic,nm,"Suma "+fmt(k)+" puntos en total",P=>P.pts>=k,3,t));
+ [[40,"🎈","Buen arranque",1],[80,"🔥","Partidón de verdad",2],[100,"💥","Pasar de cien",3],[150,"☄️","Récord mundial",4]].forEach(([k,ic,nm,t])=>A("be"+k,ic,nm,"Haz "+k+" puntos o más en una sola partida",P=>P.best>=k,3,t));
+ [[250,"📚","Biblioteca",2],[500,"🎓","Enciclopedia",3],[1000,"🏫","Universidad entera",3],[2500,"🧙","Sabio",4],[5000,"🌠","Oráculo",4]].forEach(([k,ic,nm,t])=>A("ac"+k,ic,nm,"Acumula "+fmt(k)+" aciertos",P=>P.aci>=k,3,t));
+ [[10,"🃏","Tarjetas a tope",1],[50,"🗂️","Medio centenar de tarjetas",1],[100,"📇","Cien tarjetas",2],[500,"🗃️","Quinientas tarjetas",3],[1000,"🏗️","Mil tarjetas",3],[2500,"🌍","Dos mil quinientas tarjetas",4]].forEach(([k,ic,nm,t])=>A("cd"+k,ic,nm,"Juega "+fmt(k)+" tarjetas",P=>g(P,"cd")>=k,3,t));
+ [[15,"🎯","Tarjetón",2],[30,"💣","Gran golpe",3],[45,"🌋","Bombazo",4]].forEach(([k,ic,nm,t])=>A("mx"+k,ic,nm,"Saca "+k+" puntos o más en una sola tarjeta",P=>g(P,"mx")>=k,3,t));
+ // 4 plenos y rachas
+ [[25,"🏹","Tirador experto",2],[50,"🎯","Pleno tras pleno",3],[100,"🔱","Cien plenos",3],[250,"🤖","Máquina de plenos",4],[500,"🧿","Perfección",4]].forEach(([k,ic,nm,t])=>A("pl"+k,ic,nm,"Haz "+k+" plenos",P=>P.pl>=k,4,t));
+ [[10,"⚡","Relámpago",2],[25,"🌩️","Tormenta",3],[50,"🌪️","Huracán",3],[100,"☀️","Dios del trueno",4]].forEach(([k,ic,nm,t])=>A("ry"+k,ic,nm,"Consigue "+k+" Rayos de velocidad",P=>P.ray>=k,4,t));
+ [[4,"🔥","Racha imparable",2],[5,"🌋","Sin frenos",3],[6,"☄️","Racha de campeón",3],[8,"🚀","Racha legendaria",4],[10,"👽","Racha de otro planeta",4]].forEach(([k,ic,nm,t])=>A("st"+k,ic,nm,"Encadena "+k+" tarjetas buenas seguidas",P=>P.st>=k,4,t));
+ [[1,"🎲","A doble o nada",1],[5,"🎰","Jugador de riesgo",2],[20,"🃏","Mente fría",3]].forEach(([k,ic,nm,t])=>A("db"+k,ic,nm,"Gana "+k+(k===1?" Doble o nada":" Dobles o nada"),P=>g(P,"dob")>=k,4,t));
+ A("dbf","🤕","Apostador gafe","Pierde 5 Dobles o nada",P=>g(P,"dobf")>=5,4,2);
+ [[1,"💵","Apostante",1],[10,"🎩","Tahúr",3]].forEach(([k,ic,nm,t])=>A("bt"+k,ic,nm,"Gana "+k+(k===1?" apuesta del Gran Reto":" apuestas del Gran Reto"),P=>g(P,"bet")>=k,4,t));
+ [[1,"🏁","Gran Reto superado",2],[5,"🏆","Cazagrandes",3],[15,"🗻","Rey del Gran Reto",4]].forEach(([k,ic,nm,t])=>A("gr"+k,ic,nm,"Acierta la mitad o más en "+k+(k===1?" Gran Reto":" Grandes Retos"),P=>g(P,"grw")>=k,4,t));
+ A("grp1","💫","Gran pleno","Haz pleno en un Gran Reto",P=>g(P,"grp")>=1,4,3);A("grp5","🌟","Gran pleno ×5","Haz pleno en 5 Grandes Retos",P=>g(P,"grp")>=5,4,4);
+ [[1,"⚔️","Gladiador",2],[5,"🗡️","Matagigantes",3],[15,"🛡️","Campeón de duelos",4]].forEach(([k,ic,nm,t])=>A("du"+k,ic,nm,"Gana "+k+(k===1?" duelo":" duelos"),P=>g(P,"due")>=k,4,t));
+ [[1,"💡","Con ayudita",1],[25,"🧰","Maestro de los trucos",2]].forEach(([k,ic,nm,t])=>A("tr"+k,ic,nm,"Usa "+k+(k===1?" truco":" trucos")+" (Pista, Saltar o Público)",P=>g(P,"tr")>=k,4,t));
+ // 5 pruebas de grupo
+ [[1,"🧩","A por la prueba",1],[10,"🎪","Aficionado a las pruebas",2],[50,"🎠","Animal de grupo",3],[200,"🎡","Alma de la fiesta",4]].forEach(([k,ic,nm,t])=>A("gp"+k,ic,nm,"Juega "+k+(k===1?" prueba de grupo":" pruebas de grupo"),P=>g(P,"gp")>=k,5,t));
+ [[1,"🥳","Ganador de prueba",2],[10,"🎖️","Campeón de pruebas",3],[50,"🏆","Rey de las pruebas",4]].forEach(([k,ic,nm,t])=>A("gw"+k,ic,nm,"Gana "+k+(k===1?" prueba de grupo":" pruebas de grupo"),P=>g(P,"gw")>=k,5,t));
+ [[3,"🎨","Un poco de todo",2],[6,"🌈","Muy completo",3],[10,"🧬","Todoterreno de las pruebas",4],[14,"🪄","Las has jugado todas",4]].forEach(([k,ic,nm,t])=>A("gk"+k,ic,nm,"Juega "+k+" pruebas de grupo distintas",P=>Object.keys(o(P,"gk")).length>=k,5,t));
+ const GI={cif:"🔢",pal:"🔤",dib:"🖌️",lis:"⏱️",stop:"✋",col:"🐝",proh:"🚫",puz:"🧩",imp:"🕵️",onda:"📡",mim:"🎭",pat:"🥔",quien:"✍️",puls:"🔔"};
+ J7GK.forEach(k=>A("gj_"+k,GI[k],J7GN[k]+": aficionado","Juega "+J7GN[k]+" 5 veces",P=>(o(P,"gk")[k]||0)>=5,5,2));
+ J7GK.forEach(k=>A("gm_"+k,GI[k],J7GN[k]+": maestro","Juega "+J7GN[k]+" 25 veces",P=>(o(P,"gk")[k]||0)>=25,5,4));
+ // 6 modos de juego
+ [[1,"👥","En equipo",1],[10,"🤝","Espíritu de equipo",3]].forEach(([k,ic,nm,t])=>A("eq"+k,ic,nm,"Juega "+k+(k===1?" partida por equipos":" partidas por equipos"),P=>g(P,"eq")>=k,6,t));
+ [[1,"🧍","A solas",1],[10,"🧘","Rey del solitario",3]].forEach(([k,ic,nm,t])=>A("so"+k,ic,nm,"Juega "+k+(k===1?" partida en modo solitario":" partidas en modo solitario"),P=>g(P,"sol")>=k,6,t));
+ [[1,"📱","Entre móviles",1],[10,"📶","Sin pantalla grande",3]].forEach(([k,ic,nm,t])=>A("mv"+k,ic,nm,"Juega "+k+(k===1?" partida entre móviles":" partidas entre móviles"),P=>g(P,"mov")>=k,6,t));
+ A("su1","❤️","Superviviente","Llega al final con vidas en el modo Supervivencia",P=>g(P,"sup")>=1,6,2);
+ A("su5","🧟","Inmortal","Sobrevive en 5 partidas de Supervivencia",P=>g(P,"sup")>=5,6,3);
+ A("suw","☠️","Último en pie","Gana una partida de Supervivencia",P=>g(P,"supw")>=1,6,3);
+ A("big","🏃","Maratón","Juega una partida de 20 tarjetas o más",P=>g(P,"big")>=1,6,2);
+ A("big2","🏔️","Ultramaratón","Juega una partida de 40 tarjetas o más",P=>g(P,"big2")>=1,6,4);
+ A("noc","🦉","Noctámbulo","Termina una partida entre las 00:00 y las 05:00",P=>g(P,"noc")>=1,6,2);
+ A("mad","🐓","Madrugador","Termina una partida entre las 05:00 y las 08:00",P=>g(P,"mad")>=1,6,2);
+ A("fin","🏖️","De fin de semana","Juega 5 partidas en sábado o domingo",P=>g(P,"fin")>=5,6,2);
+ [[3,"📅","Tres días seguidos",2],[7,"🗓️","Semana completa",3],[14,"📆","Quincena sin faltar",4],[30,"🌙","Un mes sin faltar",4]].forEach(([k,ic,nm,t])=>A("ds"+k,ic,nm,"Juega "+k+" días seguidos",P=>g(P,"dst")>=k,6,t));
+ [[10,"🗒️","Diez días de juego",2],[50,"📓","Cincuenta días de juego",3],[100,"📚","Cien días de juego",4]].forEach(([k,ic,nm,t])=>A("nd"+k,ic,nm,"Juega en "+k+" días distintos",P=>g(P,"nd")>=k,6,t));
+ // 7 categorías y mecánicas
+ CATS.forEach(c=>A("c_"+c[0],c[1],c[2],"Haz pleno en una tarjeta de «"+c[2]+"»",P=>(o(P,"cc")[c[0]]||0)>=1,7,c[0]==="retos"?1:2));
+ CATS.forEach(c=>A("cx_"+c[0],c[1],"Experto en "+c[2],"Haz 10 plenos en «"+c[2]+"»",P=>(o(P,"cc")[c[0]]||0)>=10,8,4));
+ [[5,"🧭","Curioso",2],[15,"🗺️","Explorador",3],[30,"🧠","Sabelotodo",4],[45,"🌐","Lo sabes todo",4]].forEach(([k,ic,nm,t])=>A("nc"+k,ic,nm,"Haz pleno en "+k+" categorías distintas",P=>Object.keys(o(P,"cc")).length>=k,7,t));
+ MECS.forEach((mm,i)=>A("mc_"+i,"🎯","Maestro de «"+mm+"»","Haz 10 plenos en tarjetas de «"+mm+"»",P=>(o(P,"mc")[mm]||0)>=10,7,3));
+}
+const J7SEC=[[1,"🌱 Primeros pasos"],[2,"🎲 Partidas y victorias"],[3,"💯 Puntos, aciertos y tarjetas"],[4,"🎯 Plenos, rachas y apuestas"],[5,"🧩 Pruebas de grupo"],[6,"🎮 Modos de juego y constancia"],[7,"🌍 Categorías y mecánicas"],[8,"🏔️ Expertos de categoría (muy difíciles)"]];
+function perfList(P,nuevo){
+  const row=l=>{const ok=!!P.lg[l[0]];const t=l[6]||2;return `<div class="j6l ${ok?"ok":"no"}${nuevo.has(l[0])?" new":""}"><span class="j6i">${ok?l[1]:"🔒"}</span><span><b>${l[2]}${nuevo.has(l[0])?" · ¡nuevo!":""}</b> <em class="j6t">${"★".repeat(t)}</em><small>${l[3]}</small></span></div>`};
+  return J7SEC.map(([s,t])=>{const ls=LOGROS.filter(l=>l[5]===s);if(!ls.length)return"";const ok=ls.filter(l=>P.lg[l[0]]).length;
+    const body=ls.slice().sort((a,b)=>(!!P.lg[b[0]])-(!!P.lg[a[0]])||(a[6]-b[6])).map(row).join("");
+    const open=s<=6||ls.some(l=>nuevo.has(l[0]))?" open":"";
+    return `<details class="j6sec"${open}><summary>${t} <span class="j6n">${ok}/${ls.length}</span></summary><div class="j6lg">${body}</div></details>`}).join("")}
+{const st=document.createElement("style");st.textContent=`.j6sec{margin:8px 0}.j6sec>summary{cursor:pointer;font-weight:800;padding:8px 4px;list-style:none}.j6sec>summary::-webkit-details-marker{display:none}.j6n{float:right;opacity:.75;font-weight:700;font-size:.85rem}.j6t{font-style:normal;font-size:.62rem;color:#ffd23f;letter-spacing:1px;vertical-align:middle}`;document.head.appendChild(st)}
+/*/LOGROS2_JS*/
+
 document.addEventListener("click",e=>{const b=e.target.closest(".phead .me, #j6pb, #j6home");if(b&&typeof J!=="undefined"&&(J.pid||b.id==="j6home")){e.preventDefault();perfOpen()}});
 {const st=document.createElement("style");st.textContent=`
 .phead .me{cursor:pointer}
@@ -7729,7 +7847,7 @@ document.addEventListener("click",e=>{const b=e.target.closest(".phead .me, #j6p
    H.order.forEach(id=>{const p=H.players[id];if(p)p.mxSt=Math.max(p.mxSt||0,p.streak||0)})}}catch(e){}return r}}
 {const fi=finish;finish=function(){const r=fi.apply(this,arguments);try{
   const rk=ranking();rk.forEach(p=>{const pos=1+rk.filter(q=>q.score>p.score).length;
-   priv(p.id,{t:"fin6",gm:String(H.game),code:H.code,sc:p.score,pos,n:rk.length,pl:p.plenos||0,aci:p.aci||0,ray:p.nRay||0,st:p.mxSt||0})})}catch(e){}return r}}
+   priv(p.id,{t:"fin6",gm:String(H.game),code:H.code,sc:p.score,pos,n:rk.length,pl:p.plenos||0,aci:p.aci||0,ray:p.nRay||0,st:p.mxSt||0,lx:j7lx(p)})})}catch(e){}return r}}
 {const op=onPriv;onPriv=function(m){if(m&&m.t==="fin6"){try{const antes=new Set(Object.keys(perfGet().lg));const P=perfAdd(Object.assign({},m,{code:J.code}));
    const nw=P.nuevo.filter(k=>!antes.has(k));const l=nw.length&&LOGROS.find(x=>x[0]===nw[0]);
    perfToast(l?`🏅 ¡Logro desbloqueado: ${l[2]}!${nw.length>1?` (+${nw.length-1})`:""}`:"🏅 Tu perfil se ha actualizado")}catch(e){}return}
