@@ -8877,7 +8877,7 @@ function betOpts(sc){sc=Math.max(0,Math.floor(sc||0));const m=Math.floor(sc/2);c
   if(R&&(R.wor||R.sop||R.sem)&&H.phase==="q"&&!H.paused&&m&&m.t==="ans"&&H.j7cut!==H.game+"|"+H.ri){
     const act=H.order.filter(id=>H.players[id]&&!H.players[id].nm&&!H.players[id].off);const fin=act.filter(id=>H.done[id]!=null);
     if(act.length>=2&&fin.length<act.length&&fin.length*2>=act.length){const el=(Date.now()-H.qStart)/1000;
-      if(H.qDur-el>31){H.j7cut=H.game+"|"+H.ri;H.j5d=H.qDur=Math.ceil(el+30);chyPush("⏱ ¡Quedan 30 segundos para los que faltan!");pub();renderHost()}}}}catch(e){console.error(e)}return r}}
+      if(H.qDur-el>46){H.j7cut=H.game+"|"+H.ri;H.j5d=H.qDur=Math.ceil(el+45);chyPush("⏱ ¡Quedan 45 segundos para los que faltan!");pub();renderHost()}}}}catch(e){console.error(e)}return r}}
 /*/R2_E*/
 /*R2_C*/
 {const mp0=medPh;medPh=function(s){const h=mp0.apply(this,arguments);try{const R=s&&s.card;if(R&&R.intro&&typeof h==="string")return h.replace("Sonando a trocitos","Sonando").replace("Suena a trocitos, como en la pantalla grande","Suena seguida, como en la pantalla grande")}catch(e){}return h}}
