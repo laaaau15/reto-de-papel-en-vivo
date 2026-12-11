@@ -3400,6 +3400,13 @@ const REACS=[["👏","Aplausos"],["😂","Risa"],["😱","¡Oooh!"],["🔥","Fue
 const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 const REGLAS={PLENO:2,RAYO_S:20,RAYO:1,RACHA2:1,RACHA3:2,DOBLE_FALLO:-2,GRAN:3};
 const GRACIA=2500;
+/*PULIDO_E5*/
+function catGroups(){const P=id=>(PACKS.find(x=>x[0]===id)||[0,0,[]])[2];const used=new Set();const mk=(t,ids)=>[t,CATS.filter(c=>ids.includes(c[0])&&!used.has(c[0])&&(used.add(c[0])||true))];
+ const G=[mk("🧩 Retos y juegos de grupo",[GRP.id]),mk("🎬 Cine, series y tele",["cine","series","tele","disney","sagas","anime","broadway","escena","sintonias"]),mk("🎵 Música y famosos",["musica","kpop","cancion","cotilleos","famosos","tiktok","redes"]),mk("⚽ Deportes y juegos",["futbol","deportes","videojuegos"]),
+  mk("🌍 Mundo, historia y arte",["geo","mapas","banderas","viajes","historia","espana","arte","mito","imagen"]),mk("🔬 Ciencia y naturaleza",["ciencia","espacio","naturaleza","mascotas","inventos","tecno","mates"]),mk("🎉 Vida diaria y fiesta",["comida","bebidas","moda","noventas","navidad","oficios","dichos","marcas","logos","precios"]),
+  mk("🔤 Palabras y curiosidades",["lenguaje","curiosos","variado"])];
+ const rest=CATS.filter(c=>!used.has(c[0]));if(rest.length)G.push(["✨ Otras",rest]);return G.filter(g=>g[1].length)}
+/*/PULIDO_E5*/
 const CATS=[["geo","🌍","Geografía"],["mapas","🗺️","Mapas y banderas"],["imagen","🖼️","Adivina la imagen"],["historia","🏛️","Historia"],["espana","🇪🇸","Historia de España"],["ciencia","🔬","Ciencia y cuerpo humano"],["mates","🧮","Matemáticas"],
  ["inventos","💡","Inventos"],["naturaleza","🐾","Naturaleza y animales"],["comida","🍲","Gastronomía"],["arte","🎨","Arte y literatura"],["mito","🐉","Mitología y cuentos"],
  ["cine","🎬","Cine"],["series","📺","Series"],["musica","🎵","Música"],["kpop","💜","K-pop"],["futbol","⚽","Fútbol"],["deportes","🏅","Deportes y récords"],
@@ -3508,7 +3515,7 @@ const SND={ctx:null,modo:2,mOn:false,timer:null,t:0,step:0,bpm:100,target:100,ur
     else {this.osc(150,t,.8,.08,"sawtooth",this.lp(this.fx,600),110,.1);this.noise(t+.05,.15,.08,"lowpass",500,1)}})},                    // buuu / tomatazo
   setModo(m){this.modo=m;store.set("rp3_sonido",m);if(m<2)this.musicStop(.3);else if(H.phase==="q")this.musicStart()}
 };
-const SND_TXT=["🔇 Sin sonido","📣 Solo efectos TV","📺 Show TV completo"];
+const SND_TXT=["🔇 Sin sonido","📣 Solo efectos TV","📺 Modo concurso"];
 function musBtn(){return `<button type="button" class="musbtn" id="mus" title="Cambiar el sonido">${SND_TXT[SND.modo]}</button>`}
 function musBind(){const b=document.getElementById("mus");if(b)b.onclick=()=>{SND.setModo((SND.modo+1)%3);SND.unlock();b.textContent=SND_TXT[SND.modo];if(SND.modo)SND.ding()}}
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -3694,7 +3701,7 @@ function landing(){
     ["var(--sky)","⚡","Ronda relámpago","En partidas de 6 tarjetas o más, una ronda de 4 preguntas rápidas que vale el doble."],
     ["var(--mint)","🃏","Trucos","Cada jugador tiene, una vez por partida: 💡 Pista (te pone una respuesta bien), ⏭️ Saltar (pasas la tarjeta sin perder la racha) y 👥 Público (ves lo que han contestado los demás)."],
     ["var(--night)","⚔️","Duelo","En partidas de 5 tarjetas o más, el último reta al primero: el que más acierte le roba 3 puntos al otro."],
-    ["var(--grape)","💰","Apuesta final","En el Gran Reto puedes apostar 5, 10 o 20 de tus puntos: si aciertas al menos la mitad, los ganas; si no, los pierdes."],
+    ["var(--grape)","💰","Apuesta final","En el Gran Reto puedes apostar el 10, el 25 o el 50 % de tus puntos: si aciertas al menos la mitad, los ganas; si no, los pierdes."],
     ["var(--mint)","⚽","Penaltis","Si al final hay empate en lo más alto, desempate a una pregunta: gana quien más se acerque."]];
   const IC={"normal": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\"><path d=\"M3.5 17a9 9 0 1 1 17 0\"/><path d=\"M12 14l4.5-5\"/><circle cx=\"12\" cy=\"14.5\" r=\"1.6\" fill=\"currentColor\"/><path d=\"M6 10.5l1 .6M12 6.5v1.2M18 10.5l-1 .6\"/></svg>", "super": "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M12 21s-7.5-4.6-9.3-9.4C1.4 8 3.6 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.6 0 5.8 3.5 4.5 7.1C19.5 16.4 12 21 12 21z\"/></svg>", "ind": "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><circle cx=\"12\" cy=\"7.5\" r=\"4\"/><path d=\"M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5z\"/></svg>", "eq": "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><circle cx=\"12\" cy=\"7\" r=\"3.3\"/><circle cx=\"5\" cy=\"9\" r=\"2.5\"/><circle cx=\"19\" cy=\"9\" r=\"2.5\"/><path d=\"M6 20c0-3.6 2.7-6.3 6-6.3s6 2.7 6 6.3z\"/><path d=\"M0.5 19c0-2.8 1.8-4.8 4.5-4.8 .8 0 1.4.1 2 .4C5.7 16 5 17.4 5 19zM23.5 19c0-2.8-1.8-4.8-4.5-4.8-.8 0-1.4.1-2 .4 1.3 1.4 2 2.8 2 4.4z\"/></svg>"};
   const hbg=[["8%","22%","34px","var(--sky)","12s",""],["15%","62%","40px","var(--grape)","16s",""],["5%","82%","38px","#7aa0ff","18s",""],["34%","14%","34px","#46e3ff","13s",""],
@@ -3727,14 +3734,14 @@ function landing(){
           <p class="status muted" style="margin:10px 0 4px">Atajos (se suman: pulsa varios para combinarlos; púlsalo otra vez para quitarlo):</p>
           <div id="packs">${PACKG.map(([g,ks])=>`<div class="pkg"><small>${g}</small><div class="numrow">${ks.map(k=>{const t=PACKS.find(x=>x[0]===k)[1];return `<button type="button" class="chipbtn" data-p="${k}">${t}</button>`}).join("")}</div></div>`).join("")}</div>
           <p class="status muted" style="margin:10px 0 0">O marca y desmarca las que quieras:</p>
-          <div class="catgrid" id="catsg">${CATS.map(([k,e,t])=>`<button type="button" class="catb" data-c="${k}" aria-pressed="${cfg.cats.includes(k)}"><span>${e}</span>${esc(t)}<small data-cn="${k}"></small></button>`).join("")}</div></div></details>
+          <div id="catsg">${catGroups().map(([g,ks])=>`<p class="catgh">${g}</p><div class="catgrid">${ks.map(([k,e,t])=>`<button type="button" class="catb" data-c="${k}" aria-pressed="${cfg.cats.includes(k)}"><span>${e}</span>${esc(t)}<small data-cn="${k}"></small></button>`).join("")}</div>`).join("")}</div></div></details>
           <span class="status muted" id="catinfo"></span></div></div>
         <div class="lrow"><label>Tiempo</label>
           <div class="numrow" id="segD">${[[60,"1 min"],[90,"1 min y medio"],[120,"2 min"]].map(([v,t])=>`<button type="button" class="chipbtn" data-v="${v}" aria-pressed="${cfg.dur==v}">${t}</button>`).join("")}</div></div>
         <div class="lrow"><label>Jugadores</label>
           <div class="numrow" id="segMax">${MAXPS.map(v=>`<button type="button" class="chipbtn" data-mx="${v}" aria-pressed="${(MAXPS.includes(cfg.maxp)?cfg.maxp:16)===v}">${v}</button>`).join("")}<span class="status muted">como máximo</span></div></div>
         <div class="lrow"><label>Sonido</label>
-          <div class="difs" id="segM">${[["🔇","Sin sonido","silencio"],["📣","Solo efectos TV","sin música"],["📺","Show TV completo","música + efectos"]].map(([e,t,d],i)=>`<button type="button" class="chipbtn" data-m="${i}" aria-pressed="${SND.modo===i}"><span>${e}</span>${t}<small>${d}</small></button>`).join("")}</div></div>
+          <div class="difs" id="segM">${[["🔇","Sin sonido","silencio"],["📣","Solo efectos TV","sin música"],["📺","Modo concurso","música + efectos"]].map(([e,t,d],i)=>`<button type="button" class="chipbtn" data-m="${i}" aria-pressed="${SND.modo===i}"><span>${e}</span>${t}<small>${d}</small></button>`).join("")}</div></div>
         <div class="lrow"><label>Ayudas</label>
           <div class="numrow" id="segA">${[["expl","📖 Explicar cada tipo de tarjeta",cfg.expl!==false],["big","🔠 Texto grande en la tele",!!cfg.big],["calm","🌀 Menos movimiento",!!cfg.calm]].map(([k,t,on])=>`<button type="button" class="chipbtn" data-a="${k}" aria-pressed="${on}">${t}</button>`).join("")}</div></div>
       </div></details>
@@ -3781,7 +3788,7 @@ function landing(){
     document.getElementById("catall").setAttribute("aria-pressed",samePack(cfg.cats,PACKS[0][2]));document.getElementById("catnone").setAttribute("aria-pressed",!cfg.cats.length);
     const info=document.getElementById("catinfo");const cr=document.getElementById("crear");
     if(!TARJETAS){info.textContent="";return}
-    CATS.forEach(([k])=>{const el=document.querySelector(`[data-cn="${k}"]`);if(el)el.textContent=k===GRP.id?"∞":TARJETAS.filter(c=>poolOk(c,[k],cfg.dif)).length});
+    CATS.forEach(([k])=>{const el=document.querySelector(`[data-cn="${k}"]`);if(el)el.textContent=k===GRP.id?"juegos":TARJETAS.filter(c=>poolOk(c,[k],cfg.dif)).length});
     const n=TARJETAS.filter(c=>poolOk(c,cfg.cats,cfg.dif)).length+grpAvail(cfg.cats,cfg.dif);
     const cnt=`🃏 <b>${fmt(n)}</b> ${n===1?"tarjeta disponible":"tarjetas disponibles"}`;
     document.getElementById("popn").innerHTML=cnt;
@@ -4013,7 +4020,7 @@ function hostMsg(pid,m){
     if(H.phase!=="q"||H.paused||!cur||m.r!==H.ri+1||m.g!==H.game||!H.players[pid]||H.done[pid]!=null||!activeIds().includes(pid))return;
     if(!validAnswer(cur.R,m.a))return;const p=H.players[pid];
     const skip=!!m.skip&&!p.saltoUsed&&!isGran()&&H.ri!==H.pen;
-    const bet=isGran()&&BETS.includes(m.bet)&&m.bet<=Math.max(0,p.score)?m.bet:0;
+    const bet=isGran()&&Number.isInteger(m.bet)&&m.bet>=0&&m.bet<=Math.max(0,Math.floor(p.score/2))?m.bet:0;
     H.ans[pid]={a:m.a,doble:!!m.doble&&!p.dobleUsed&&H.ri!==H.pen,skip,bet};
     if(m.fin||skip){const hm=Date.now()-H.qStart;H.done[pid]=Number.isFinite(m.ms)&&m.ms>=0?Math.round(Math.max(hm-3000,Math.min(hm,m.ms))):hm;renderHost();pub();const nd=Object.keys(H.done).length;
       if(nd===1&&!skip&&H.ri!==H.pen)chyPush(`⚡ ${p.name} ya ha respondido. ¡Qué velocidad!`);
@@ -4452,7 +4459,7 @@ function chyLoop(){clearInterval(CHY.timer);if(CHY.list.length>1)CHY.timer=setIn
 function chySet(list){CHY.list=list.filter(Boolean);CHY.i=0;chyShow();chyLoop()}
 function chyPush(t){CHY.list.splice(CHY.i+1,0,t);CHY.i++;if(CHY.list.length>8){CHY.list.splice(0,1);CHY.i--}chyShow();chyLoop()}
 function chyShow(){const el=document.getElementById("chyt");if(!el)return;el.innerHTML=`<span>${esc(CHY.list[CHY.i]||"")}</span>`;const r=document.getElementById("chyr");
-  if(r)r.textContent=H.phase==="end"?"Final":H.phase==="intro"?"Presentación":H.phase==="how"?"Cómo se juega":H.ri>=0&&H.cards.length?(H.ri===H.pen?"Penaltis":`Tarjeta ${Math.min(H.ri+1,H.nBase)}/${H.nBase}`):""}
+  if(r)r.textContent=H.phase==="end"?"Final":H.phase==="intro"?"Presentación":H.phase==="how"?"Cómo se juega":H.ri>=0&&H.cards.length?(H.ri===H.pen?"Penaltis":`${H.cards[H.ri]&&J7GK.some(k=>H.cards[H.ri].R[k])?"Prueba":"Tarjeta"} ${Math.min(H.ri+1,H.nBase)}/${H.nBase}`):""}
 const nmP=id=>H.players[id]?H.players[id].name:"";
 function chyCard(){const R=H.cards[H.ri].R;const rk=ranking().filter(r=>alive(r.id));const L=[];
   if(H.ri===H.pen)L.push(`⚽ ¡Penaltis! ${H.penIds.map(nmP).join(" y ")} se juegan la victoria a una sola pregunta.`);
@@ -4537,7 +4544,7 @@ function resGrid(R){
   const tiles=ids.map((id,i)=>{const p=H.players[id];const x=H.res[id];const an=H.ans[id];const none=!x.sk&&(!an||!filledCount(R,an.a));
     const cl=x.sk?"sk":none&&!x.h?"nr":x.pl&&!tri?"pl":(pis?x.h>0:x.h*2>=n)?"ok":x.h>0?"mid":"ko";
     const big=x.sk?"⏭️":cl==="nr"?"⌛":cl==="pl"?"★":cl==="ok"?"✔":cl==="mid"?"½":"✖";
-    const lab=x.sk?"Se ha saltado":x.pen!=null?`Dijo ${fmt(x.pen)}`:cl==="nr"?"Sin respuesta":tri||pis?(x.h?"¡Acierto!":"Fallo"):cl==="pl"?"¡Pleno!":`${x.h}/${n} aciertos`;
+    const lab=x.sk?"Se ha saltado":x.pen!=null?`Dijo ${fmt(x.pen)}`:cl==="nr"?"Sin respuesta":tri||pis?(j8dist(R,an,x)||(x.h?"¡Acierto!":"Fallo")):cl==="pl"?"¡Pleno!":`${x.h}/${n} aciertos`;
     const dots=!tri&&!pis&&!x.sk&&n<=10?`<span class="dots">${[...x.b].map(c=>`<i class="${c==="1"?"y":"n"}"></i>`).join("")}</span>`:"";
     const tags=[x.st>=2?`🔥${x.st}`:"",x.d?(x.pl?"×2 ✔":"×2 ✘"):"",x.lv!=null?(x.lv>0?"❤️".repeat(x.lv):"💀"):""].filter(Boolean).join(" ");
     const tc=H.teams&&p.team!=null&&TEAMS[p.team]?` style="--tc:${TEAMS[p.team][1]};animation-delay:${.15+i*.06}s"`:` style="animation-delay:${.15+i*.06}s"`;
@@ -4545,7 +4552,7 @@ function resGrid(R){
   return `<div class="resg glass"><p class="kicker">Así ha ido · <b style="color:var(--ok)">${nOk} de ${ids.length}</b> ${tri||pis?"aciertan":"aprueban (la mitad o más)"}</p><div class="rts ${sz}">${tiles}</div></div>`}
 function rvFit(){const g=document.querySelector(".rts");if(!g)return;const over=()=>{const r=document.querySelector(".resg");return r&&r.getBoundingClientRect().bottom+scrollY>innerHeight-(document.body.classList.contains("chyoff")?10:48)};
   for(const c of ["sm","cmp","cmp2"]){if(!over())break;g.classList.add(c)}}
-function rndBox(){const g=isGran();return `<div class="rnd">${H.ri===H.pen?'<span class="gran rel">⚽ PENALTIS · desempate</span>':g?'<span class="gran">GRAN RETO ×3 · con apuesta</span>':H.ri===H.rel?`<span class="gran rel">⚡ RONDA RELÁMPAGO ×2 · 4 preguntas</span>`:H.ri===H.sorp?`<span class="gran sorp">🎁 SORPRESA ×2 · mitad de tiempo</span>`:`<small>Tarjeta</small>${H.ri+1} / ${H.cards.length}`}</div>`}
+function rndBox(){const g=isGran();return `<div class="rnd">${H.ri===H.pen?'<span class="gran rel">⚽ PENALTIS · desempate</span>':g?'<span class="gran">GRAN RETO ×3 · con apuesta</span>':H.ri===H.rel?`<span class="gran rel">⚡ RONDA RELÁMPAGO ×2 · 4 preguntas</span>`:H.ri===H.sorp?`<span class="gran sorp">🎁 SORPRESA ×2 · mitad de tiempo</span>`:`<small>${H.cards[H.ri]&&J7GK.some(k=>H.cards[H.ri].R[k])?"Prueba":"Tarjeta"}</small>${H.ri+1} / ${H.cards.length}`}</div>`}
 function packName(cats){const p=PACKS.find(x=>samePack(cats,x[2]));if(p)return p[1].replace(/^\S+\s/,"");return cats.length===1?CATS.find(c=>c[0]===cats[0])[2]:cats.length+" categorías"}
 function teamBox(){const tr=teamRank();if(!tr.length)return"";
   return `<div class="glass"><p class="kicker" style="margin-bottom:8px">Equipos (media de puntos)</p><ol class="rank">${tr.map((t,i)=>`<li><span class="p">${i+1}</span><span class="av" style="color:${t.col}">●</span><span class="n">Equipo ${t.name}<small>${t.m.map(id=>avOk(H.players[id].av)).join(" ")}</small></span><span class="s">${fmt1(t.avg)}</span></li>`).join("")}</ol></div>`}
@@ -4655,7 +4662,7 @@ function renderHost0(){
         ${teamBox()}
         <div class="glass"><p class="kicker" style="margin-bottom:8px">Clasificación</p>
         <ol class="rank">${rk.slice(0,H.teams?6:10).map((r,i)=>{const x=H.res[r.id]||{};const tags=[x.sk?"⏭️ saltó":"",x.pen!=null?`dijo ${fmt(x.pen)}`:"",x.pl?"¡pleno!":"",x.st>=2?`🔥×${x.st}`:"",x.d?(x.t>0?"doble ✔":"doble ✘"):"",H.modo==="super"?(H.players[r.id].lives>0?"❤️".repeat(H.players[r.id].lives):"💀"):""].filter(Boolean).join(" · ");
-          const pi=H.prevRk?H.prevRk.indexOf(r.id):-1;const dl=pi<0?0:pi-i;const mv=dl>0?`<span class="mv up">▲${dl}</span>`:dl<0?`<span class="mv dn">▼${-dl}</span>`:`<span class="mv eq">=</span>`;
+          const pi=H.prevRk?H.prevRk.indexOf(r.id):-1;const dl=pi<0?0:pi-i;const mv=dl>0?`<span class="mv up">▲${dl}</span>`:dl<0?`<span class="mv dn">▼${-dl}</span>`:`<span class="mv eq"></span>`;
           return `<li${dl>0?' class="subio"':""}><span class="p">${i+1}</span>${avc(r.av,r.bg)}<span class="n">${esc(r.name)}<small>${x.t!=null?`<b class="${x.t>0?"pp":x.t<0?"pn":""}">${sg(x.t)} pts</b>`:""}${tags?" · "+tags:""}</small></span>${H.prevRk?mv:""}<span class="s">${fmt(r.score)}</span></li>`}).join("")}</ol>
         ${rk.length>(H.teams?6:10)?`<p class="status" style="margin-top:6px">y ${rk.length-(H.teams?6:10)} más</p>`:""}</div>
         <details class="gest" id="gest" ${H.gestOpen?"open":""}><summary>👥 Gestionar jugadores</summary><div class="players">${H.order.map(id=>`<span class="plw">${plChip(id)}${kickBtn(id)}</span>`).join("")}</div></details>
@@ -4708,7 +4715,7 @@ function endBind(){
 
 /* ================= Jugador (móvil) ================= */
 const J={};
-const GAMEV=19; // tanda 3: súbelo cuando cambie lo que se envían la pantalla y los móviles
+const GAMEV=20; // tanda 3: súbelo cuando cambie lo que se envían la pantalla y los móviles
 function rxBar(){return `<div class="rxbar"><p>📣 Reacciona en la pantalla grande:</p>${REACS.map(([e,t],i)=>`<button type="button" class="rxb" data-rx="${i}" aria-label="${t}">${e}<small>${t}</small></button>`).join("")}</div>`}
 document.addEventListener("click",e=>{const b=e.target.closest(".rxb");if(!b||!J.c)return;const now=Date.now();if(now-(J.lastRx||0)<700)return;J.lastRx=now;
   try{pubE(J.c,J.code,"/j/"+J.pid,JSON.stringify({t:"rx",e:+b.dataset.rx,tok:J.tok}),{qos:0})}catch(x){}b.classList.add("hit");setTimeout(()=>b.classList.remove("hit"),250);vib(15)});
@@ -4903,7 +4910,7 @@ function renderChallenge(s){
   if(s.pen&&!s.pen.includes(J.pid)){const nm=s.pen.map(id=>{const p=s.players.find(x=>x[0]===id);return p?`${avOk(p[2])} ${esc(p[1])}`:""}).join(" contra ");
     pmsg(`<p class="big">⚽ ¡Penaltis!</p><p style="font-weight:800">Hay empate en lo más alto: desempatan ${nm}.</p><p class="muted">Mira la pantalla grande.</p>`);return}
   if(s.duel&&s.duel.includes(J.pid)&&J.duelK!==roundKey(s)){J.duelK=roundKey(s);vib([200,100,200,100,300]);SND.alert()}
-  const head=chead(R,s.pen?'<span class="gran rel">⚽ PENALTIS</span>':s.gran?'<span class="gran">GRAN RETO ×3</span>':s.rel?'<span class="gran rel">⚡ RELÁMPAGO ×2</span>':s.sorp?'<span class="gran sorp">🎁 SORPRESA ×2</span>':`<div class="rnd"><small>Tarjeta</small>${s.r}/${s.total}</div>`);
+  const head=chead(R,s.pen?'<span class="gran rel">⚽ PENALTIS</span>':s.gran?'<span class="gran">GRAN RETO ×3</span>':s.rel?'<span class="gran rel">⚡ RELÁMPAGO ×2</span>':s.sorp?'<span class="gran sorp">🎁 SORPRESA ×2</span>':`<div class="rnd"><small>${R&&J7GK.some(k=>R[k])?"Prueba":"Tarjeta"}</small>${s.r}/${s.total}</div>`);
   if(d.fin){
     app.innerHTML=`<div class="ph">${phead()}<div class="pcard m-${mk(R.mec)}">${head}<div class="pin"><p class="big ${d.skip?"":"sent"}">${d.skip?"⏭️ Tarjeta saltada":"✓ ¡Enviado!"}</p>${d.skip?'<p style="font-weight:800">No sumas ni restas puntos y no pierdes la racha.</p>':""}${d.bet?`<p class="pill" style="background:var(--grape);color:#fff;justify-self:start">💰 Has apostado ${d.bet} puntos</p>`:""}${kind(R)==="pis"&&d.pis?`<p style="font-weight:900">Has respondido con ${d.pis} ${d.pis===1?"pista":"pistas"}.</p>`:""}${d.doble?'<p class="pill" style="background:var(--pink);color:#fff;justify-self:start">×2 Doble o nada activado</p>':""}<p>Mira la pantalla grande: se corrige cuando acabe el tiempo o cuando terminéis todos.</p><p class="falta" id="falta">${faltaH(s,true)}</p>${rxBar()}</div></div></div>`;return}
   let body="";
@@ -4942,7 +4949,7 @@ function renderChallenge(s){
     ${medPh(s)}<div id="body" style="display:grid;gap:8px">${body}</div><div class="onenav" id="onenav" hidden></div><button type="button" class="linkbtn onetg" id="onetg" hidden></button>
     <div class="sendbar">
       ${canDoble?`<button type="button" class="dob" id="dob" aria-pressed="${!!d.doble}"><span class="ic">🎲</span><span><b>Doble o nada</b> · solo una vez por partida.<br><small>Si aciertas al menos 3 de cada 4, esta tarjeta vale el doble; si no, −2.</small></span></button>`:""}
-      ${s.gran?`<div class="bets" id="bets"><b>💰 Apuesta:</b>${BETS.map(b=>`<button type="button" class="bt" data-b="${b}" aria-pressed="${(d.bet||0)===b}" ${b>myScore?"disabled":""}>${b?b:"Nada"}</button>`).join("")}<small class="muted" style="font-weight:700">Si aciertas la mitad o más, ganas lo apostado; si no, lo pierdes.</small></div>`:""}
+      ${s.gran?`<div class="bets" id="bets"><b>💰 Apuesta:</b>${betOpts(myScore).map(([b,l])=>`<button type="button" class="bt" data-b="${b}" aria-pressed="${(d.bet||0)===b}">${l}</button>`).join("")}<small class="muted" style="font-weight:700">Si aciertas la mitad o más, ganas lo apostado; si no, lo pierdes.</small></div>`:""}
       ${showTr?`<div class="trucos"><button type="button" class="trb" id="trP" ${canP?"":"disabled"}><span class="ic">💡</span>Pista</button><button type="button" class="trb" id="trS" ${canS?"":"disabled"}><span class="ic">⏭️</span>Saltar</button><button type="button" class="trb" id="trU" ${canPub?"":"disabled"}><span class="ic">👥</span>Público</button></div>`:""}
       <button class="btn pink" id="send">Enviar (${filledCount(R,d.a)}/${size(R)})</button>
     </div></div></div></div>`;
@@ -5716,7 +5723,7 @@ function palEval(R,w){w=palNorm(w);const L=palNorm((R.tiles||[]).join(""));
   if(w.length<3)return {w,ok:false,n:w.length,why:"Tiene que tener 3 letras o más"};
   if(PAL.set&&!PAL.set.has(w))return {w,ok:false,n:w.length,why:"No está en el diccionario"};
   return {w,ok:true,n:w.length,why:""}}
-const palPts=n=>Math.max(1,n-2);
+const palPts=n=>Math.min(10,Math.max(1,n-2));
 // ---- encaje en el motor del juego ----
 const hitsOf0_pal=hitsOf;
 hitsOf=function(R,S,a,ex){if(!(R&&R.pal))return hitsOf0_pal.apply(this,arguments);const ev=palEval(R,Array.isArray(a)?a[0]:"");PAL.last=ev;return [ev.ok]};
@@ -5952,7 +5959,7 @@ function lev(a,b){if(Math.abs(a.length-b.length)>3)return 9;const d=Array.from({
 // ¿vale lo que ha escrito? (sin tildes ni artículos, admite plural y una letra mal en palabras largas) → 2 = sí, 1 = ¡caliente!, 0 = no
 function dibMatch(g,w){const a=dibNorm(g),b=dibNorm(w);if(!a)return 0;if(a===b||a===b+"S"||a===b+"ES"||b===a+"S"||b===a+"ES")return 2;
   const l=lev(a,b);if(l<=1&&b.length>=6)return 2;if(l<=2&&b.length>=4)return 1;if(b.length>=6&&(a.includes(b.slice(0,5))||b.includes(a)&&a.length>=4))return 1;return 0}
-function dibPts(ms,dur){const f=(ms||0)/((dur||60)*1000);return f<=.25?5:f<=.5?4:f<=.75?3:2}
+function dibPts(ms,dur){const f=(ms||0)/((dur||60)*1000);return f<=.25?8:f<=.5?6:f<=.75?5:4}
 function dibPaint(cv,strokes){if(!cv)return;const x=cv.getContext("2d");const W=cv.width,Hh=cv.height,k=W/1000;x.fillStyle="#fff";x.fillRect(0,0,W,Hh);x.lineCap="round";x.lineJoin="round";
   (strokes||[]).forEach(s=>{if(!s||!Array.isArray(s.p)||s.p.length<2)return;x.strokeStyle=NUE.COLS[s.c]||NUE.COLS[0];x.fillStyle=x.strokeStyle;x.lineWidth=(NUE.WID[s.w]||6)*k;
     if(s.p.length<4){x.beginPath();x.arc(s.p[0]*k,s.p[1]*k,x.lineWidth/2,0,7);x.fill();return}
@@ -6349,7 +6356,7 @@ function grpAvail(cats,dif){if(!Array.isArray(cats)||!cats.includes(GRP.id))retu
   return 900+PAL.COMUN.filter(w=>w.length>=7&&w.length<=9).length+dw.size}
 function grpMake(t){const x=t==="cif"?cifCard():t==="pal"?palCard():dibCard();x.R.cat=GRP.id;
   const used=new Set((H.cards||[]).map(c=>c&&c.R&&c.R.n));while(used.has(x.R.n))x.R.n++;return x}
-const isGrp=R=>!!R&&R.cat===GRP.id&&!!(R.cif||R.pal||R.dib||R.lis||R.stop||R.col||R.imp||R.onda||R.esc||R.pat||R.puz);
+const isGrp=R=>!!R&&R.cat===GRP.id&&!!(R.cif||R.pal||R.dib||R.lis||R.stop||R.col||R.imp||R.onda||R.esc||R.pat||R.puz||R.wor||R.sop||R.sem);
 // elegir tarjetas: la categoría pone «huecos» que luego se convierten en pruebas
 const pickCards0_grp=pickCards;
 pickCards=function(total,cats){H.grpN=0;H.grpOnly=false;if(!Array.isArray(cats)||!cats.includes(GRP.id))return pickCards0_grp.apply(this,arguments);
@@ -7139,8 +7146,8 @@ const J5={IMP_DUR:150,OND_DUR:60,ESC_W:50,ESC_V:60,PAT_DUR:60,PAT_MIN:20,PAT_MAX
  [ESCV,"opt","Letras","✍️","¿Quién ha escrito cada una?","Vota quién ha escrito cada respuesta."],
  [PATM,"txt","Letras","💣","Que no te explote","Sale una lista (por ejemplo, «Frutas») y una bomba. Quien la tiene escribe en su móvil algo de la lista que no haya salido y la bomba pasa a otra persona. Explota entre los 20 y los 45 segundos, sin avisar: a quien la tenga, −3 puntos; los demás, +2."]
 ].forEach(([m,k,c,e,d,h])=>{KIND[m]=k;MK[m]=c;EICON[m]=e;ICON[m]=`<span class="eic" aria-hidden="true">${e}</span>`;MECDESC[m]=d;HOWTO[m]=h});
-const j5Mine=R=>!!R&&!!(R.imp||R.onda||R.esc||R.pat||R.caj||R.puz);
-const j5Type=R=>!R?"":R.mim?"mim":R.imp?"imp":R.onda?"onda":R.caj?"caj":R.cah?"cah":R.fun?"deb":R.esc?"esc":R.pat?"pat":R.puz?"puz":"";
+const j5Mine=R=>!!R&&!!(R.imp||R.onda||R.esc||R.pat||R.caj||R.puz||R.wor||R.sop||R.sem);
+const j5Type=R=>!R?"":R.mim?"mim":R.imp?"imp":R.onda?"onda":R.caj?"caj":R.cah?"cah":R.fun?"deb":R.esc?"esc":R.pat?"pat":R.puz?"puz":R.wor?"wor":R.sop?"sop":R.sem?"sem":"";
 const j5ph=()=>(H.order||[]).filter(id=>H.players[id]&&!H.players[id].nm&&alive(id));
 const j5n=()=>980000+Math.floor(Math.random()*9999);
 const j5css=document.createElement("style");j5css.textContent=`
@@ -7235,7 +7242,7 @@ function patTick(){const c=H.cards&&H.cards[H.ri];if(!c||!c.R.pat||H.phase!=="q"
 // tiempo de cada prueba
 const pub0_j5=pub;
 pub=function(){if(H.phase==="q"&&H.cards&&H.cards[H.ri]&&H.ri!==H.pen){const R=H.cards[H.ri].R;if(j5Mine(R)){const k=H.ri+"|"+H.game+"|"+(R.st||"");
-    if(H.j5k!==k){H.j5k=k;H.j5d=R.imp?J5.IMP_DUR:R.onda?J5.OND_DUR:R.esc?(R.st==="v"?J5.ESC_V:J5.ESC_W):R.caj?150:R.puz?(R.dur||120):J5.PAT_DUR}H.qDur=H.j5d}}
+    if(H.j5k!==k){H.j5k=k;H.j5d=R.imp?J5.IMP_DUR:R.onda?J5.OND_DUR:R.esc?(R.st==="v"?J5.ESC_V:J5.ESC_W):R.caj?150:R.puz?(R.dur||120):(R.wor||R.sop||R.sem)?(R.dur||120):J5.PAT_DUR}H.qDur=H.j5d}}
   return pub0_j5.apply(this,arguments)};
 ["j5k","j5d","patLoser","patFuse","patI","patN"].forEach(k=>{if(!HKEYS.includes(k))HKEYS.push(k)});
 // partida retomada a medias con la bomba en marcha
@@ -7272,11 +7279,12 @@ const hitsOf0_j5=hitsOf;
 hitsOf=function(R,S,a,ex){if(!j5Mine(R))return hitsOf0_j5.apply(this,arguments);const n=(R.rows||[]).length;return n>1?Array(n).fill(true):[false]};
 const score0_j5=score;
 score=function(o){const R=o&&o.R;if(!j5Mine(R))return score0_j5.apply(this,arguments);return {t:0,pleno:false,streak:o.streakBefore,br:[]}};
-const ondPts=d=>d<=5?4:d<=12?3:d<=20?2:0;
+const ondPts=d=>d<=5?8:d<=12?6:d<=20?4:0;
 // pone los puntos de verdad a cada jugador: h aciertos, t0 puntos, br desglose, win (para Doble o nada)
 function j5Set(id,h,t0,br,win,extra){const x=H.res[id],p=H.players[id];if(!x||!p||x.sk)return;
-  const an=H.ans[id]||{};let t=t0;br=br.slice();
-  if(an.doble){if(win&&t>0){br.push(["Doble o nada ×2",t]);t*=2}else{br.push(["Doble o nada: fallaste",REGLAS.DOBLE_FALLO]);t+=REGLAS.DOBLE_FALLO}}
+  const an=H.ans[id]||{};let t=Math.min(t0,GRPCAP);br=br.slice();if(t0>GRPCAP)br.push(["Tope de "+GRPCAP+" puntos por prueba",GRPCAP-t0]);
+  if(win){p.streak=(p.streak||0)+1;if(p.streak===2){t+=REGLAS.RACHA2;br.push(["🔥 Racha: 2 pruebas o tarjetas buenas seguidas",REGLAS.RACHA2])}else if(p.streak>=3){t+=REGLAS.RACHA3;br.push([`🔥 Racha: ${p.streak} seguidas`,REGLAS.RACHA3])}}else if(!x.sk)p.streak=0;x.st=p.streak;
+  if(an.doble){if(win&&t>0){br.push(["Doble o nada ×2",t]);t*=2}else{br.push(["Doble o nada: fallaste",REGLAS.DOBLE_FALLO-t]);t=REGLAS.DOBLE_FALLO}}
   if(H.ri===H.sorp&&t>0){br.push(["Tarjeta sorpresa ×2",t]);t*=2}
   if(isGran()&&t>0){br.push(["Gran Reto ×3",t*2]);t*=3}
   if(an.bet){br.push([win?"💰 Apuesta ganada":"💰 Apuesta perdida",win?an.bet:-an.bet]);t+=win?an.bet:-an.bet}
@@ -7296,7 +7304,7 @@ function j5Fix(R,S){const act=activeIds();const ok=id=>H.ans[id]&&!H.ans[id].ski
       j5Set(id,right?1:0,right&&S.caught?3:0,[[right?(S.caught?"🕵️ ¡Has votado al impostor y le habéis pillado!":"🕵️ Le has votado, pero se ha escapado"):v>=0?"🕵️ No era el impostor":"🕵️ Sin voto",right&&S.caught?3:0]],right)})}
   if(R.onda){const v=S.v[0];const pts={};
     act.forEach(id=>{if(id===R.by||!H.res[id])return;const a=ok(id)?H.ans[id].a[0]:null;const has=typeof a==="number"&&Number.isFinite(a);const d=has?Math.abs(Math.max(0,Math.min(100,a))-v):null;const p=has?ondPts(d):0;pts[id]=p;
-      j5Set(id,p>0?1:0,p,[[has?(p===4?"🎯 ¡En la diana!":p===3?"📡 ¡Muy cerca!":p===2?"📡 Algo lejos":"📡 Demasiado lejos"):"📡 Sin respuesta",p]],p>=3,{ov:has?Math.round(a):null})});
+      j5Set(id,p>0?1:0,p,[[has?(p===8?"🎯 ¡En la diana!":p===6?"📡 ¡Muy cerca!":p===4?"📡 Algo lejos":"📡 Demasiado lejos"):"📡 Sin respuesta",p]],p>=3,{ov:has?Math.round(a):null})});
     if(H.res[R.by]){const ps=Object.values(pts);const avg=ps.length?Math.round(ps.reduce((a,b)=>a+b,0)/ps.length):0;
       j5Set(R.by,avg>0?1:0,avg,[[`📡 Tu pista: los demás sacan ${avg} de media`,avg]],avg>=3,{ond:1})}}
   if(R.esc){if(R.st!=="v"){act.forEach(id=>j5Set(id,0,0,[["✍️ No hay bastantes respuestas para votar",0]],false));return}
@@ -7708,8 +7716,8 @@ function perfOpen(){
 /*LOGROS2_JS*/
 // ---- 10 dic: muchos más logros (fáciles, medios y muy difíciles) ----
 // El presentador cuenta, por cada jugador, lo que pasa en cada tarjeta y lo manda al terminar (campo lx); cada móvil lo suma en su perfil.
-const J7GK=["cif","pal","dib","lis","stop","col","proh","puz","imp","onda","mim","pat","quien","puls"];
-const J7GN={cif:"Cifras",pal:"Letras",dib:"Dibujo",lis:"Lista contrarreloj",stop:"¡Stop!",col:"Mente colmena",proh:"Palabras prohibidas",puz:"El puzle",imp:"El impostor",onda:"En la misma onda",mim:"Mímica y tarareo",pat:"Patata caliente",quien:"¿Quién lo ha escrito?",puls:"El pulsador"};
+const J7GK=["cif","pal","dib","lis","stop","col","proh","puz","imp","onda","mim","pat","quien","puls","wor","sop","sem"];
+const J7GN={cif:"Cifras",pal:"Letras",dib:"Dibujo",lis:"Lista contrarreloj",stop:"¡Stop!",col:"Mente colmena",proh:"Palabras prohibidas",puz:"El puzle",imp:"El impostor",onda:"En la misma onda",mim:"Mímica y tarareo",pat:"Patata caliente",quien:"¿Quién lo ha escrito?",puls:"El pulsador",wor:"La palabra secreta",sop:"Sopa de letras",sem:"El semáforo"};
 function j7col(){
   if(!H||H.phase!=="reveal"||!H.cards||!H.order)return;const k=H.game+"|"+H.ri;if(H.j7k===k)return;
   const ci=H.cards[H.ri];if(!ci||!ci.R||!H.res||H.ri===H.pen)return;H.j7k=k;
@@ -7790,7 +7798,7 @@ function perfAdd2(P,m){
  [[1,"🧩","A por la prueba",1],[10,"🎪","Aficionado a las pruebas",2],[50,"🎠","Animal de grupo",3],[200,"🎡","Alma de la fiesta",4]].forEach(([k,ic,nm,t])=>A("gp"+k,ic,nm,"Juega "+k+(k===1?" prueba de grupo":" pruebas de grupo"),P=>g(P,"gp")>=k,5,t));
  [[1,"🥳","Ganador de prueba",2],[10,"🎖️","Campeón de pruebas",3],[50,"🏆","Rey de las pruebas",4]].forEach(([k,ic,nm,t])=>A("gw"+k,ic,nm,"Gana "+k+(k===1?" prueba de grupo":" pruebas de grupo"),P=>g(P,"gw")>=k,5,t));
  [[3,"🎨","Un poco de todo",2],[6,"🌈","Muy completo",3],[10,"🧬","Todoterreno de las pruebas",4],[14,"🪄","Las has jugado todas",4]].forEach(([k,ic,nm,t])=>A("gk"+k,ic,nm,"Juega "+k+" pruebas de grupo distintas",P=>Object.keys(o(P,"gk")).length>=k,5,t));
- const GI={cif:"🔢",pal:"🔤",dib:"🖌️",lis:"⏱️",stop:"✋",col:"🐝",proh:"🚫",puz:"🧩",imp:"🕵️",onda:"📡",mim:"🎭",pat:"🥔",quien:"✍️",puls:"🔔"};
+ const GI={cif:"🔢",pal:"🔤",dib:"🖌️",lis:"⏱️",stop:"✋",col:"🐝",proh:"🚫",puz:"🧩",imp:"🕵️",onda:"📡",mim:"🎭",pat:"🥔",quien:"✍️",puls:"🔔",wor:"🔠",sop:"🔎",sem:"🚦"};
  J7GK.forEach(k=>A("gj_"+k,GI[k],J7GN[k]+": aficionado","Juega "+J7GN[k]+" 5 veces",P=>(o(P,"gk")[k]||0)>=5,5,2));
  J7GK.forEach(k=>A("gm_"+k,GI[k],J7GN[k]+": maestro","Juega "+J7GN[k]+" 25 veces",P=>(o(P,"gk")[k]||0)>=25,5,4));
  // 6 modos de juego
@@ -8582,12 +8590,251 @@ function movLobby(s){const mine=s.ctl===J.pid;document.documentElement.classList
 const MOV_NOVOZ=["mim","imp","onda","proh"];
 {const gt0_mov=grpTypes;grpTypes=function(){const r=gt0_mov.apply(this,arguments);return H.mov?r.filter(t=>!MOV_NOVOZ.includes(t)):r}}
 /*MOV_JS_FIN*/
+/*J7_JS*/
+/* ================= 11 dic: tres pruebas nuevas «sin hablar» (valen también en «Partida entre móviles») =================
+   🔠 La palabra secreta (R.wor): todos adivinan la misma palabra de 5 letras en 6 intentos (verde / amarillo / gris).
+   🔎 Sopa de letras (R.sop): la misma sopa de 10 × 10 con 6 palabras de un tema; se marcan deslizando el dedo.
+   🚦 El semáforo (R.sem): 3 rondas de reflejos; se pulsa cuando se pone verde (salir antes = penalización).
+   Tope de 10 puntos por prueba (como las demás). */
+const WOR_A="abeja abrir acero actor aguas aguja ahora alado alamo album altos amigo angel antes apoyo arbol arena arroz asado astro atlas autor avion aviso axila ayuda bache bajar balon balsa banco bando barba barco barro bello besos bicho bingo blusa bolsa bolso bomba botas bravo brazo brisa broma bruja brujo bruma bueno burro busto cable cabra cacao caida cajon calle calma calor camas campo canal canas canto capaz cargo carne carta casco causa cerca cesta chico chile cielo cifra cinco cinta circo cisne claro clase clave cobra cobre coche cocos codos cojin comer coral corte cosas crema cruce cuero cueva cuota curva dados danza datos debil dedos dejar delta densa dente deuda dicho dieta disco dolar dolor donde drama duelo dulce duros ebano echar elite ellos enano enero entre envio epoca erizo error estar etapa exito facil falda falla fatal fecha feliz fibra fiera fiero final firma flaco flora fondo forma foros fresa frito fruta fuego fuera fusil gafas gallo ganar ganas garra gasto gatos gemas genio gente giros globo goles golpe gordo gorra gotas grado grano grasa grave gripe grito grupo guapa guion gusto hacer hacha hasta hecho helio heroe hielo hijos hilos hogar hojas hongo honor horas hotel huela huevo humor icono ideas idolo impar indio jabon jamon jarra jaula jefes joven judio juego jugar justo labio lagos lapiz largo laser latas latir lazos leche lecho lejos lemas lenta lento letra libro lider limon linda linea lirio lista llave lleno lobos local locos logro luces lucha lugar lunar lunes luzco macho madre mafia magia malos mamas mango manos mapas marca marea marzo masas mayor mazos medio medir mejor menos menta mente mesas metal metro miedo miles mimos minas mirar mismo mitad mitos modos mojar monos monte moral morir moros mosca motor mover mucho mulas multa mundo museo nabos nacer nacio nadar naipe nariz naves navio necio negro nidos nieve noche norte notas novio nubes nudos nuevo obras ocaso ocupa ojala olivo ondas onzas opera orden orgia otros oveja pagar pajas palma palos panes papel pares parte paseo pasos pasta patas patio pausa pavos pecho pedir pelea pelos penal perla perro pesar pesos piano picar picos pilas pinos piojo pisos pista pitos plano plata plato playa plaza pobre poder poema pollo polvo potro prado prima prisa puede pulpo pulso punta puños queso quien rabia radio ramas rampa rapaz rasca rasgo ratos rayas rayos razon recto redes regla reina rejas relax reloj remos renta resto reyes rival rizos robar robot rocas rodar rojos rollo ronda ropas rosas rubio rubor rueda ruido rumbo rural sabia sabio sabor sacar sacos sales salir salon salsa salto salud sanos santo sapos sarna sauce sedas sello selva senda senos serie serio setas sidra siglo signo silla sirve sitio sobre socio sodio sofas solar soles sonar sopas sorda suave sucio suelo sueno sueño super tabla tacos talla tango tanto tapas tarde tarta tasas taxis tazas techo tecla tejas telas temas temor tener tenis terco tibio tigre tinta tinto tipos tirar tiros tomar tonto topos toros torre torta tosca total traje tramo trapo trato trena tribu trigo tropa truco tubos tumba tunel turno unico urnas usted vacas vagos valle valor vamos vapor varon vasos vasto veces velas vello vemos venta venus verde verso viaje vidas viejo vigor villa vinos viral visor vista vivir vivos vocal volar votos vuelo yates yegua yogur zonas zorro zumos".split(" ");
+let WOR_V=null,WOR_VL=false;
+function worLoad(){if(WOR_V||WOR_VL)return;WOR_VL=true;fetch("palabras5.txt").then(r=>r.ok?r.text():Promise.reject()).then(t=>{WOR_V=new Set(t.split(/\s+/).filter(Boolean))}).catch(()=>{WOR_VL=false})}
+const SOP_T={"Frutas": ["MANZANA", "PERA", "FRESA", "CEREZA", "MELON", "SANDIA", "KIWI", "MANGO", "PLATANO", "LIMON", "NARANJA", "UVAS", "CIRUELA", "PIÑA"], "Animales de granja": ["VACA", "CERDO", "OVEJA", "GALLINA", "CABALLO", "BURRO", "PATO", "CABRA", "GALLO", "CONEJO", "PAVO", "TORO"], "Animales salvajes": ["LEON", "TIGRE", "JIRAFA", "ELEFANTE", "CEBRA", "LOBO", "OSO", "ZORRO", "MONO", "HIENA", "RINOCERONTE", "PANTERA"], "Colores": ["ROJO", "AZUL", "VERDE", "AMARILLO", "NARANJA", "ROSA", "NEGRO", "BLANCO", "GRIS", "MORADO", "MARRON", "TURQUESA"], "Países": ["ESPAÑA", "FRANCIA", "ITALIA", "PORTUGAL", "ALEMANIA", "JAPON", "CHINA", "PERU", "CHILE", "MEXICO", "CUBA", "BRASIL"], "Ciudades de España": ["MADRID", "SEVILLA", "VALENCIA", "BILBAO", "MALAGA", "GRANADA", "TOLEDO", "LEON", "BURGOS", "CADIZ", "VIGO", "SORIA"], "Deportes": ["FUTBOL", "TENIS", "BALONCESTO", "NATACION", "GOLF", "BOXEO", "RUGBY", "CICLISMO", "ATLETISMO", "JUDO", "ESQUI", "PADEL"], "Instrumentos": ["GUITARRA", "PIANO", "VIOLIN", "FLAUTA", "TAMBOR", "TROMPETA", "ARPA", "BATERIA", "BAJO", "OBOE", "CELLO", "ORGANO"], "Comidas": ["PAELLA", "TORTILLA", "GAZPACHO", "CROQUETAS", "JAMON", "QUESO", "PIZZA", "PASTA", "LENTEJAS", "EMPANADA", "CHURROS", "PULPO"], "Oficios": ["MEDICO", "PILOTO", "COCINERO", "PROFESOR", "ACTOR", "BOMBERO", "JUEZ", "POLICIA", "PINTOR", "ABOGADO", "CARTERO", "ALBAÑIL"], "Cuerpo humano": ["CABEZA", "BRAZO", "PIERNA", "MANO", "PIE", "RODILLA", "CODO", "OREJA", "NARIZ", "BOCA", "DEDO", "ESPALDA"], "En la casa": ["SOFA", "MESA", "CAMA", "SILLA", "LAMPARA", "ARMARIO", "ESPEJO", "COCINA", "BAÑO", "CORTINA", "ALFOMBRA", "NEVERA"], "Naturaleza": ["RIO", "MONTE", "LAGO", "MAR", "VALLE", "BOSQUE", "DESIERTO", "ISLA", "PLAYA", "CASCADA", "VOLCAN", "SELVA"], "Planetas y espacio": ["MARTE", "VENUS", "SATURNO", "JUPITER", "LUNA", "SOL", "COMETA", "ESTRELLA", "GALAXIA", "URANO", "NEPTUNO", "MERCURIO"], "Transportes": ["COCHE", "TREN", "AVION", "BARCO", "MOTO", "BICICLETA", "AUTOBUS", "METRO", "CAMION", "TAXI", "TRANVIA", "HELICOPTERO"], "Ropa": ["CAMISA", "FALDA", "PANTALON", "ZAPATOS", "BUFANDA", "GORRO", "CALCETIN", "VESTIDO", "ABRIGO", "GUANTES", "CHAQUETA", "BOTAS"], "Materiales escolares": ["LAPIZ", "GOMA", "REGLA", "CUADERNO", "MOCHILA", "TIJERAS", "COMPAS", "PEGAMENTO", "LIBRO", "ROTULADOR", "CARPETA"], "Meses y días": ["ENERO", "MARZO", "MAYO", "JUNIO", "JULIO", "AGOSTO", "LUNES", "MARTES", "JUEVES", "VIERNES", "SABADO", "DOMINGO"], "Verduras": ["TOMATE", "CEBOLLA", "AJO", "LECHUGA", "ZANAHORIA", "PATATA", "PIMIENTO", "PEPINO", "CALABAZA", "ESPINACA", "COLIFLOR", "BROCOLI"], "Navidad": ["BELEN", "TURRON", "REYES", "ESTRELLA", "REGALOS", "VILLANCICO", "NIEVE", "ABETO", "CAMPANAS", "POLVORON", "MAZAPAN", "CARBON"], "Mar": ["DELFIN", "BALLENA", "TIBURON", "PULPO", "MEDUSA", "CANGREJO", "ATUN", "SARDINA", "PEZ", "ALGA", "CORAL", "FOCA"], "Famosos de la tele": ["PEDRO", "ANA", "LUIS", "MARTA", "PABLO", "LAURA", "CARLOS", "ELENA", "JAVIER", "ROSA", "ALBERTO", "LUCIA"], "Música": ["CANCION", "BAILE", "CORO", "CONCIERTO", "RITMO", "MELODIA", "LETRA", "ALBUM", "ESCENARIO", "MICROFONO", "DISCO", "GRUPO"], "Cine": ["PELICULA", "ACTOR", "DIRECTOR", "GUION", "ESCENA", "PALOMITAS", "PANTALLA", "OSCAR", "ESTRENO", "TRAMA", "SECUELA", "CAMARA"], "Tecnología": ["MOVIL", "RATON", "TECLADO", "PANTALLA", "WIFI", "CORREO", "APP", "VIDEO", "CLAVE", "ARCHIVO", "NUBE", "ROBOT"]};
+const WORM="La palabra secreta",SOPM="Sopa de letras",SEMM="El semáforo";
+[[WORM,"🔠","Adivina la palabra de 5 letras antes que nadie","Todos tenéis que adivinar la misma palabra de 5 letras en 6 intentos. Escribe una palabra y pulsa «Probar»: verde = letra bien colocada, amarillo = está en la palabra pero en otro sitio, gris = no está. ¡Cuantos menos intentos, más puntos, y el primero en acertar se lleva un extra!"],
+ [SOPM,"🔎","Encuentra las palabras escondidas","Cada uno tiene en el móvil la misma sopa de letras con 6 palabras de un tema. Desliza el dedo de la primera a la última letra de cada palabra (en cualquier dirección). Cada palabra suma un punto y, si las encuentras todas, ganas un extra: más cuanto antes."],
+ [SEMM,"🚦","Pulsa en cuanto se ponga verde","Son 3 rondas. El móvil está en rojo: espera y pulsa en cuanto se ponga verde. Si pulsas antes de tiempo, esa ronda cuenta como 1 segundo. Gana quien suma menos tiempo entre las tres."]
+].forEach(([m,e,d,h])=>{KIND[m]="num";MK[m]="Ordenar";EICON[m]=e;ICON[m]=`<span class="eic" aria-hidden="true">${e}</span>`;MECDESC[m]=d;HOWTO[m]=h});
+const J7MK={};
+function worCard(){const w=j4pick(WOR_A,"rp3_wor",x=>x);
+  return {R:{n:j5n(),tema:"🔠 La palabra secreta",mec:WORM,cat:"variado",wor:1,dur:150,ins:"🔠 Adivina la palabra de 5 letras en 6 intentos: verde = bien colocada, amarillo = está pero en otro sitio, gris = no está.",rows:[{q:"Adivina la palabra",unit:""}]},S:{w:[w],nm:w.toUpperCase(),v:[0],tol:[0],fin:[]}}}
+function sopGen(words){const N=10;const D=[[0,1],[1,0],[1,1],[0,1],[1,0],[1,1],[0,-1],[-1,0],[-1,-1],[1,-1]];
+  for(let tr=0;tr<300;tr++){const g=Array.from({length:N},()=>Array(N).fill(""));const pl=[];let all=true;
+    for(const w of words){let ok=false;for(let k=0;k<120&&!ok;k++){const [dr,dc]=D[Math.floor(Math.random()*D.length)];const r0=Math.floor(Math.random()*N),c0=Math.floor(Math.random()*N);const r1=r0+dr*(w.length-1),c1=c0+dc*(w.length-1);
+        if(r1<0||r1>=N||c1<0||c1>=N)continue;let fit=true;for(let i=0;i<w.length;i++){const ch=g[r0+dr*i][c0+dc*i];if(ch&&ch!==w[i]){fit=false;break}}
+        if(!fit)continue;for(let i=0;i<w.length;i++)g[r0+dr*i][c0+dc*i]=w[i];pl.push([w,r0,c0,r1,c1]);ok=true}
+      if(!ok){all=false;break}}
+    if(all){const L="AAAEEEIIOOUBCDLMNPRSTVGFHJQ";for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(!g[r][c])g[r][c]=L[Math.floor(Math.random()*L.length)];return {gr:g.map(r=>r.join("")).join(""),pl}}}
+  return null}
+function sopCard(){const T=j4pick(Object.keys(SOP_T),"rp3_sop",x=>x);const ws=shuffle(SOP_T[T].slice()).filter(w=>w.length>=3&&w.length<=9).slice(0,6);const g=sopGen(ws)||sopGen(ws.slice(0,5));
+  return {R:{n:j5n(),tema:"🔎 Sopa de letras",mec:SOPM,cat:"variado",sop:1,dur:150,th:T,gr:g.gr,pl:g.pl,np:g.pl.length,ins:`🔎 Encuentra las ${g.pl.length} palabras de «${T}»: desliza el dedo de la primera a la última letra.`,rows:[{q:"Encuentra las palabras",unit:""}]},S:{nm:T,v:[0],tol:[0]}}}
+function semCard(){const dl=[0,0,0].map(()=>1500+Math.floor(Math.random()*3000));
+  return {R:{n:j5n(),tema:"🚦 El semáforo",mec:SEMM,cat:"variado",sem:1,dur:60,dl,ins:"🚦 Tres rondas de reflejos: espera al verde y pulsa lo más rápido que puedas. Si pulsas antes, esa ronda cuenta como 1 segundo.",rows:[{q:"Reflejos",unit:""}]},S:{v:[0],tol:[0]}}}
+J5_MK.wor=worCard;J5_MK.sop=sopCard;J5_MK.sem=semCard;
+["wor","sop","sem"].forEach(t=>{if(!GRP.T.includes(t))GRP.T.push(t);J5_MIN[t]=1});Object.assign(GRP.NAME,{wor:"La palabra secreta",sop:"Sopa de letras",sem:"El semáforo"});
+{const ga=grpAvail;grpAvail=function(cats,dif){const n=ga.apply(this,arguments);return n?n+WOR_A.length+Object.keys(SOP_T).length*10+60:0}}
+const j7R=R=>!!R&&!!(R.wor||R.sop||R.sem);
+const pc6=n=>{let c=0;while(n){c+=n&1;n>>=1}return c};
+/* ---------------- Servidor: valores aceptados, pregunta de la palabra, orden de llegada ---------------- */
+{const va=validAnswer;validAnswer=function(R,a){if(R&&R.wor)return Array.isArray(a)&&a.length===1&&Number.isInteger(a[0])&&a[0]>=0&&a[0]<=699;
+  if(R&&R.sop)return Array.isArray(a)&&a.length===1&&Number.isInteger(a[0])&&a[0]>=0&&a[0]<(1<<(R.np||6));
+  if(R&&R.sem)return Array.isArray(a)&&a.length===1&&Number.isInteger(a[0])&&a[0]>=0&&a[0]<=9999;return va.apply(this,arguments)}}
+function worSend(pid){const c=H.cards[H.ri];if(c&&c.R.wor)priv(pid,{t:"wsec",g:H.game,r:H.ri+1,w:c.S.w[0]})}
+function j7Done(pid){const R=curR5();const an=H.ans[pid];if(!R||!an||an.skip||H.done[pid]==null)return false;const a=an.a[0];
+  return R.wor?a%10===1:R.sop?pc6(a)===R.np:R.sem?a>0:false}
+{const hm=hostMsg;hostMsg=function(pid,m){const R=curR5();
+  if(m&&m.t==="wreq"){const p=H.players[pid];if(!p||typeof m.tok!=="string"||p.tok!==m.tok||!H.order.includes(pid))return;if(R&&R.wor&&H.phase==="q"&&m.g===H.game&&m.r===H.ri+1)worSend(pid);return}
+  if(!(m&&m.t==="ans"&&R&&j7R(R)&&H.phase==="q"))return hm.apply(this,arguments);
+  const was=H.done[pid];const r=hm.apply(this,arguments);
+  try{const p=H.players[pid];if(was==null&&p&&j7Done(pid)){H.j7F=H.j7F||[];if(!H.j7F.includes(pid)){H.j7F.push(pid);const k=H.j7F.length;try{k===1?SND.fanfare():SND.ding()}catch(e){}
+      chyPush(R.wor?`🔠 ¡${p.name} ha acertado la palabra! ${k===1?"🥇 El primero":ord(k)}`:R.sop?`🔎 ¡${p.name} ha encontrado todas las palabras! ${k===1?"🥇 El primero":ord(k)}`:`🚦 ¡${p.name} ha terminado las tres rondas! ${k===1?"🥇 El primero":ord(k)}`)}}
+    j7Upd()}catch(e){console.error(e)}
+  return r}}
+{const sq=startQ;startQ=function(){const cur=H.cards&&H.cards[H.ri];const R=cur&&cur.R;if(R&&j7R(R)){H.j7F=[];H.j5k=null}
+  const r=sq.apply(this,arguments);
+  try{const R2=curR5();if(R2&&j7R(R2)&&H.phase==="q"){setTimeout(()=>{chyPush(R2.wor?"🔠 ¡A adivinar la palabra secreta! 5 letras, 6 intentos":R2.sop?`🔎 ¡A buscar las palabras de «${R2.th}»!`:"🚦 ¡Preparados! Tres rondas de reflejos");
+      if(R2.wor)H.order.forEach(id=>{if(!H.players[id].nm)worSend(id)})},700)}}catch(e){console.error(e)}
+  return r}}
+["j7F"].forEach(k=>{if(!HKEYS.includes(k))HKEYS.push(k)});
+{const cp=chyPush;chyPush=function(t){const R=H.cards&&H.phase==="q"&&curR5();if(R&&j7R(R)&&typeof t==="string"&&/ya ha respondido|Todos han respondido/.test(t))return;return cp.apply(this,arguments)}}
+/* ---------------- Puntos ---------------- */
+const WOR_PTS=[8,7,6,5,4,3],SOP_BON=[4,3,2],SEM_PTS=[8,6,4];
+{const jf=j5Fix;j5Fix=function(R,S){if(!j7R(R))return jf.apply(this,arguments);
+  const act=activeIds();const ok=id=>H.ans[id]&&!H.ans[id].skip;const a0=id=>ok(id)?(H.ans[id].a[0]|0):0;
+  if(R.wor){const fin=act.filter(id=>a0(id)%10===1&&H.done[id]!=null&&!H.players[id].nm).sort((a,b)=>H.done[a]-H.done[b]);S.fin=fin;
+    act.forEach(id=>{if(!H.res[id])return;if(H.players[id].nm){j5Set(id,0,0,[["🔠 Sin móvil no se juega",0]],false);return}
+      const c=a0(id),u=Math.floor(c/100),g=Math.floor(c/10)%10;const k=fin.indexOf(id);
+      if(k>=0){let t=WOR_PTS[Math.max(0,Math.min(5,u-1))];const br=[[`🔠 ¡Acertada en ${u} ${u===1?"intento":"intentos"}!`,t]];if(k===0){t+=2;br.push(["🥇 El primero en acertar",2])}
+        j5Set(id,1,t,br,true,{wu:u,wk:k+1,wg:g});return}
+      j5Set(id,0,0,[[`🔠 No la has acertado${u?` (${u} ${u===1?"intento":"intentos"})`:""}`,0]],false,{wu:u,wk:0,wg:g})})}
+  if(R.sop){const fin=act.filter(id=>pc6(a0(id))===R.np&&H.done[id]!=null&&!H.players[id].nm).sort((a,b)=>H.done[a]-H.done[b]);S.fin=fin;
+    act.forEach(id=>{if(!H.res[id])return;if(H.players[id].nm){j5Set(id,0,0,[["🔎 Sin móvil no se juega",0]],false);return}
+      const f=Math.min(R.np,pc6(a0(id)));const k=fin.indexOf(id);let t=f;const br=[[`🔎 ${f} de ${R.np} palabras`,f]];
+      if(k>=0){const b=k<SOP_BON.length?SOP_BON[k]:1;t+=b;br.push([k===0?"🥇 La primera en encontrarlas todas":`✅ Las ha encontrado todas (${ord(k+1)})`,b])}
+      j5Set(id,f>=R.np?1:f>0?0:0,t,br,k>=0||f>=Math.ceil(R.np/2),{sf:f,sw:k+1})})}
+  if(R.sem){const fin=act.filter(id=>a0(id)>0&&H.done[id]!=null&&!H.players[id].nm).sort((a,b)=>a0(a)-a0(b));S.fin=fin;
+    act.forEach(id=>{if(!H.res[id])return;if(H.players[id].nm){j5Set(id,0,0,[["🚦 Sin móvil no se juega",0]],false);return}
+      const k=fin.indexOf(id);if(k<0){j5Set(id,0,0,[["🚦 No ha terminado las tres rondas",0]],false);return}
+      const t=k<SEM_PTS.length?SEM_PTS[k]:2;j5Set(id,1,t,[[`🚦 ${a0(id)} ms en total · ${k===0?"🥇 el más rápido":ord(k+1)}`,t]],true,{sm:a0(id),smk:k+1})})}}}
+/* ---------------- Pantalla grande ---------------- */
+const J7I={wor:"🔠",sop:"🔎",sem:"🚦"};
+function j7Rows(R){const ids=activeIds().filter(id=>H.players[id]&&!H.players[id].nm);const F=H.j7F||[];
+  return ids.map(id=>{const p=H.players[id];const an=H.ans[id];const a=an&&!an.skip?(an.a[0]|0):0;const k=F.indexOf(id);let mid="",right="";
+    if(R.wor){const u=Math.floor(a/100),g=Math.floor(a/10)%10;mid=`<span class="j7sq">${"🟩".repeat(g)}${"⬜".repeat(5-g)}</span>`;right=k>=0?(k===0?"🥇":k===1?"🥈":k===2?"🥉":"✅")+` ${u}/6`:`${u}/6`}
+    else if(R.sop){const f=pc6(a);mid=`<span class="bar"><i style="width:${Math.round(f/R.np*100)}%"></i></span>`;right=k>=0?(k===0?"🥇":k===1?"🥈":k===2?"🥉":"✅"):`${f}/${R.np}`}
+    else{mid=`<span class="bar"><i style="width:${k>=0?100:an?33:0}%"></i></span>`;right=k>=0?`${a} ms`:"…"}
+    return `<div class="puzr${k>=0?" fin":""}">${avc(p.av,p.bg,"wav")}<b>${esc(p.name)}</b>${mid}<span class="k">${right}</span></div>`}).join("")||'<p class="muted">Esperando a los móviles…</p>'}
+function j7Upd(){const el=document.getElementById("j7bars");const R=curR5();if(el&&R&&j7R(R)&&H.phase==="q")el.innerHTML=j7Rows(R)}
+const J7RUL={wor:"Cuantos menos intentos, más puntos: 1.º intento 8 · 2.º 7 · 3.º 6 · 4.º 5 · 5.º 4 · 6.º 3 · y el primero en acertar +2",sop:"Cada palabra encontrada +1 · si las encuentras todas: la primera +4, la segunda +3, la tercera +2, el resto +1",sem:"Gana quien suma menos tiempo en las tres rondas: 1.º +8 · 2.º +6 · 3.º +4 · el resto que acabe +2"};
+{const cb=cardBody;cardBody=function(R){if(!j7R(R))return cb.apply(this,arguments);
+  const left=R.wor?`<div class="j5big"><div class="e">🔠</div><p class="dibans" style="margin:0">Una palabra de 5 letras, 6 intentos</p><p class="muted" style="margin:0">Escribid en el móvil. Verde = bien colocada · amarillo = otro sitio · gris = no está</p></div>`
+    :R.sop?`<div class="j5big"><span class="j5cat">Tema: ${esc(R.th)}</span><div class="e">🔎</div><p class="dibans" style="margin:0">${R.np} palabras escondidas</p><p class="muted" style="margin:0">Desliza el dedo de la primera a la última letra</p></div>`
+    :`<div class="j5big"><div class="e">🚦</div><p class="dibans" style="margin:0">Tres rondas de reflejos</p><p class="muted" style="margin:0">Pulsa en el móvil en cuanto se ponga verde. Si pulsas antes de tiempo, esa ronda cuenta 1 segundo.</p></div>`;
+  return `<div class="puzw"><div class="puzl">${left}</div><div class="puzside"><p class="kicker" style="margin:0">¿Cómo vais?</p><div id="j7bars" class="puzbars">${j7Rows(R)}</div><p class="palrul">${J7RUL[R.wor?"wor":R.sop?"sop":"sem"]}</p></div></div>`}}
+function sopGridHtml(R,hl,cls){const N=10;const col=["#ff6b81","#ffd23f","#46e3ff","#3ddc97","#b26bff","#ff9f43"];const cell={};(hl||[]).forEach((i)=>{const [w,r0,c0,r1,c1]=R.pl[i];const dr=Math.sign(r1-r0),dc=Math.sign(c1-c0);for(let k=0;k<w.length;k++)cell[(r0+dr*k)*N+(c0+dc*k)]=col[i%6]});
+  let h=`<div class="sopg ${cls||""}">`;for(let i=0;i<N*N;i++)h+=`<span class="sc" data-r="${Math.floor(i/N)}" data-c="${i%N}"${cell[i]?` style="background:${cell[i]};color:#101030"`:""}>${R.gr[i]}</span>`;return h+"</div>"}
+{const sb=solBody;solBody=function(R,S){if(!j7R(R))return sb.apply(this,arguments);const F=S.fin||[];
+  const rows=H.order.filter(id=>H.res[id]&&!H.players[id].nm).sort((a,b)=>(H.res[b].t-H.res[a].t)).map(id=>{const x=H.res[id];const k=F.indexOf(id);
+    const mid=R.wor?(x.wu?`${x.wu}/6 intentos`:"Sin intentos"):R.sop?`${x.sf||0}/${R.np} palabras`:(x.sm?`${x.sm} ms`:"Sin terminar");
+    return `<div class="puzr s${k>=0?" fin":""}">${avc(H.players[id].av,H.players[id].bg,"wav")}<b>${esc(H.players[id].name)}</b><span class="k">${k>=0?(k===0?"🥇 ":k===1?"🥈 ":k===2?"🥉 ":"✅ "):""}${mid}</span><b class="pt">${x.t>0?"+"+x.t:x.t}</b></div>`}).join("");
+  const left=R.wor?`<div class="j5big"><span class="j5cat">La palabra era</span><div class="worans">${S.nm.split("").map(c=>`<span class="wt g">${c}</span>`).join("")}</div></div>`
+    :R.sop?`<div class="puzl"><span class="j5cat">${esc(R.th)}</span>${sopGridHtml(R,R.pl.map((_,i)=>i),"tv")}<p class="muted" style="margin:0">${R.pl.map(p=>p[0]).join(" · ")}</p></div>`
+    :`<div class="j5big"><div class="e">🚦</div><p class="dibans" style="margin:0">${F.length?"Los más rápidos":"¡Nadie ha terminado!"}</p></div>`;
+  return `<div class="puzw"><div class="puzl">${left}</div><div class="puzside"><div class="puzbars">${rows}</div></div></div>`}}
+{const hd=howDemo;howDemo=function(m){if(m===WORM||m===SOPM||m===SEMM)return `<div class="hx" aria-hidden="true"><div class="typ">${m===WORM?"🔠 Adivina la palabra":m===SOPM?"🔎 Busca las palabras":"🚦 Pulsa en verde"}</div><div class="cap">${m===WORM?"Verde, amarillo o gris":m===SOPM?"Desliza el dedo":"Espera al verde"}</div><span class="fin" aria-hidden="true">👆</span></div>`;return hd.apply(this,arguments)}}
+{const rg=resGrid;resGrid=function(R){let h=rg.apply(this,arguments);if(!h||!R||!j7R(R))return h;
+  try{H.order.forEach(id=>{const x=H.res[id];const p=H.players[id];if(!x||!p)return;const lab=R.wor?(x.wk?`🔠 ${x.wu} ${x.wu===1?"intento":"intentos"}`:"🔠 Sin acertar"):R.sop?`🔎 ${x.sf||0}/${R.np}`:(x.sm?`🚦 ${x.sm} ms`:"🚦 Sin terminar");
+    const k=`<b class="rn">${esc(p.name)}</b><span class="rl">`;const i=h.indexOf(k);if(i<0)return;const j=h.indexOf("</span>",i+k.length);h=h.slice(0,i+k.length)+esc(lab)+h.slice(j)})}catch(e){}return h}}
+/* ---------------- Móvil ---------------- */
+const WOR_C=["#3a3f5c","#e0b43d","#33b87a"];
+function worEval(g,w){const r=Array(5).fill(0);const left={};for(let i=0;i<5;i++){if(g[i]===w[i])r[i]=2;else left[w[i]]=(left[w[i]]||0)+1}
+  for(let i=0;i<5;i++){if(r[i]!==2&&left[g[i]]>0){r[i]=1;left[g[i]]--}}return r}
+const worNorm=t=>t.toLowerCase().replace(/[áàä]/g,"a").replace(/[éèë]/g,"e").replace(/[íìï]/g,"i").replace(/[óòö]/g,"o").replace(/[úùü]/g,"u").replace(/[^a-zñ]/g,"");
+function worCode(d,w){let g=0;const solved=d.wg.some(x=>x===w);d.wg.forEach(x=>{g=Math.max(g,worEval(x,w).filter(v=>v===2).length)});return d.wg.length*100+g*10+(solved?1:0)}
+function worUI(s){worLoad();const R=s.card;const d=draft();if(!Array.isArray(d.wg))d.wg=[];const pc=document.querySelector(".pcard");if(pc)pc.classList.add("ppuz");
+  const sec=J.wsec&&J.wsec.g===s.g&&J.wsec.r===s.r?J.wsec.w:null;
+  if(d.fin){const solved=d.wg.length&&sec&&d.wg[d.wg.length-1]===sec;const b=document.querySelector(".pin > p.big");if(b){b.className="big "+(solved?"res-ok":"");b.textContent=solved?`🔠 ¡Acertada en ${d.wg.length}!`:"🔠 Se acabaron los intentos"}
+    const box=document.querySelector(".pin");if(box&&!box.querySelector(".worg"))box.insertAdjacentHTML("beforeend",worGrid(d.wg,sec||"")+`<p style="font-weight:800;margin:0">Mira la pantalla grande.</p>`);return}
+  nueHide(["trP","trU","trS","send","dob","onenav","onetg"]);const tr=document.querySelector(".trucos");if(tr)tr.style.display="none";
+  const b=document.getElementById("body");if(!b)return;
+  if(!sec){b.innerHTML=`<p class="muted" style="text-align:center">Cargando la palabra…</p>`;if(!J.wReq||Date.now()-J.wReq>1500){J.wReq=Date.now();try{pubE(J.c,J.code,"/j/"+J.pid,JSON.stringify({t:"wreq",g:s.g,r:s.r,tok:J.tok}),{qos:1})}catch(e){}}return}
+  b.innerHTML=`${worGrid(d.wg,sec)}<div class="worin"><input id="wi" maxlength="5" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" inputmode="text" placeholder="5 letras" aria-label="Tu palabra"><button type="button" class="btn pink" id="wgo">Probar</button></div><p id="wmsg" class="muted" style="margin:0;text-align:center;min-height:1.3em">Intento ${d.wg.length+1} de 6</p>`;
+  const wi=document.getElementById("wi"),msg=document.getElementById("wmsg");wi.value=d.wi||"";wi.addEventListener("input",e=>{e.stopPropagation();d.wi=wi.value});wi.addEventListener("change",e=>e.stopPropagation());
+  const go=()=>{const g=worNorm(wi.value);if(g.length!==5){msg.textContent="Tienen que ser 5 letras";vib(40);return}if(WOR_V&&!WOR_V.has(g)){msg.textContent="Esa palabra no está en el diccionario";vib(40);return}
+    if(s.paused){msg.textContent="Partida en pausa";return}
+    d.wg.push(g);d.a=[worCode(d,sec)];const solved=g===sec;saveDrafts();
+    if(solved||d.wg.length>=6){d.fin=true;saveDrafts();clearTimeout(J.deb);sendAns(true);if(solved){vib([60,40,60,40,160]);try{confetti(2500)}catch(e){}}setTimeout(()=>{J.view="";playerRender()},600);worPaint(b,d,sec);return}
+    worPaint(b,d,sec);clearTimeout(J.deb);J.deb=setTimeout(()=>sendAns(false),200);d.wi="";wi.value="";msg.textContent=`Intento ${d.wg.length+1} de 6`};
+  document.getElementById("wgo").onclick=go;wi.addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter"){e.preventDefault();go()}});if(!d.wg.length)setTimeout(()=>{try{wi.focus()}catch(e){}},300)}
+function worGrid(wg,sec){let h=`<div class="worg">`;for(let r=0;r<6;r++){const g=wg[r];const ev=g&&sec?worEval(g,sec):null;h+=`<div class="wr">`;for(let i=0;i<5;i++)h+=`<span class="wt${ev?" "+["x","y","g"][ev[i]]:""}">${g?g[i].toUpperCase():""}</span>`;h+="</div>"}return h+"</div>"}
+function worPaint(b,d,sec){const g=b.querySelector(".worg");if(g)g.outerHTML=worGrid(d.wg,sec)}
+function sopUI(s){const R=s.card;const d=draft();if(typeof d.mask!=="number")d.mask=0;if(!d.fin)d.a=[d.mask];const pc=document.querySelector(".pcard");if(pc)pc.classList.add("ppuz");
+  const done=()=>pc6(d.mask)===R.np;
+  if(d.fin){const f=pc6(d.mask);const bg=document.querySelector(".pin > p.big");if(bg){bg.className="big "+(f===R.np?"res-ok":"");bg.textContent=f===R.np?"🔎 ¡Las has encontrado todas!":`🔎 ${f} de ${R.np} palabras`}
+    const box=document.querySelector(".pin");if(box&&!box.querySelector(".sopg"))box.insertAdjacentHTML("beforeend",sopGridHtml(R,R.pl.map((_,i)=>i).filter(i=>d.mask>>i&1))+`<p style="font-weight:800;margin:0">Mira la pantalla grande.</p>`);return}
+  nueHide(["trP","trU","trS","send","dob","onenav","onetg"]);const tr=document.querySelector(".trucos");if(tr)tr.style.display="none";
+  const b=document.getElementById("body");if(!b)return;
+  const found=()=>R.pl.map((_,i)=>i).filter(i=>d.mask>>i&1);
+  const paint=()=>{b.innerHTML=`<div class="puzhd"><span class="j5cat">${esc(R.th)}</span><span class="puzn">${pc6(d.mask)}/${R.np}</span></div><div class="sopw">${sopGridHtml(R,found(),"ph")}</div><div class="sopl">${R.pl.map((p,i)=>`<span class="${d.mask>>i&1?"f":""}">${p[0]}</span>`).join("")}</div>`;bind()};
+  const N=10;let sel=null;
+  const cellAt=(x,y)=>{const e=document.elementFromPoint(x,y);const c=e&&e.closest&&e.closest(".sopg.ph .sc");return c?[+c.dataset.r,+c.dataset.c]:null};
+  const line=(a,bb)=>{const dr=bb[0]-a[0],dc=bb[1]-a[1];if(!(dr===0||dc===0||Math.abs(dr)===Math.abs(dc)))return null;const n=Math.max(Math.abs(dr),Math.abs(dc));const sr=Math.sign(dr),sc=Math.sign(dc);return Array.from({length:n+1},(_,k)=>[a[0]+sr*k,a[1]+sc*k])};
+  function bind(){const g=b.querySelector(".sopg");if(!g)return;
+    const show=cells=>{g.querySelectorAll(".sc.sel").forEach(x=>x.classList.remove("sel"));(cells||[]).forEach(([r,c])=>{const e=g.querySelector(`.sc[data-r="${r}"][data-c="${c}"]`);if(e)e.classList.add("sel")})};
+    g.addEventListener("pointerdown",e=>{const c=cellAt(e.clientX,e.clientY);if(!c)return;e.preventDefault();sel={a:c,b:c};try{g.setPointerCapture(e.pointerId)}catch(x){}show([c])});
+    g.addEventListener("pointermove",e=>{if(!sel)return;e.preventDefault();const c=cellAt(e.clientX,e.clientY);if(!c)return;const l=line(sel.a,c);if(l){sel.b=c;show(l)}});
+    const end=cancel=>{if(!sel)return;const t=sel;sel=null;show([]);if(cancel)return;const l=line(t.a,t.b);if(!l||l.length<2)return;
+      const idx=R.pl.findIndex((p,i)=>!(d.mask>>i&1)&&((p[1]===t.a[0]&&p[2]===t.a[1]&&p[3]===t.b[0]&&p[4]===t.b[1])||(p[1]===t.b[0]&&p[2]===t.b[1]&&p[3]===t.a[0]&&p[4]===t.a[1])));
+      if(idx<0){vib(30);return}
+      d.mask|=1<<idx;d.a=[d.mask];saveDrafts();vib(25);try{if(J.tic)SND.pop()}catch(e){}
+      if(done()){d.fin=true;saveDrafts();clearTimeout(J.deb);sendAns(true);vib([60,40,60,40,160]);try{confetti(2500)}catch(e){}setTimeout(()=>{J.view="";playerRender()},700);return}
+      clearTimeout(J.deb);J.deb=setTimeout(()=>sendAns(false),200);paint()};
+    g.addEventListener("pointerup",()=>end(false));g.addEventListener("pointercancel",()=>end(true))}
+  paint()}
+const SEM={key:"",ph:"idle",t0:0,to:null,i:0};
+function semUI(s){const R=s.card;const d=draft();if(!Array.isArray(d.rt))d.rt=[];const pc=document.querySelector(".pcard");if(pc)pc.classList.add("ppuz");
+  if(d.fin){const tot=d.rt.reduce((a,x)=>a+x,0);const bg=document.querySelector(".pin > p.big");if(bg){bg.className="big res-ok";bg.textContent=`🚦 ${tot} ms en total`}
+    const box=document.querySelector(".pin");if(box&&!box.querySelector(".semr"))box.insertAdjacentHTML("beforeend",`<div class="semr">${d.rt.map((x,i)=>`<span>Ronda ${i+1}: <b>${x>=1000?"salida en falso (1000)":x+" ms"}</b></span>`).join("")}</div><p style="font-weight:800;margin:0">Mira la pantalla grande.</p>`);return}
+  nueHide(["trP","trU","trS","send","dob","onenav","onetg"]);const tr=document.querySelector(".trucos");if(tr)tr.style.display="none";
+  const b=document.getElementById("body");if(!b)return;const key=s.g+"|"+s.r;
+  if(SEM.key!==key){clearTimeout(SEM.to);SEM.key=key;SEM.ph="idle";SEM.i=d.rt.length}
+  b.innerHTML=`<div class="semb red" id="semb" role="button" tabindex="0"><b id="semt">…</b><small id="sems"></small></div><div class="semr" id="semr"></div>`;
+  const box=document.getElementById("semb"),t=document.getElementById("semt"),sm=document.getElementById("sems"),rr=document.getElementById("semr");
+  const paintR=()=>{rr.innerHTML=d.rt.map((x,i)=>`<span>Ronda ${i+1}: <b>${x>=1000?"salida en falso (+1000)":x+" ms"}</b></span>`).join("")};
+  const draw=()=>{box.className="semb "+(SEM.ph==="go"?"green":SEM.ph==="idle"?"amber":"red");t.textContent=SEM.ph==="go"?"¡YA!":SEM.ph==="idle"?"Toca para empezar la ronda "+(d.rt.length+1):"Espera…";sm.textContent=SEM.ph==="wait"?"No pulses hasta que se ponga verde":"";paintR()};
+  const finish=()=>{const tot=Math.min(9999,d.rt.reduce((a,x)=>a+x,0))||1;d.a=[tot];d.fin=true;saveDrafts();clearTimeout(J.deb);sendAns(true);vib([60,40,60]);setTimeout(()=>{J.view="";playerRender()},500)};
+  const next=()=>{if(d.rt.length>=3)return finish();SEM.ph="idle";draw()};
+  const start=()=>{SEM.ph="wait";draw();const dl=R.dl[Math.min(2,d.rt.length)]||2500;SEM.to=setTimeout(()=>{SEM.ph="go";SEM.t0=performance.now();draw();vib(30)},dl)};
+  const tap=e=>{e.preventDefault();if(s.paused)return;
+    if(SEM.ph==="idle"){start();return}
+    if(SEM.ph==="wait"){clearTimeout(SEM.to);d.rt.push(1000);saveDrafts();vib([80,40,80]);t.textContent="¡Demasiado pronto!";SEM.ph="x";box.className="semb red";setTimeout(next,900);return}
+    if(SEM.ph==="go"){const ms=Math.max(1,Math.min(999,Math.round(performance.now()-SEM.t0)));d.rt.push(ms);saveDrafts();SEM.ph="x";t.textContent=ms+" ms";box.className="semb green";paintR();setTimeout(next,900)}};
+  box.addEventListener("pointerdown",tap);draw();
+  if(SEM.ph==="x"||SEM.ph==="wait"||SEM.ph==="go"){/* se repinta: se queda como estaba */draw()}}
+{const hp=onPriv;onPriv=function(m){if(m&&m.t==="wsec"){J.wsec={g:m.g,r:m.r,w:String(m.w||"")};try{const s=J.state;if(s&&s.card&&s.card.wor&&s.g===m.g&&s.r===m.r&&!draft().fin)worUI(s)}catch(e){console.error(e)}return}return hp.apply(this,arguments)}}
+{const rc=renderChallenge;renderChallenge=function(s){const r=rc.apply(this,arguments);try{const R=s&&s.card;if(R&&document.querySelector(".pin")){if(R.wor)worUI(s);else if(R.sop)sopUI(s);else if(R.sem)semUI(s)}}catch(e){console.error(e)}return r}}
+{const rr=renderCorrection;renderCorrection=function(s){const r=rr.apply(this,arguments);try{const R=s&&s.card;const S=s.sol;const x=(s.res||{})[J.pid];if(!R||!S||!j7R(R))return r;
+  const big=document.querySelector(".pin > p.big");const c=document.querySelector(".corr");
+  if(big&&x&&!x.sk){big.className="big "+(x.t>0?"res-ok":"res-bad");big.textContent=R.wor?(x.wk?`🔠 ¡Acertada en ${x.wu}! +${x.t}`:"🔠 No la has acertado"):R.sop?`🔎 ${x.sf||0} de ${R.np} palabras · +${x.t}`:(x.sm?`🚦 ${x.sm} ms · +${x.t}`:"🚦 Sin terminar")}
+  if(c)c.innerHTML=R.wor?`<div><span class="mark y">🔠</span><span class="t">Era <b>${esc(S.nm)}</b></span></div>`:R.sop?`<div><span class="mark y">🔎</span><span class="t">Palabras: <b>${R.pl.map(p=>p[0]).join(", ")}</b></span></div>`:""}catch(e){console.error(e)}return r}}
+{const st=document.createElement("style");st.textContent=`
+.worg{display:grid;gap:5px;justify-content:center}.worg .wr{display:flex;gap:5px;justify-content:center}
+.wt{width:clamp(38px,11vw,52px);height:clamp(38px,11vw,52px);display:grid;place-items:center;border-radius:8px;border:2px solid rgba(255,255,255,.25);font-weight:900;font-size:1.5rem;color:#fff;background:rgba(255,255,255,.05)}
+.wt.x{background:${WOR_C[0]};border-color:${WOR_C[0]}}.wt.y{background:${WOR_C[1]};border-color:${WOR_C[1]};color:#1a1530}.wt.g{background:${WOR_C[2]};border-color:${WOR_C[2]}}
+.pin>*{min-width:0}.worin{display:flex;gap:8px;width:100%}.worin input{flex:1;min-width:0;width:100%;font-size:1.15rem;font-weight:900;text-transform:uppercase;letter-spacing:.2em;text-align:center;border-radius:12px;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;padding:.4em}
+.worans{display:flex;gap:8px;justify-content:center}.worans .wt{width:clamp(44px,6vw,90px);height:clamp(44px,6vw,90px);font-size:clamp(1.6rem,3.4vw,3rem)}
+.j7sq{letter-spacing:2px;font-size:.9em}
+.sopg{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;touch-action:none;user-select:none;-webkit-user-select:none;width:min(100%,92vw);margin:0 auto}
+.sopg .sc{display:grid;place-items:center;aspect-ratio:1;background:rgba(255,255,255,.08);border-radius:5px;font-weight:900;font-size:clamp(.8rem,3.6vw,1.1rem);color:#fff}
+.sopg.tv{width:min(100%,calc(52vh));}.sopg.tv .sc{font-size:clamp(.9rem,2.2vw,1.8rem)}
+.sopg.ph .sc.sel{background:#ff4fa8;color:#fff;transform:scale(.92)}
+.sopl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.sopl span{padding:.15em .6em;border-radius:99px;background:rgba(255,255,255,.1);font-weight:800;font-size:.85rem}.sopl span.f{text-decoration:line-through;opacity:.5;background:rgba(61,220,151,.25)}
+.semb{display:grid;place-items:center;text-align:center;border-radius:22px;min-height:42vh;font-weight:900;font-size:2rem;color:#fff;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:background .08s;padding:14px}
+.semb small{font-size:.85rem;font-weight:700;opacity:.9}.semb.red{background:#d63a4a}.semb.green{background:#27c070}.semb.amber{background:#3a3f6a}
+.semr{display:grid;gap:4px;text-align:center;font-weight:700}
+`;document.head.appendChild(st)}
+/*/J7_JS*/
 /* ================= Arranque ================= */
 const SALA=(P.get("sala")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,5);
 if(typeof mqtt==="undefined"){app.innerHTML='<p class="err" style="padding:20px">No se ha podido cargar el juego. Recarga la página.</p>'}
 else if(SALA&&/^[a-z0-9]{12,32}$/.test(P.get("mando")||""))mandoStart(SALA,P.get("mando"));
 else if(SALA)playerStart(SALA);
 else landing();
+
+/*PULIDO_A*/
+// ---- 11 dic: pulido (E1-E6) ----
+function j8dist(R,an,x){try{if(kind(R)!=="num"||size(R)!==1||!an||!an.a||an.a[0]==null)return"";const S=H.cards[H.ri].S;const v=S.v[0],u=(R.rows&&R.rows[0]&&R.rows[0].unit)?" "+R.rows[0].unit:"";const d=Math.abs(+an.a[0]-v);
+  if(d===0)return"¡Clavado!";return (x.h?"Cerca · ":"")+"a "+fmt(Math.round(d*100)/100)+u}catch(e){return""}}
+{const CGM={};const G=(c,l)=>l.split(",").forEach(k=>CGM[k]=c);
+ G("rojo","cine,series,tele,disney,broadway,sintonias,escena,anime,sagas,famosos,cotilleos");G("verde","futbol,deportes");G("cian","ciencia,espacio,naturaleza,inventos,mates,tecno,mascotas,comida");
+ G("ambar","geo,mapas,banderas,viajes,espana,historia,arte,mito,navidad");G("violeta","musica,kpop,cancion,videojuegos,redes,tiktok,noventas");G("rosa","moda,bebidas,dichos,oficios,curiosos,lenguaje,variado,retos,marcas,logos,precios,imagen");
+ function cgSet(){let g="";try{if(typeof H!=="undefined"&&H.cards&&H.cards[H.ri]&&(H.phase==="q"||H.phase==="reveal")&&document.querySelector(".chead"))g=CGM[H.cards[H.ri].R.cat]||"rosa"}catch(e){}
+  if(g){if(document.body.dataset.cg!==g)document.body.dataset.cg=g}else if(document.body.dataset.cg)delete document.body.dataset.cg}
+ function countUp(){document.querySelectorAll(".rts .rp:not([data-cu])").forEach(e=>{e.dataset.cu=1;const t=e.textContent.trim().replace("−","-");const m=t.match(/^([+-]?)(\d+)$/);if(!m||!+m[2]||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+   const tg=+m[2],sg=m[1]==="-"?"-":m[1]||"";const t0=Date.now();e.textContent=sg+"0";const iv=setInterval(()=>{const k=Math.min(1,(Date.now()-t0-350)/800);if(!e.isConnected||k>=1){clearInterval(iv);e.textContent=t;return}e.textContent=sg+Math.round(tg*Math.max(0,k))},40)})}
+ try{new MutationObserver(()=>{cgSet();countUp()}).observe(document.getElementById("app")||document.body,{childList:true,subtree:false})}catch(e){}}
+{const st=document.createElement("style");st.id="pulidoA";st.textContent=`
+/* E1 móvil: cabecera en una línea, avisos pequeños, margen para la barra del mando */
+.pcard .chead .t{min-width:0}.pcard .chead .tema{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pcard .chead{flex-wrap:nowrap}.pcard .chead .rnd{flex:none}
+.pcard .pill{font-size:.76rem;padding:.2em .65em;line-height:1.25}
+html .ph{padding-bottom:calc(var(--ctlh,0px) + 10px)}
+.mvmis summary,.misb summary{font-size:.86rem;padding:.35em .7em}
+/* E2 solución: las fichas llenan el hueco y los puntos son grandes */
+.rts.g1 .rt{min-height:clamp(150px,21vh,250px);align-content:center}.rts.g2 .rt{min-height:clamp(130px,17vh,210px);align-content:center}
+.rts.g1 .rt .rp{font-size:1.5em}
+.rts.sm .rt,.rts.cmp .rt,.rts.cmp2 .rt{min-height:0!important}
+/* E3 color por categoría */
+body[data-cg]::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse 80% 45% at 50% -8%,color-mix(in srgb,var(--cg) 30%,transparent),transparent 70%),radial-gradient(ellipse 40% 40% at 100% 100%,color-mix(in srgb,var(--cg) 14%,transparent),transparent 70%)}
+body[data-cg=rojo]{--cg:#ff4f6d}body[data-cg=verde]{--cg:#2fe39a}body[data-cg=cian]{--cg:#38d4ff}body[data-cg=ambar]{--cg:#ffc23d}body[data-cg=violeta]{--cg:#b26bff}body[data-cg=rosa]{--cg:#ff5fb2}
+body[data-cg] .chead{box-shadow:inset 0 -3px 0 var(--cg)}
+body[data-cg] #app,body[data-cg] .ph{position:relative;z-index:1}
+/* E6 fondo: cuadrados mucho más tenues mientras hay tarjeta */
+body[data-cg] .hbg i{opacity:.12!important}
+body.rv .hbg i{opacity:.1!important}
+`;document.head.appendChild(st)}
+document.head.appendChild(Object.assign(document.createElement("style"),{textContent:`.catgh{margin:12px 0 2px;font-weight:900;font-size:.95rem;opacity:.9}#catsg .catgrid{margin-top:4px}`}));
+/*/PULIDO_A*/
+
+/*PUNTOS_B*/
+// ---- 11 dic: puntos más justos (P1, P2, P6, P7, P8) ----
+const GRPCAP=10;
+function betOpts(sc){sc=Math.max(0,Math.floor(sc||0));const m=Math.floor(sc/2);const o=[[0,"Nada"]];if(m<1)return o;
+  [10,25,50].forEach(pc=>{const v=Math.max(1,Math.floor(sc*pc/100));if(v<=m&&!o.some(x=>x[0]===v))o.push([v,`${pc} % · ${v}`])});return o}
+// tope de 10 puntos por prueba de grupo antes de los multiplicadores (la Lista contrarreloj daba hasta 12)
+{const s0=score;score=function(o){const r=s0.apply(this,arguments);try{const R=o&&o.R;if(R&&J7GK.some(k=>R[k])){const mult=(o.gran?3:1)*(o.sorp?2:1)*(o.rel?2:1)*(o.doble&&r.t>0&&r.br.some(b=>/Doble o nada ×2/.test(b[0]))?2:1);const cap=GRPCAP*mult;
+   if(r.t>cap){r.br.push(["Tope de "+GRPCAP+" puntos por prueba",cap-r.t]);r.t=cap}}}catch(e){}return r}}
+/*/PUNTOS_B*/
 </script>
 </body>
 </html>
