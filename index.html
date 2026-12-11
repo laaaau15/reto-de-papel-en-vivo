@@ -8875,6 +8875,15 @@ function betOpts(sc){sc=Math.max(0,Math.floor(sc||0));const m=Math.floor(sc/2);c
 {const s0=score;score=function(o){const r=s0.apply(this,arguments);try{const R=o&&o.R;if(R&&J7GK.some(k=>R[k])){const mult=(o.gran?3:1)*(o.sorp?2:1)*(o.rel?2:1)*(o.doble&&r.t>0&&r.br.some(b=>/Doble o nada ×2/.test(b[0]))?2:1);const cap=GRPCAP*mult;
    if(r.t>cap){r.br.push(["Tope de "+GRPCAP+" puntos por prueba",cap-r.t]);r.t=cap}}}catch(e){}return r}}
 /*/PUNTOS_B*/
+/*R2_B*/
+{const pk0=pickCards;pickCards=function(total,cats){const out=pk0.apply(this,arguments);try{
+  if(!Array.isArray(cats)||!out||out.length<2||!cats.includes("cancion"))return out;
+  const song=c=>c&&c.mec==="Adivina la canción"&&c.cat==="cancion";if(out.some(song))return out;
+  const have=new Set(out.map(c=>c.n));const used=new Set(store.get("rp3_usadas",[]));
+  let c=shuffle(TARJETAS.filter(x=>song(x)&&!have.has(x.n)&&poolOk(x,cats,H.dif)&&medAvail(x)));const fresh=c.filter(x=>!used.has(x.n));c=fresh.length?fresh:c;if(!c.length)return out;
+  const pos=[];for(let i=0;i<out.length-1;i++)if(!out[i]._grp&&!(out[i].R&&isGrp(out[i].R)))pos.push(i);if(!pos.length)return out;
+  out[rnd(pos)]=c[0];used.add(c[0].n);store.set("rp3_usadas",[...used])}catch(e){console.error(e)}return out}}
+/*/R2_B*/
 </script>
 </body>
 </html>
