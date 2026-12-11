@@ -8784,6 +8784,46 @@ function semUI(s){const R=s.card;const d=draft();if(!Array.isArray(d.rt))d.rt=[]
 .semr{display:grid;gap:4px;text-align:center;font-weight:700}
 `;document.head.appendChild(st)}
 /*/J7_JS*/
+/*F4_JS*/
+/* ===== 11 dic · F4: si el móvil que creó la partida entre móviles se cae, otro jugador la sigue desde su móvil =====
+   El creador publica cada 10 s una copia cifrada de la partida (/snap, con la clave de la sala). Si se desconecta,
+   los demás ven «Seguir la partida desde este móvil» (a los 15 s). Quien lo pulsa recarga la página, arranca la pantalla
+   escondida con esa copia (resumeHost) y publica /ep (número de relevo) para que el anterior, si vuelve, se aparte. */
+const F4_KEY="rp_f4take";
+{const o0=onE;onE=function(client,code,fn){return o0.call(this,client,code,function(t,x){
+  if(/\/snap$/.test(t)){try{f4Got(x)}catch(e){}return}
+  if(/\/ep$/.test(t)){try{f4Ep(x)}catch(e){}return}
+  return fn.apply(this,arguments)})}}
+{const p0=pubE;pubE=function(){if(!SALA&&H&&H.f4y)return Promise.resolve();return p0.apply(this,arguments)}}
+// ---- anfitrión (móvil que crea o que ha relevado) ----
+function f4Snap(){if(!H.mov||!H.solo||!H.c||!H.code||H.leaving||H.f4y)return;const h={};HKEYS.forEach(k=>{if(H[k]!==undefined)h[k]=H[k]});
+  let txt;try{txt=JSON.stringify({v:1,t:Date.now(),ep:H.ep||0,h})}catch(e){return}if(txt.length>700000)return;pubE(H.c,H.code,"/snap",txt,{retain:true,qos:1})}
+function f4HostInit(){if(H.f4i||!H.c)return;H.f4i=1;const sub=()=>{try{H.c.subscribe(base(H.code)+"/ep",{qos:1})}catch(e){}};sub();H.c.on("connect",sub);
+  clearInterval(H.f4t);H.f4t=setInterval(f4Snap,10000);setTimeout(f4Snap,1500)}
+{const sh0=startHost;startHost=async function(){const r=await sh0.apply(this,arguments);try{if(H.mov&&H.c)f4HostInit()}catch(e){}return r}}
+{const pb0=pub;pub=function(){const r=pb0.apply(this,arguments);try{if(H.f4i&&Date.now()-(H.f4l||0)>6000){H.f4l=Date.now();f4Snap()}}catch(e){}return r}}
+function f4Ep(x){if(!H.f4i||H.f4y||!x)return;let m;try{m=JSON.parse(x)}catch(e){return}if(!m||typeof m.ep!=="number")return;
+  const me=H.ep||0;if(m.ep>me||(m.ep===me&&m.pid&&m.pid!==H.ctl&&String(m.pid)>String(H.ctl||""))){
+    H.f4y=true;H.leaving=true;clearInterval(H.f4t);clearInterval(SOLO.t);const code=H.code;try{H.c.end(true)}catch(e){}
+    const u=new URL(location.href);u.search="";u.searchParams.set("sala",code);if(CUSTOM)u.searchParams.set("broker",CUSTOM);location.href=u.toString()}}
+{const se0=window.soloExit;window.soloExit=function(){if(H.mov&&H.c&&!H.f4y){H.f4y=true;clearInterval(H.f4t);try{H.c.publish(base(H.code)+"/snap","",{retain:true,qos:1})}catch(e){}}return se0.apply(this,arguments)}}
+// ---- móvil que releva ----
+async function f4Take(d){let snap;try{snap=JSON.parse(d.raw)}catch(e){return}const h=snap&&snap.h;if(!h||!h.code||!h.burl||!h.players)return;
+  SOLO.on=true;SOLO.mov=true;H.solo=true;H.mov=true;h.ctl=d.pid;h.ep=(snap.ep||0)+1;H.ep=h.ep;
+  await resumeHost({h});if(!H.c)return;
+  H.solo=true;H.mov=true;H.ep=h.ep;H.ctl=d.pid;
+  try{if(!AUD._soloW){AUD._soloW=1;const pl=AUD.play.bind(AUD);AUD.play=function(){const p=pl();if(p&&p.then)p.then(()=>soloAF(false),e=>{if(H.solo&&e&&e.name==="NotAllowedError")soloAF(true)});return p}}}catch(e){}
+  f4HostInit();pubE(H.c,H.code,"/ep",JSON.stringify({ep:h.ep,pid:d.pid}),{retain:true,qos:1});soloOpen();try{pub()}catch(e){}}
+{const l0=landing;landing=function(){const r=l0.apply(this,arguments);try{const d=store.get(F4_KEY,null);if(d){store.set(F4_KEY,null);if(Date.now()-d.t<5*60e3&&d.raw)f4Take(d)}}catch(e){console.error(e)}return r}}
+// ---- móvil de un jugador ----
+function f4Got(x){if(!x){J.snap=null;return}J.snap={raw:x,t:Date.now()}}
+setInterval(()=>{try{if(!SALA||MOV_PH||!J.c||!J.conn||!J.movOn)return;
+  if(J.f4c!==J.c){J.f4c=J.c;J.c.subscribe(base(J.code)+"/snap",{qos:1});J.c.subscribe(base(J.code)+"/ep",{qos:1})}
+  if(!J.off){J.f4off=0;return}if(!J.f4off)J.f4off=Date.now();
+  if(Date.now()-J.f4off<15000||!J.snap||document.getElementById("f4take"))return;const b=document.getElementById("cambiar");if(!b)return;
+  b.insertAdjacentHTML("beforebegin",`<button class="btn" id="f4take">▶ Seguir la partida desde este móvil</button><p class="muted" style="margin:6px 0 12px">Se guarda la puntuación; la partida sigue aquí y los demás vuelven a conectarse solos.</p>`);
+  document.getElementById("f4take").onclick=()=>{store.set(F4_KEY,{code:J.code,raw:J.snap.raw,pid:J.pid,t:Date.now()});const u=new URL(location.href);u.search="";if(CUSTOM)u.searchParams.set("broker",CUSTOM);location.href=u.toString()}}catch(e){}},2000);
+/*F4_JS_FIN*/
 /* ================= Arranque ================= */
 const SALA=(P.get("sala")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,5);
 if(typeof mqtt==="undefined"){app.innerHTML='<p class="err" style="padding:20px">No se ha podido cargar el juego. Recarga la página.</p>'}
