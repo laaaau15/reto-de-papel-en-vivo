@@ -6361,7 +6361,7 @@ const isGrp=R=>!!R&&R.cat===GRP.id&&!!(R.cif||R.pal||R.dib||R.lis||R.stop||R.col
 const pickCards0_grp=pickCards;
 pickCards=function(total,cats){H.grpN=0;H.grpOnly=false;if(!Array.isArray(cats)||!cats.includes(GRP.id))return pickCards0_grp.apply(this,arguments);
   const others=cats.filter(c=>c!==GRP.id);let nG=others.length?Math.max(1,Math.round(total/(others.length+1))):total;
-  if(others.length)nG=Math.min(Math.max(nG,Math.round(total*0.45)),Math.max(1,Math.ceil((total-2)/2)));const base=others.length&&total>nG?pickCards0_grp.call(this,total-nG,others):[];
+  if(others.length)nG=Math.max(1,Math.round(total*0.3));const base=others.length&&total>nG?pickCards0_grp.call(this,total-nG,others):[];
   /*R2_A*/if(!base.length)nG=total;H.grpOnly=!base.length;H.grpN=nG;
   const ty=grpTypes();const cnt=store.get("rp3_grpc",{});const ord=shuffle(ty.slice()).sort((a,b)=>(cnt[a]||0)-(cnt[b]||0));
   const marks=[];for(let k=0;k<nG;k++){const t=ord[k%ord.length];marks.push({_grp:t,n:-(k+1),mec:"",cat:GRP.id,tema:""});cnt[t]=(cnt[t]||0)+1}
