@@ -8872,6 +8872,13 @@ function betOpts(sc){sc=Math.max(0,Math.floor(sc||0));const m=Math.floor(sc/2);c
 {const s0=score;score=function(o){const r=s0.apply(this,arguments);try{const R=o&&o.R;if(R&&J7GK.some(k=>R[k])){const mult=(o.gran?3:1)*(o.sorp?2:1)*(o.rel?2:1)*(o.doble&&r.t>0&&r.br.some(b=>/Doble o nada ×2/.test(b[0]))?2:1);const cap=GRPCAP*mult;
    if(r.t>cap){r.br.push(["Tope de "+GRPCAP+" puntos por prueba",cap-r.t]);r.t=cap}}}catch(e){}return r}}
 /*/PUNTOS_B*/
+/*R2_E*/
+{const hm0=hostMsg;hostMsg=function(pid,m){const r=hm0.apply(this,arguments);try{const R=H.cards&&H.cards[H.ri]&&H.cards[H.ri].R;
+  if(R&&(R.wor||R.sop||R.sem)&&H.phase==="q"&&!H.paused&&m&&m.t==="ans"&&H.j7cut!==H.game+"|"+H.ri){
+    const act=H.order.filter(id=>H.players[id]&&!H.players[id].nm&&!H.players[id].off);const fin=act.filter(id=>H.done[id]!=null);
+    if(act.length>=2&&fin.length<act.length&&fin.length*2>=act.length){const el=(Date.now()-H.qStart)/1000;
+      if(H.qDur-el>31){H.j7cut=H.game+"|"+H.ri;H.j5d=H.qDur=Math.ceil(el+30);chyPush("⏱ ¡Quedan 30 segundos para los que faltan!");pub();renderHost()}}}}catch(e){console.error(e)}return r}}
+/*/R2_E*/
 /*R2_C*/
 {const mp0=medPh;medPh=function(s){const h=mp0.apply(this,arguments);try{const R=s&&s.card;if(R&&R.intro&&typeof h==="string")return h.replace("Sonando a trocitos","Sonando").replace("Suena a trocitos, como en la pantalla grande","Suena seguida, como en la pantalla grande")}catch(e){}return h}}
 /*/R2_C*/
