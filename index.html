@@ -8406,7 +8406,7 @@ SOLO.mov=false;
 // ---- portada: botón debajo de «Modo solitario» ----
 {const l0_mov=landing;landing=function(){const r=l0_mov.apply(this,arguments);try{const cr=document.getElementById("crear");const sb=document.getElementById("solob");
   if(cr&&sb&&!document.getElementById("movb")){const after=document.querySelector(".solost")||sb;
-    after.insertAdjacentHTML("afterend",`<button type="button" class="btn3d movb" id="movb"><span>📱 Partida entre móviles</span><small>2 o más móviles, juntos o a distancia, sin pantalla grande</small></button><p class="status muted solost">Tú creas la partida y también juegas. Los demás entran con el código desde su móvil. Sin equipos.</p>`);
+    after.insertAdjacentHTML("afterend",`<button type="button" class="btn3d movb" id="movb"><span>📱 Partida entre móviles</span><small>2 o más móviles, juntos o a distancia, sin pantalla grande</small></button><p class="status muted solost">Tú creas la partida y también juegas. Los demás entran con el código desde su móvil. Sin equipos ni pruebas de hablar o actuar.</p>`);
     sb.addEventListener("click",()=>{SOLO.mov=false},true);
     document.getElementById("movb").onclick=()=>{SOLO.on=true;SOLO.mov=true;SND.unlock();cr.click()}}}catch(e){}return r}}
 // ---- lado «pantalla» (escondida en el móvil que crea la partida) ----
@@ -8460,6 +8460,9 @@ function movLobby(s){const mine=s.ctl===J.pid;document.documentElement.classList
     ctlSend("next");b.disabled=true;setTimeout(()=>{if(b.isConnected)b.disabled=false},1500)}}
 // barra del mando en el móvil de quien crea
 {const cb0_mov=ctlBar;ctlBar=function(){const r=cb0_mov.apply(this,arguments);try{if(J.state&&J.state.mov){const k=document.querySelector("#ctlbar .ck");if(k){const s=J.state;k.textContent=s.phase==="q"?"📱 Tienes el mando · cuando acabéis, corrige":s.phase==="end"?"📱 Fin · vuelve a la sala para otra":"📱 Tienes el mando · pasa tú a la siguiente"}}}catch(e){}return r}}
+// 11 dic (Laura): entre móviles NO salen las pruebas de hablar o actuar (harían falta videollamadas): Mímica/tarareo, Impostor, En la misma onda, Palabras prohibidas
+const MOV_NOVOZ=["mim","imp","onda","proh"];
+{const gt0_mov=grpTypes;grpTypes=function(){const r=gt0_mov.apply(this,arguments);return H.mov?r.filter(t=>!MOV_NOVOZ.includes(t)):r}}
 /*MOV_JS_FIN*/
 /* ================= Arranque ================= */
 const SALA=(P.get("sala")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,5);
