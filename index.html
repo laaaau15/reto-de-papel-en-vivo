@@ -3641,7 +3641,7 @@ function hitsOf(R,S,a,ex){
   if(k==="pis"){const ok=a[0]===S.k[0]&&a[0]>=0;const h=ok?7-pisShown(ex&&ex.ms,ex?ex.dur:60):0;for(let i=0;i<n;i++)hits.push(i<h);return hits}
   for(let i=0;i<n;i++){
     if(k==="ord"){ // tanda 1: cuenta cada pareja seguida bien ordenada (la última fila repite la última pareja)
-      if(n<2){hits.push(a[0]===S.order[0]);continue}const tp=x=>Number.isInteger(x)?S.order.indexOf(x):-1;const j=i<n-1?i:i-1;const p1=tp(a[j]),p2=tp(a[j+1]);hits.push(p1>=0&&p2>=0&&p1<p2)}
+      if(n<2){hits.push(a[0]===S.order[0]);continue}/*R2_D*/const tp=x=>Number.isInteger(x)?S.order.indexOf(x):-1;const okp=(u,v)=>{const p1=tp(a[u]),p2=tp(a[v]);return p1>=0&&p2>=0&&p1<p2};hits.push(tp(a[i])===i||(tp(a[i])>=0&&(i===0||okp(i-1,i))&&(i===n-1||okp(i,i+1))))}
     else if(k==="num")hits.push(a[i]!==null&&a[i]!==""&&Number.isFinite(+a[i])&&Math.abs(+a[i]-S.v[i])<=S.tol[i]);
     else if(k==="txt")hits.push(!!norm(a[i])&&norm(a[i])===norm(S.w[i]));
     else hits.push(a[i]===S.k[i]&&S.k[i]>=0)}
@@ -4215,7 +4215,7 @@ function startQ(){clearTimeout(H.howT);H.paused=false;H.xtSaid=0;pauseUI();
 
 // ================= Fase 4: explicaciones, menú del presentador, pausa, +50 % de tiempo =================
 const HOWTO={
- "Ordenar":"Toca las opciones en orden, de la primera a la última. Puntúa cada pareja seguida que esté en buen orden. Si te equivocas, tócala otra vez y se quita.",
+ "Ordenar":"Toca las opciones en orden, de la primera a la última. Puntúa cada elemento que esté en su sitio o bien ordenado respecto a sus vecinos: si cambias dos de sitio, fallan esos dos. Si te equivocas, tócala otra vez y se quita.",
  "Clasificar":"Pon cada cosa en su grupo: en cada fila, toca el grupo al que pertenece.",
  "Relacionar":"Une cada cosa de la izquierda con su pareja: en cada fila, elige la pareja en el desplegable.",
  "Identificar":"Lee cada pista y elige en el desplegable a qué se refiere.",
