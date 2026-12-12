@@ -9253,6 +9253,24 @@ function grpSelUI(){const g=document.getElementById("catsg");if(!g||document.get
     paint();only()});
   paint()}
 {const l0=landing;landing=function(){const r=l0.apply(this,arguments);try{grpSelUI()}catch(e){console.error(e)}return r}}
+/* ================= 12 dic: fotos de perfil en «Partida entre móviles» =================
+   Las fotos viajan al creador (que las registra), pero los demás móviles no las conocían y veían el avatar por defecto.
+   El creador publica cada pocos segundos un mensaje retenido /fotos y los móviles lo registran. */
+const FOT={};
+{const o0=onE;onE=function(client,code,fn){return o0.call(this,client,code,function(t,x){
+  if(/\/fotos$/.test(t)){try{fotoGot(x)}catch(e){}return}
+  return fn.apply(this,arguments)})}}
+function fotoFix(s){if(s&&Array.isArray(s.players))s.players.forEach(p=>{if(FOT[p[0]]&&SVGAV['ph_'+p[0]])p[2]='s:ph_'+p[0]})}
+{const on=onState;onState=function(){try{if(SALA)fotoFix(J.state)}catch(e){}return on.apply(this,arguments)}}
+function fotoGot(x){if(!SALA||!x)return;let o;try{o=JSON.parse(x)}catch(e){return}if(!o||typeof o!=="object")return;let ch=0;
+  Object.keys(o).forEach(id=>{const d=o[id];if(typeof d==="string"&&PHRE.test(d)&&FOT[id]!==d){FOT[id]=d;phReg(id,d);ch=1}});
+  if(ch)fotoFix(J.state);
+  if(ch&&J.state&&["lobby","intro","how","reveal","end"].includes(J.state.phase)){J.view="";try{playerRender()}catch(e){}}}
+setInterval(()=>{try{
+  if(!SALA){if(H&&H.mov&&H.c&&H.code&&!H.leaving&&H.photos){const k=Object.keys(H.photos);if(k.length||H.fotoTxt){const txt=JSON.stringify(H.photos);if(txt!==H.fotoTxt){H.fotoTxt=txt;pubE(H.c,H.code,"/fotos",txt,{retain:true,qos:1})}}}return}
+  if(!J.c||!J.conn||!(J.state&&J.state.mov))return;
+  if(J.fotC!==J.c){J.fotC=J.c;J.c.subscribe(base(J.code)+"/fotos",{qos:1})}
+}catch(e){}},2500);
 /*/R3_JS*/
 /*F4_JS*/
 /* ===== 11 dic · F4: si el móvil que creó la partida entre móviles se cae, otro jugador la sigue desde su móvil =====
