@@ -9273,6 +9273,18 @@ setInterval(()=>{try{
 }catch(e){}},2500);
 /* 12 dic: en «Partida entre móviles» la barra del mando y el botón Enviar tapaban las respuestas → barra más baja y Enviar dentro de la página */
 {const st=document.createElement("style");st.textContent=`html.mov body.hasctl #ctlbar .ck{display:none}html.mov body.hasctl #ctlbar{padding:6px 8px;gap:4px;bottom:calc(6px + env(safe-area-inset-bottom,0px))}html.mov body.hasctl #ctlbar .cb button{min-height:42px;font-size:.95rem}html.mov body.hasctl .sendbar{position:static;padding:10px 0 6px}`;document.head.appendChild(st)}
+/* ================= 12 dic: las canciones suenan solas en los móviles invitados =================
+   Antes había que pulsar ▶ en cada canción. Ahora un reproductor propio se «desbloquea» con el primer toque del invitado y suena solo en cada tarjeta. */
+const PAUD=new Audio();PAUD.loop=true;PAUD.preload="auto";PAUD._u=0;PAUD._src="";
+document.addEventListener("pointerdown",function(){if(!SALA||PAUD._u)return;PAUD._u=1;try{PAUD.muted=true;PAUD.src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";const p=PAUD.play();p&&p.then(()=>{PAUD.pause();PAUD.muted=false;PAUD._src=""}).catch(()=>{PAUD.muted=false;PAUD._u=0})}catch(e){PAUD.muted=false;PAUD._u=0}},true);
+function phAutoSong(){try{if(!SALA)return;const a=document.getElementById("pau");if(!a||document.getElementById("pprgon")||a.dataset.auto)return;a.dataset.auto="1";const url=a.getAttribute("src");if(!url)return;
+  if(PAUD._src!==url){PAUD._src=url;PAUD.src=url;PAUD.muted=false;try{PAUD.currentTime=0}catch(e){}}
+  const p=PAUD.play();
+  const ok=()=>{a.pause();a.style.display="none";const m=a.parentElement;if(m&&!m.querySelector(".pauto")){m.insertAdjacentHTML("afterbegin",`<button type="button" class="btn pauto">🔊 Sonando · toca para pausar</button>`);const b=m.querySelector(".pauto");b.onclick=e=>{e.stopPropagation();if(PAUD.paused){PAUD.play().catch(()=>{});b.textContent="🔊 Sonando · toca para pausar"}else{PAUD.pause();b.textContent="▶ Pausada · toca para oírla"}}}};
+  if(p&&p.then)p.then(ok).catch(()=>{PAUD._src="";a.dataset.auto="";a.play&&a.play().catch(()=>{})});else ok()}catch(e){}}
+{const rc=renderChallenge;renderChallenge=function(s){const r=rc.apply(this,arguments);try{if(SALA)setTimeout(phAutoSong,60)}catch(e){}return r}}
+// al salir de la canción, se para
+{const on=onState;onState=function(){try{if(SALA){const s=J.state;if(!s||s.phase!=="q"||!s.card||!(s.med&&s.med.k==="song")){if(!PAUD.paused)PAUD.pause();PAUD._src=""}}}catch(e){}return on.apply(this,arguments)}}
 /*/R3_JS*/
 /*F4_JS*/
 /* ===== 11 dic · F4: si el móvil que creó la partida entre móviles se cae, otro jugador la sigue desde su móvil =====
