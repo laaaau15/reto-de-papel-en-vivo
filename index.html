@@ -9271,6 +9271,8 @@ setInterval(()=>{try{
   if(!J.c||!J.conn||!(J.state&&J.state.mov))return;
   if(J.fotC!==J.c){J.fotC=J.c;J.c.subscribe(base(J.code)+"/fotos",{qos:1})}
 }catch(e){}},2500);
+/* 12 dic: en «Partida entre móviles» la barra del mando y el botón Enviar tapaban las respuestas → barra más baja y Enviar dentro de la página */
+{const st=document.createElement("style");st.textContent=`html.mov body.hasctl #ctlbar .ck{display:none}html.mov body.hasctl #ctlbar{padding:6px 8px;gap:4px;bottom:calc(6px + env(safe-area-inset-bottom,0px))}html.mov body.hasctl #ctlbar .cb button{min-height:42px;font-size:.95rem}html.mov body.hasctl .sendbar{position:static;padding:10px 0 6px}`;document.head.appendChild(st)}
 /*/R3_JS*/
 /*F4_JS*/
 /* ===== 11 dic · F4: si el móvil que creó la partida entre móviles se cae, otro jugador la sigue desde su móvil =====
