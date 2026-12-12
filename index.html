@@ -4715,7 +4715,7 @@ function endBind(){
 
 /* ================= Jugador (móvil) ================= */
 const J={};
-const GAMEV=20; // tanda 3: súbelo cuando cambie lo que se envían la pantalla y los móviles
+const GAMEV=21; // tanda 3: súbelo cuando cambie lo que se envían la pantalla y los móviles
 function rxBar(){return `<div class="rxbar"><p>📣 Reacciona en la pantalla grande:</p>${REACS.map(([e,t],i)=>`<button type="button" class="rxb" data-rx="${i}" aria-label="${t}">${e}<small>${t}</small></button>`).join("")}</div>`}
 document.addEventListener("click",e=>{const b=e.target.closest(".rxb");if(!b||!J.c)return;const now=Date.now();if(now-(J.lastRx||0)<700)return;J.lastRx=now;
   try{pubE(J.c,J.code,"/j/"+J.pid,JSON.stringify({t:"rx",e:+b.dataset.rx,tok:J.tok}),{qos:0})}catch(x){}b.classList.add("hit");setTimeout(()=>b.classList.remove("hit"),250);vib(15)});
@@ -6356,7 +6356,7 @@ function grpAvail(cats,dif){if(!Array.isArray(cats)||!cats.includes(GRP.id))retu
   return 900+PAL.COMUN.filter(w=>w.length>=7&&w.length<=9).length+dw.size}
 function grpMake(t){const x=t==="cif"?cifCard():t==="pal"?palCard():dibCard();x.R.cat=GRP.id;
   const used=new Set((H.cards||[]).map(c=>c&&c.R&&c.R.n));while(used.has(x.R.n))x.R.n++;return x}
-const isGrp=R=>!!R&&R.cat===GRP.id&&!!(R.cif||R.pal||R.dib||R.lis||R.stop||R.col||R.imp||R.onda||R.esc||R.pat||R.puz||R.wor||R.sop||R.sem);
+const isGrp=R=>!!R&&R.cat===GRP.id&&!!(R.cif||R.pal||R.dib||R.lis||R.stop||R.col||R.imp||R.onda||R.esc||R.pat||R.puz||R.wor||R.sop||R.sem||R.top);
 // elegir tarjetas: la categoría pone «huecos» que luego se convierten en pruebas
 const pickCards0_grp=pickCards;
 pickCards=function(total,cats){H.grpN=0;H.grpOnly=false;if(!Array.isArray(cats)||!cats.includes(GRP.id))return pickCards0_grp.apply(this,arguments);
@@ -7146,8 +7146,8 @@ const J5={IMP_DUR:150,OND_DUR:60,ESC_W:50,ESC_V:60,PAT_DUR:60,PAT_MIN:20,PAT_MAX
  [ESCV,"opt","Letras","✍️","¿Quién ha escrito cada una?","Vota quién ha escrito cada respuesta."],
  [PATM,"txt","Letras","💣","Que no te explote","Sale una lista (por ejemplo, «Frutas») y una bomba. Quien la tiene escribe en su móvil algo de la lista que no haya salido y la bomba pasa a otra persona. Explota entre los 20 y los 45 segundos, sin avisar: a quien la tenga, −3 puntos; los demás, +2."]
 ].forEach(([m,k,c,e,d,h])=>{KIND[m]=k;MK[m]=c;EICON[m]=e;ICON[m]=`<span class="eic" aria-hidden="true">${e}</span>`;MECDESC[m]=d;HOWTO[m]=h});
-const j5Mine=R=>!!R&&!!(R.imp||R.onda||R.esc||R.pat||R.caj||R.puz||R.wor||R.sop||R.sem);
-const j5Type=R=>!R?"":R.mim?"mim":R.imp?"imp":R.onda?"onda":R.caj?"caj":R.cah?"cah":R.fun?"deb":R.esc?"esc":R.pat?"pat":R.puz?"puz":R.wor?"wor":R.sop?"sop":R.sem?"sem":"";
+const j5Mine=R=>!!R&&!!(R.imp||R.onda||R.esc||R.pat||R.caj||R.puz||R.wor||R.sop||R.sem||R.top);
+const j5Type=R=>!R?"":R.mim?"mim":R.imp?"imp":R.onda?"onda":R.caj?"caj":R.cah?"cah":R.fun?"deb":R.esc?"esc":R.pat?"pat":R.puz?"puz":R.wor?"wor":R.sop?"sop":R.sem?"sem":R.top?"top":"";
 const j5ph=()=>(H.order||[]).filter(id=>H.players[id]&&!H.players[id].nm&&alive(id));
 const j5n=()=>980000+Math.floor(Math.random()*9999);
 const j5css=document.createElement("style");j5css.textContent=`
@@ -7242,7 +7242,7 @@ function patTick(){const c=H.cards&&H.cards[H.ri];if(!c||!c.R.pat||H.phase!=="q"
 // tiempo de cada prueba
 const pub0_j5=pub;
 pub=function(){if(H.phase==="q"&&H.cards&&H.cards[H.ri]&&H.ri!==H.pen){const R=H.cards[H.ri].R;if(j5Mine(R)){const k=H.ri+"|"+H.game+"|"+(R.st||"");
-    if(H.j5k!==k){H.j5k=k;H.j5d=R.imp?J5.IMP_DUR:R.onda?J5.OND_DUR:R.esc?(R.st==="v"?J5.ESC_V:J5.ESC_W):R.caj?150:R.puz?(R.dur||120):(R.wor||R.sop||R.sem)?(R.dur||120):J5.PAT_DUR}H.qDur=H.j5d}}
+    if(H.j5k!==k){H.j5k=k;H.j5d=R.imp?J5.IMP_DUR:R.onda?J5.OND_DUR:R.esc?(R.st==="v"?J5.ESC_V:J5.ESC_W):R.caj?150:R.puz?(R.dur||120):(R.wor||R.sop||R.sem||R.top)?(R.dur||120):J5.PAT_DUR}H.qDur=H.j5d}}
   return pub0_j5.apply(this,arguments)};
 ["j5k","j5d","patLoser","patFuse","patI","patN"].forEach(k=>{if(!HKEYS.includes(k))HKEYS.push(k)});
 // partida retomada a medias con la bomba en marcha
@@ -7713,8 +7713,8 @@ function perfOpen(){
 /*LOGROS2_JS*/
 // ---- 10 dic: muchos más logros (fáciles, medios y muy difíciles) ----
 // El presentador cuenta, por cada jugador, lo que pasa en cada tarjeta y lo manda al terminar (campo lx); cada móvil lo suma en su perfil.
-const J7GK=["cif","pal","dib","lis","stop","col","proh","puz","imp","onda","mim","pat","quien","puls","wor","sop","sem"];
-const J7GN={cif:"Cifras",pal:"Letras",dib:"Dibujo",lis:"Lista contrarreloj",stop:"¡Stop!",col:"Mente colmena",proh:"Palabras prohibidas",puz:"El puzle",imp:"El impostor",onda:"En la misma onda",mim:"Mímica y tarareo",pat:"Patata caliente",quien:"¿Quién lo ha escrito?",puls:"El pulsador",wor:"La palabra secreta",sop:"Sopa de letras",sem:"El semáforo"};
+const J7GK=["cif","pal","dib","lis","stop","col","proh","puz","imp","onda","mim","pat","quien","puls","wor","sop","sem","top"];
+const J7GN={cif:"Cifras",pal:"Letras",dib:"Dibujo",lis:"Lista contrarreloj",stop:"¡Stop!",col:"Mente colmena",proh:"Palabras prohibidas",puz:"El puzle",imp:"El impostor",onda:"En la misma onda",mim:"Mímica y tarareo",pat:"Patata caliente",quien:"¿Quién lo ha escrito?",puls:"El pulsador",wor:"La palabra secreta",sop:"Sopa de letras",sem:"El semáforo",top:"Top 5"};
 function j7col(){
   if(!H||H.phase!=="reveal"||!H.cards||!H.order)return;const k=H.game+"|"+H.ri;if(H.j7k===k)return;
   const ci=H.cards[H.ri];if(!ci||!ci.R||!H.res||H.ri===H.pen)return;H.j7k=k;
@@ -7795,7 +7795,7 @@ function perfAdd2(P,m){
  [[1,"🧩","A por la prueba",1],[10,"🎪","Aficionado a las pruebas",2],[50,"🎠","Animal de grupo",3],[200,"🎡","Alma de la fiesta",4]].forEach(([k,ic,nm,t])=>A("gp"+k,ic,nm,"Juega "+k+(k===1?" prueba de grupo":" pruebas de grupo"),P=>g(P,"gp")>=k,5,t));
  [[1,"🥳","Ganador de prueba",2],[10,"🎖️","Campeón de pruebas",3],[50,"🏆","Rey de las pruebas",4]].forEach(([k,ic,nm,t])=>A("gw"+k,ic,nm,"Gana "+k+(k===1?" prueba de grupo":" pruebas de grupo"),P=>g(P,"gw")>=k,5,t));
  [[3,"🎨","Un poco de todo",2],[6,"🌈","Muy completo",3],[10,"🧬","Todoterreno de las pruebas",4],[14,"🪄","Las has jugado todas",4]].forEach(([k,ic,nm,t])=>A("gk"+k,ic,nm,"Juega "+k+" pruebas de grupo distintas",P=>Object.keys(o(P,"gk")).length>=k,5,t));
- const GI={cif:"🔢",pal:"🔤",dib:"🖌️",lis:"⏱️",stop:"✋",col:"🐝",proh:"🚫",puz:"🧩",imp:"🕵️",onda:"📡",mim:"🎭",pat:"🥔",quien:"✍️",puls:"🔔",wor:"🔠",sop:"🔎",sem:"🚦"};
+ const GI={cif:"🔢",pal:"🔤",dib:"🖌️",lis:"⏱️",stop:"✋",col:"🐝",proh:"🚫",puz:"🧩",imp:"🕵️",onda:"📡",mim:"🎭",pat:"🥔",quien:"✍️",puls:"🔔",wor:"🔠",sop:"🔎",sem:"🚦",top:"🏆"};
  J7GK.forEach(k=>A("gj_"+k,GI[k],J7GN[k]+": aficionado","Juega "+J7GN[k]+" 5 veces",P=>(o(P,"gk")[k]||0)>=5,5,2));
  J7GK.forEach(k=>A("gm_"+k,GI[k],J7GN[k]+": maestro","Juega "+J7GN[k]+" 25 veces",P=>(o(P,"gk")[k]||0)>=25,5,4));
  // 6 modos de juego
@@ -8781,6 +8781,312 @@ function semUI(s){const R=s.card;const d=draft();if(!Array.isArray(d.rt))d.rt=[]
 .semr{display:grid;gap:4px;text-align:center;font-weight:700}
 `;document.head.appendChild(st)}
 /*/J7_JS*/
+/*R3_JS*/
+// Top 5: cada tema tiene exactamente 5 respuestas. «a/b» = formas distintas de escribir lo mismo. o:1 = ranking (sale en orden del 1 al 5)
+const TOP_B=[
+// ---- Geografía y viajes
+{t:"Los 5 países más poblados del mundo",c:"🌍 Geografía",o:1,a:["India","China","Estados Unidos/EEUU/EE UU/USA/EUA","Indonesia","Pakistán"]},
+{t:"Los 5 países más grandes del mundo",c:"🌍 Geografía",o:0,a:["Rusia","Canadá","Estados Unidos/EEUU/EE UU/USA","China","Brasil"]},
+{t:"Las 5 ciudades más pobladas de España",c:"🌍 Geografía",o:1,a:["Madrid","Barcelona","Valencia","Sevilla","Zaragoza"]},
+{t:"Los 5 ríos más largos de España",c:"🌍 Geografía",o:1,a:["Tajo","Ebro","Duero","Guadiana","Guadalquivir"]},
+{t:"Las 5 montañas más altas del mundo",c:"🌍 Geografía",o:1,a:["Everest","K2","Kangchenjunga/Kanchenjunga/Kangchendzonga","Lhotse","Makalu"]},
+{t:"Los 5 ríos más largos del mundo",c:"🌍 Geografía",o:0,a:["Nilo","Amazonas","Yangtsé/Yangtse/Río Azul/Chang Jiang","Misisipi/Mississippi/Misisipi-Misuri/Misuri","Yeniséi/Yenisei"]},
+{t:"Los 5 países más visitados del mundo",c:"✈️ Viajes",o:0,a:["Francia","España","Estados Unidos/EEUU/USA","Italia","Turquía"]},
+{t:"Las 5 islas Canarias más grandes",c:"🌍 Geografía",o:1,a:["Tenerife","Fuerteventura","Gran Canaria","Lanzarote","La Palma"]},
+{t:"Las 5 comunidades autónomas más pobladas",c:"🌍 Geografía",o:1,a:["Andalucía","Cataluña/Catalunya","Madrid/Comunidad de Madrid","Comunidad Valenciana/Valencia","Galicia"]},
+{t:"Los 5 países con frontera terrestre con España",c:"🌍 Geografía",o:0,a:["Francia","Portugal","Andorra","Marruecos","Reino Unido/Gibraltar/Inglaterra"]},
+{t:"Los 5 océanos, del más grande al más pequeño",c:"🌍 Geografía",o:1,a:["Pacífico","Atlántico","Índico","Antártico/Austral/Glacial Antártico","Ártico/Glacial Ártico"]},
+{t:"Los 5 países más pequeños del mundo",c:"🌍 Geografía",o:1,a:["Vaticano/Ciudad del Vaticano","Mónaco","Nauru","Tuvalu","San Marino"]},
+{t:"Los 5 Grandes Lagos de América del Norte",c:"🌍 Geografía",o:0,a:["Superior","Míchigan/Michigan","Hurón/Huron","Erie","Ontario"]},
+{t:"Los 5 países nórdicos",c:"🌍 Geografía",o:0,a:["Noruega","Suecia","Dinamarca","Finlandia","Islandia"]},
+{t:"Los 5 países de habla hispana más poblados",c:"🌍 Geografía",o:1,a:["México/Mejico","Colombia","España","Argentina","Perú"]},
+{t:"Las 5 provincias más pobladas de España",c:"🌍 Geografía",o:0,a:["Madrid","Barcelona","Valencia","Alicante","Sevilla"]},
+{t:"Los 5 picos más altos de España",c:"🌍 Geografía",o:1,a:["Teide/El Teide","Mulhacén","Aneto","Veleta","Posets"]},
+{t:"Los 5 países más grandes de Sudamérica",c:"🌍 Geografía",o:1,a:["Brasil","Argentina","Perú","Colombia","Bolivia"]},
+{t:"Los 5 países más grandes de África",c:"🌍 Geografía",o:1,a:["Argelia","República Democrática del Congo/RD Congo/Congo","Sudán","Libia","Chad"]},
+{t:"Los 5 estados más poblados de Estados Unidos",c:"🌍 Geografía",o:1,a:["California","Texas","Florida","Nueva York/New York","Pensilvania/Pennsylvania"]},
+{t:"Los 5 miembros permanentes del Consejo de Seguridad de la ONU",c:"🏛️ Historia",o:0,a:["Estados Unidos/EEUU/USA","Rusia","China","Francia","Reino Unido/Inglaterra/UK"]},
+{t:"Los 5 países de los BRICS originales",c:"🌍 Geografía",o:0,a:["Brasil","Rusia","India","China","Sudáfrica"]},
+{t:"Los 5 continentes de los anillos olímpicos",c:"🌍 Geografía",o:0,a:["Europa","Asia","África","América","Oceanía"]},
+{t:"Los 5 colores de los anillos olímpicos",c:"🏅 Deportes",o:0,a:["Azul","Amarillo","Negro","Verde","Rojo"]},
+// ---- Cine, series, Disney y sagas
+{t:"Las 5 emociones de «Del revés» (la primera)",c:"🏰 Disney",o:0,a:["Alegría","Tristeza","Ira/Furia","Asco/Desagrado","Miedo"]},
+{t:"Los 5 primeros clásicos de Disney",c:"🏰 Disney",o:1,a:["Blancanieves/Blancanieves y los siete enanitos","Pinocho","Fantasía","Dumbo","Bambi"]},
+{t:"Las 5 princesas Disney más antiguas",c:"🏰 Disney",o:1,a:["Blancanieves","Cenicienta","Aurora/La bella durmiente","Ariel/La sirenita","Bella/La bella y la bestia"]},
+{t:"Las 5 películas más taquilleras de Pixar",c:"🏰 Disney",o:1,a:["Del revés 2/Inside Out 2","Los increíbles 2/Increíbles 2","Toy Story 4","Toy Story 3","Buscando a Dory"]},
+{t:"Los 5 miembros de la familia Simpson",c:"📺 Series",o:0,a:["Homer","Marge","Bart","Lisa","Maggie"]},
+{t:"Los 5 protagonistas de Scooby-Doo",c:"📺 Series",o:0,a:["Scooby/Scooby-Doo/Scooby Doo","Shaggy","Fred","Daphne","Vilma/Velma"]},
+{t:"Las 4 Tortugas Ninja y su maestro",c:"📺 Series",o:0,a:["Leonardo/Leo","Donatello/Donnie","Raphael/Rafael/Rafa","Michelangelo/Miguel Ángel/Mikey","Splinter/Maestro Splinter"]},
+{t:"Los 5 colores de los Power Rangers originales",c:"📺 Series",o:0,a:["Rojo","Azul","Amarillo","Rosa","Negro"]},
+{t:"Los 5 protagonistas de «The Big Bang Theory» (al principio)",c:"📺 Series",o:0,a:["Sheldon","Leonard","Penny","Howard","Raj/Rajesh"]},
+{t:"Los 5 amigos de «Cómo conocí a vuestra madre»",c:"📺 Series",o:0,a:["Ted","Marshall","Lily","Robin","Barney"]},
+{t:"Las 5 chicas de «Pequeñas mentirosas»",c:"📺 Series",o:0,a:["Aria","Spencer","Hanna","Emily","Alison/Ali"]},
+{t:"Los 5 hijos legítimos de Ned Stark",c:"⚡ Sagas",o:0,a:["Robb","Sansa","Arya","Bran/Brandon","Rickon"]},
+{t:"Los 5 protagonistas de «Gossip Girl»",c:"📺 Series",o:0,a:["Serena","Blair","Dan","Nate","Chuck"]},
+{t:"Los 5 de «Los Cinco» de Enid Blyton",c:"🐉 Cuentos",o:0,a:["Julián/Julian","Dick","Ana/Anne","Jorge/George","Tim/Timmy"]},
+{t:"Los 5 primeros libros de Harry Potter",c:"⚡ Sagas",o:1,a:["La piedra filosofal/Piedra filosofal","La cámara secreta/Cámara secreta","El prisionero de Azkaban/Prisionero de Azkaban/Azkaban","El cáliz de fuego/Cáliz de fuego","La Orden del Fénix/Orden del Fénix"]},
+{t:"Las 5 películas de Indiana Jones",c:"🎬 Cine",o:1,a:["En busca del arca perdida/El arca perdida/Arca perdida","El templo maldito/Templo maldito","La última cruzada/Última cruzada","El reino de la calavera de cristal/La calavera de cristal","El dial del destino/Dial del destino"]},
+{t:"Las 5 películas de «Piratas del Caribe»",c:"🎬 Cine",o:1,a:["La maldición de la Perla Negra/La Perla Negra","El cofre del hombre muerto/Cofre del hombre muerto","En el fin del mundo/Fin del mundo","En mareas misteriosas/Mareas misteriosas","La venganza de Salazar/Venganza de Salazar"]},
+{t:"Las 5 películas de «Crepúsculo»",c:"🎬 Cine",o:1,a:["Crepúsculo","Luna nueva","Eclipse","Amanecer parte 1/Amanecer 1/Amanecer","Amanecer parte 2/Amanecer 2"]},
+{t:"Los 5 libros de «Los juegos del hambre»",c:"⚡ Sagas",o:1,a:["Los juegos del hambre","En llamas","Sinsajo","Balada de pájaros cantores y serpientes/Balada de pájaros cantores","Amanecer en la cosecha"]},
+{t:"Las 5 primeras películas de Marvel (UCM)",c:"🎬 Cine",o:1,a:["Iron Man","El increíble Hulk/Hulk","Iron Man 2","Thor","Capitán América: El primer vengador/Capitán América/El primer vengador"]},
+{t:"Los 5 libros publicados de «Canción de hielo y fuego»",c:"⚡ Sagas",o:1,a:["Juego de tronos","Choque de reyes","Tormenta de espadas","Festín de cuervos","Danza de dragones"]},
+{t:"Las 5 películas de Bourne",c:"🎬 Cine",o:1,a:["El caso Bourne/La identidad de Bourne/Identidad","El mito de Bourne/Mito","El ultimátum de Bourne/Ultimátum","El legado de Bourne/Legado","Jason Bourne"]},
+{t:"Los 5 de la familia de Shin-chan",c:"🍥 Anime",o:0,a:["Shin-chan/Shinchan/Shin Chan","Misae","Hiroshi","Himawari","Nevado/Shiro"]},
+{t:"Los 5 protagonistas de Doraemon",c:"🍥 Anime",o:0,a:["Doraemon","Nobita","Shizuka","Gigante/Giant","Suneo"]},
+{t:"Los 5 Jóvenes Titanes",c:"📺 Series",o:0,a:["Robin","Starfire","Cyborg","Raven","Chico Bestia/Beast Boy"]},
+{t:"La familia Parr de «Los increíbles»",c:"🏰 Disney",o:0,a:["Mr. Increíble/Bob/Señor Increíble","Elastigirl/Helen","Violeta","Dash","Jack-Jack/Jack Jack"]},
+{t:"Los 5 caballeros de bronce de «Los caballeros del Zodiaco»",c:"🍥 Anime",o:0,a:["Seiya/Pegaso","Shiryu/Dragón","Hyoga/Cisne","Shun/Andrómeda","Ikki/Fénix"]},
+{t:"Los 5 Kages de «Naruto»",c:"🍥 Anime",o:0,a:["Hokage","Kazekage","Mizukage","Raikage","Tsuchikage"]},
+{t:"Las 5 guerreras de «Sailor Moon» del principio",c:"🍥 Anime",o:0,a:["Sailor Moon/Usagi/Serena","Sailor Mercury/Mercurio/Ami","Sailor Mars/Marte/Rei","Sailor Jupiter/Júpiter/Makoto","Sailor Venus/Venus/Minako"]},
+{t:"Los 5 primeros Pokémon de la Pokédex",c:"🎮 Videojuegos",o:1,a:["Bulbasaur","Ivysaur","Venusaur","Charmander","Charmeleon"]},
+{t:"Las 5 consolas más vendidas de la historia",c:"🎮 Videojuegos",o:0,a:["PlayStation 2/PS2/Play 2","Nintendo DS/DS","Nintendo Switch/Switch","Game Boy/Gameboy","PlayStation 4/PS4/Play 4"]},
+// ---- Música y famosos
+{t:"Las 5 Spice Girls",c:"🎵 Música",o:0,a:["Baby/Emma/Emma Bunton","Sporty/Mel C/Melanie C","Scary/Mel B/Melanie B","Ginger/Geri/Geri Halliwell","Posh/Victoria/Victoria Beckham"]},
+{t:"Los 5 de One Direction",c:"🎵 Música",o:0,a:["Harry/Harry Styles/Styles","Niall/Niall Horan/Horan","Liam/Liam Payne/Payne","Louis/Louis Tomlinson/Tomlinson","Zayn/Zayn Malik/Malik"]},
+{t:"Los 5 Backstreet Boys",c:"🎵 Música",o:0,a:["Nick/Nick Carter","Brian/Brian Littrell","AJ/A.J./AJ McLean","Howie/Howie Dorough","Kevin/Kevin Richardson"]},
+{t:"Los hermanos de los Jackson 5",c:"🎵 Música",o:0,a:["Michael","Jermaine","Tito","Jackie","Marlon"]},
+{t:"Las 5 de Fifth Harmony",c:"🎵 Música",o:0,a:["Camila/Camila Cabello","Lauren/Lauren Jauregui","Normani","Ally/Ally Brooke","Dinah/Dinah Jane"]},
+{t:"Los 5 primeros finalistas de Operación Triunfo 1",c:"📡 Tele",o:0,a:["Rosa/Rosa López","Bisbal/David Bisbal","Bustamante/David Bustamante","Chenoa","Manu Tenorio/Manu"]},
+{t:"Los 5 primeros discos de Taylor Swift",c:"🎵 Música",o:1,a:["Taylor Swift","Fearless","Speak Now","Red","1989"]},
+{t:"Los 5 primeros ganadores de Operación Triunfo",c:"📡 Tele",o:1,a:["Rosa/Rosa López","Ainhoa/Ainhoa Cantalapiedra","Sergio Rivero/Sergio","Lorena/Lorena Gómez","Virginia/Virginia Maestro"]},
+{t:"Los 5 de BIGBANG",c:"💜 K-pop",o:0,a:["G-Dragon/GD","T.O.P/TOP","Taeyang","Daesung","Seungri"]},
+{t:"Las 5 de Red Velvet",c:"💜 K-pop",o:0,a:["Irene","Seulgi","Wendy","Joy","Yeri"]},
+{t:"Las 5 de NewJeans",c:"💜 K-pop",o:0,a:["Minji","Hanni","Danielle","Haerin","Hyein"]},
+{t:"Las 5 de LE SSERAFIM",c:"💜 K-pop",o:0,a:["Chaewon","Sakura","Yunjin","Kazuha","Eunchae"]},
+{t:"Las 5 de ITZY",c:"💜 K-pop",o:0,a:["Yeji","Lia","Ryujin","Chaeryeong","Yuna"]},
+{t:"Las 5 hermanas Kardashian-Jenner",c:"💅 Cotilleos",o:0,a:["Kourtney","Kim","Khloé/Khloe","Kendall","Kylie"]},
+{t:"Los 5 hijos de Isabel Preysler",c:"💅 Cotilleos",o:0,a:["Chábeli/Chabeli","Julio José","Enrique/Enrique Iglesias","Tamara/Tamara Falcó","Ana/Ana Boyer"]},
+{t:"Los 5 hijos de Cristiano Ronaldo",c:"💅 Cotilleos",o:0,a:["Cristiano Jr./Cristiano/Cristianinho","Eva","Mateo","Alana/Alana Martina","Bella/Bella Esmeralda"]},
+{t:"Los 5 hermanos Marx",c:"🎬 Cine",o:0,a:["Groucho","Chico","Harpo","Zeppo","Gummo"]},
+// ---- Fútbol y deportes
+{t:"Los 5 clubes con más Champions",c:"⚽ Fútbol",o:1,a:["Real Madrid/Madrid","Milan/AC Milan","Bayern/Bayern de Múnich/Bayern Munich","Liverpool","Barcelona/Barça/Barsa"]},
+{t:"Los 5 máximos goleadores de la historia de la Liga",c:"⚽ Fútbol",o:1,a:["Messi/Leo Messi","Cristiano/Cristiano Ronaldo/CR7","Zarra/Telmo Zarra","Hugo Sánchez","Raúl/Raúl González"]},
+{t:"Los 5 equipos con más Ligas españolas",c:"⚽ Fútbol",o:1,a:["Real Madrid/Madrid","Barcelona/Barça/Barsa","Atlético de Madrid/Atlético/Atleti","Athletic/Athletic Club/Athletic de Bilbao/Bilbao","Valencia"]},
+{t:"Los 5 equipos con más Copas del Rey",c:"⚽ Fútbol",o:1,a:["Barcelona/Barça/Barsa","Athletic/Athletic Club/Athletic de Bilbao/Bilbao","Real Madrid/Madrid","Atlético de Madrid/Atlético/Atleti","Valencia"]},
+{t:"Las 5 grandes ligas de fútbol de Europa",c:"⚽ Fútbol",o:0,a:["LaLiga/La Liga/Liga española","Premier League/Premier/Liga inglesa","Serie A/Liga italiana/Calcio","Bundesliga/Liga alemana","Ligue 1/Liga francesa"]},
+{t:"Los 5 futbolistas con más partidos con España",c:"⚽ Fútbol",o:1,a:["Sergio Ramos/Ramos","Casillas/Iker Casillas/Iker","Busquets/Sergio Busquets","Xavi/Xavi Hernández","Iniesta/Andrés Iniesta"]},
+{t:"Los 5 máximos goleadores de la selección española",c:"⚽ Fútbol",o:0,a:["David Villa/Villa","Raúl/Raúl González","Fernando Torres/Torres","Morata/Álvaro Morata","David Silva/Silva"]},
+{t:"Los 5 clubes con más ligas inglesas",c:"⚽ Fútbol",o:0,a:["Manchester United/United/Man United","Liverpool","Arsenal","Manchester City/City","Everton"]},
+{t:"Las 5 primeras sedes de los Mundiales de fútbol",c:"⚽ Fútbol",o:1,a:["Uruguay","Italia","Francia","Brasil","Suiza"]},
+{t:"Los 5 tenistas con más Grand Slams",c:"🏅 Deportes",o:1,a:["Djokovic/Novak Djokovic/Nole","Nadal/Rafa Nadal/Rafael Nadal","Federer/Roger Federer","Sampras/Pete Sampras","Emerson/Roy Emerson"]},
+{t:"Los 5 equipos con más anillos de la NBA",c:"🏅 Deportes",o:0,a:["Celtics/Boston Celtics/Boston","Lakers/Los Angeles Lakers","Warriors/Golden State/Golden State Warriors","Bulls/Chicago Bulls/Chicago","Spurs/San Antonio Spurs/San Antonio"]},
+{t:"Las 5 piezas del ajedrez que no son el peón",c:"🎲 Juegos",o:0,a:["Rey","Dama/Reina","Torre","Alfil","Caballo"]},
+// ---- Ciencia, historia y cultura
+{t:"Los 5 sentidos",c:"🔬 Ciencia",o:0,a:["Vista","Oído","Olfato","Gusto","Tacto"]},
+{t:"Los 5 dedos de la mano",c:"🔬 Ciencia",o:0,a:["Pulgar/Gordo","Índice","Corazón/Medio/Cordial","Anular","Meñique/Pequeño/Chico"]},
+{t:"Los 5 sabores básicos",c:"🍲 Comida",o:0,a:["Dulce","Salado","Ácido/Agrio","Amargo","Umami"]},
+{t:"Los 5 primeros elementos de la tabla periódica",c:"🔬 Ciencia",o:1,a:["Hidrógeno","Helio","Litio","Berilio","Boro"]},
+{t:"Los 5 planetas más cercanos al Sol",c:"🚀 Espacio",o:1,a:["Mercurio","Venus","Tierra","Marte","Júpiter"]},
+{t:"Los 5 planetas más grandes",c:"🚀 Espacio",o:1,a:["Júpiter","Saturno","Urano","Neptuno","Tierra"]},
+{t:"Los 5 primeros números primos",c:"🧮 Mates",o:1,a:["2/Dos","3/Tres","5/Cinco","7/Siete","11/Once"]},
+{t:"Las 5 primeras letras del alfabeto griego",c:"🔤 Palabras",o:1,a:["Alfa","Beta","Gamma","Delta","Épsilon/Epsilon"]},
+{t:"Los 5 primeros signos del zodiaco",c:"🎲 Variado",o:1,a:["Aries","Tauro","Géminis","Cáncer","Leo"]},
+{t:"Los 5 primeros presidentes de la democracia española",c:"🇪🇸 España",o:1,a:["Adolfo Suárez/Suárez","Calvo-Sotelo/Leopoldo Calvo-Sotelo/Calvo Sotelo","Felipe González/Felipe","Aznar/José María Aznar","Zapatero/José Luis Rodríguez Zapatero/Rodríguez Zapatero"]},
+{t:"Los 5 primeros emperadores romanos",c:"🏛️ Historia",o:1,a:["Augusto/Octavio","Tiberio","Calígula","Claudio","Nerón"]},
+{t:"Los «5 grandes» de África",c:"🐾 Animales",o:0,a:["León","Leopardo","Elefante","Rinoceronte","Búfalo"]},
+{t:"Los 5 grandes felinos del género Panthera",c:"🐾 Animales",o:0,a:["León","Tigre","Leopardo","Jaguar","Leopardo de las nieves/Irbis"]},
+{t:"Los 5 sólidos platónicos",c:"🧮 Mates",o:0,a:["Tetraedro","Cubo/Hexaedro","Octaedro","Dodecaedro","Icosaedro"]},
+{t:"Los 5 reinos de los seres vivos",c:"🔬 Ciencia",o:0,a:["Animal/Animales","Vegetal/Plantas/Plantae","Hongos/Fungi","Protista/Protoctista/Protistas","Mónera/Moneras/Bacterias"]},
+{t:"Los 5 elementos chinos",c:"🎲 Variado",o:0,a:["Agua","Fuego","Tierra","Metal","Madera"]},
+{t:"Las 5 grandes religiones del mundo",c:"🏛️ Historia",o:0,a:["Cristianismo/Cristiana","Islam/Islamismo/Musulmana","Hinduismo/Hindú","Budismo/Budista","Judaísmo/Judía"]},
+{t:"Los 5 libros del Pentateuco",c:"🏛️ Historia",o:1,a:["Génesis","Éxodo","Levítico","Números","Deuteronomio"]},
+// ---- Lo más típico (respuestas más populares)
+{t:"Lo más típico que llevas a la playa",c:"🎲 Lo más típico",o:0,a:["Toalla/Toallas","Sombrilla/Parasol","Crema/Crema solar/Protector solar/Protector","Bañador/Bikini/Biquini","Gafas de sol/Gafas"]},
+{t:"Lo más típico que se pide de tapas en un bar",c:"🎲 Lo más típico",o:0,a:["Patatas bravas/Bravas","Croquetas","Tortilla/Tortilla de patatas/Pincho de tortilla","Calamares/Rabas/Calamares a la romana","Jamón/Jamón serrano/Ibérico"]},
+{t:"Las excusas más típicas para llegar tarde",c:"🎲 Lo más típico",o:0,a:["Tráfico/Atasco/Atascos","Me dormí/Me he dormido/Dormirse/Despertador/No sonó la alarma/Alarma","Autobús/Metro/Tren/Transporte","Aparcar/Aparcamiento/No encontraba aparcamiento","Perro/Mascota/Gato"]},
+{t:"Lo más típico que llevas en el bolso",c:"🎲 Lo más típico",o:0,a:["Cartera/Monedero","Móvil/Teléfono","Llaves","Pañuelos/Kleenex/Clínex","Pintalabios/Labial/Cacao/Maquillaje"]},
+{t:"Los regalos de Navidad más típicos",c:"🎄 Navidad",o:0,a:["Colonia/Perfume","Pijama","Calcetines","Libro/Libros","Bufanda/Guantes"]},
+{t:"Lo más típico de comer en Navidad",c:"🎄 Navidad",o:0,a:["Turrón/Turrones","Polvorones/Mantecados","Marisco/Gambas/Langostinos","Cordero/Cochinillo/Asado/Pavo","Jamón"]},
+{t:"Lo más típico que se hace en Nochevieja",c:"🎄 Navidad",o:0,a:["Uvas/Comer las uvas/Tomar las uvas","Campanadas/Ver las campanadas","Brindar/Cava/Champán","Ropa interior roja/Bragas rojas/Calzoncillos rojos","Fiesta/Cotillón/Salir de fiesta/Bailar"]},
+{t:"Las apps más usadas del móvil",c:"📱 Redes",o:0,a:["WhatsApp/Whatsapp/Wasap","Instagram/Insta","TikTok/Tik Tok","YouTube/Youtube","Google Maps/Maps/Mapas"]},
+{t:"Lo que más se pierde en casa",c:"🎲 Lo más típico",o:0,a:["Llaves","Mando/Mando de la tele/Mando a distancia","Gafas","Calcetines/Calcetín","Móvil/Teléfono"]},
+{t:"Los animales de granja más típicos",c:"🐾 Animales",o:0,a:["Vaca/Vacas","Cerdo/Cerdos/Cochino","Gallina/Gallinas/Gallo","Oveja/Ovejas","Caballo/Caballos"]},
+{t:"Las frutas más típicas del verano",c:"🍲 Comida",o:0,a:["Sandía","Melón","Melocotón/Nectarina","Cerezas/Cereza","Fresas/Fresa"]},
+{t:"Lo primero que haces al despertarte",c:"🎲 Lo más típico",o:0,a:["Mirar el móvil/Móvil/Coger el móvil","Ir al baño/Baño/Hacer pis/Mear","Café/Tomar café/Desayunar/Desayuno","Ducha/Ducharme/Ducharse","Apagar la alarma/Alarma/Apagar el despertador/Despertador"]},
+{t:"Lo más típico de un cumpleaños",c:"🎉 Fiesta",o:0,a:["Tarta/Pastel","Velas","Regalos/Regalo","Globos","Cumpleaños feliz/Canción/Cantar"]},
+{t:"Lo más típico que hay en una cocina",c:"🎲 Lo más típico",o:0,a:["Nevera/Frigorífico/Frigo","Horno","Microondas","Fregadero/Pila","Vitrocerámica/Vitro/Fuegos/Fogones/Placa/Cocina"]},
+{t:"Lo que más se compra en el súper",c:"🎲 Lo más típico",o:0,a:["Leche","Pan","Huevos","Papel higiénico/Papel de váter","Agua"]},
+{t:"Las cosas que más miedo dan",c:"🎲 Lo más típico",o:0,a:["Arañas/Araña","Oscuridad/La oscuridad","Payasos/Payaso","Alturas/Las alturas/Vértigo","Serpientes/Serpiente"]},
+{t:"Lo que más quieren ser los niños de mayores",c:"🎲 Lo más típico",o:0,a:["Futbolista","Médico/Médica/Doctor","Policía","Bombero/Bombera","Maestro/Maestra/Profesor/Profesora"]},
+{t:"Los deportes que más se ven en la tele",c:"🏅 Deportes",o:0,a:["Fútbol","Baloncesto/Basket/Básquet","Tenis","Fórmula 1/F1","Motos/MotoGP/Motociclismo"]},
+{t:"Los planes más típicos de verano",c:"🎲 Lo más típico",o:0,a:["Playa/Ir a la playa","Piscina/Ir a la piscina","Viajar/Viaje/Vacaciones","Helado/Helados/Tomar helado","Siesta/Dormir"]},
+{t:"Los postres más típicos de restaurante",c:"🍲 Comida",o:0,a:["Flan","Arroz con leche","Natillas","Tarta de queso/Tarta","Helado"]},
+{t:"Lo más típico de una acampada",c:"🎲 Lo más típico",o:0,a:["Tienda de campaña/Tienda","Saco de dormir/Saco","Linterna","Hoguera/Fuego/Fogata","Mosquitos/Mosquito/Bichos"]},
+{t:"Los ruidos que más molestan al dormir",c:"🎲 Lo más típico",o:0,a:["Ronquidos/Ronquido/Roncar","Mosquito/Mosquitos","Obras/Taladro/Taladradora","Vecinos/Vecino/Fiesta del vecino","Perros/Perro/Ladridos"]},
+{t:"Lo más típico de una boda",c:"🎉 Fiesta",o:0,a:["Vestido de novia/Vestido/Novia","Anillos/Alianzas","Tarta/Tarta nupcial","Baile/Vals/Primer baile","Ramo/Ramo de flores"]},
+{t:"Lo más típico de un parque infantil",c:"🎲 Lo más típico",o:0,a:["Columpios/Columpio","Tobogán","Arena/Arenero/Cajón de arena","Balancín/Sube y baja","Banco/Bancos"]},
+{t:"Las mascotas más típicas",c:"🐶 Mascotas",o:0,a:["Perro","Gato","Pez/Peces","Pájaro/Periquito/Canario","Hámster/Conejo/Cobaya"]},
+{t:"Lo más típico de la mochila del cole",c:"🎲 Lo más típico",o:0,a:["Estuche","Libros/Libro","Cuadernos/Libreta/Libretas","Almuerzo/Bocadillo/Merienda","Agenda"]},
+{t:"Lo que más se pide en un McDonald's",c:"🍲 Comida",o:0,a:["Big Mac/Hamburguesa","Patatas/Patatas fritas","Nuggets/McNuggets","Coca-Cola/Refresco/Coca Cola","McFlurry/Helado/Sundae"]},
+{t:"Lo más típico de una ensalada",c:"🍲 Comida",o:0,a:["Lechuga","Tomate","Cebolla","Atún","Aceitunas/Olivas"]},
+{t:"Lo más típico que hay en un cuarto de baño",c:"🎲 Lo más típico",o:0,a:["Váter/Inodoro/Retrete","Lavabo","Ducha/Bañera","Espejo","Papel higiénico/Papel"]},
+{t:"Los disfraces más típicos de Halloween",c:"🎉 Fiesta",o:0,a:["Bruja/Brujo","Vampiro/Drácula","Fantasma","Zombi/Zombie","Esqueleto/Calavera/Catrina"]},
+{t:"Los sabores de helado más pedidos",c:"🍲 Comida",o:0,a:["Chocolate","Vainilla","Fresa","Nata","Turrón/Stracciatella/Straciatella"]},
+{t:"Los ingredientes de pizza más pedidos",c:"🍲 Comida",o:0,a:["Queso/Mozzarella","Jamón/Jamón york","Champiñones/Champiñón","Pepperoni/Salami/Chorizo","Piña"]},
+{t:"Los animales más típicos de la sabana",c:"🐾 Animales",o:0,a:["León/Leones","Jirafa/Jirafas","Elefante/Elefantes","Cebra/Cebras","Hipopótamo/Hipopótamos"]},
+{t:"Los instrumentos de un grupo de rock",c:"🎵 Música",o:0,a:["Guitarra/Guitarra eléctrica","Bajo","Batería","Teclado/Piano","Voz/Micrófono/Cantante"]},
+{t:"Los juegos de mesa más famosos",c:"🎲 Juegos",o:0,a:["Parchís","Monopoly","Ajedrez","Trivial/Trivial Pursuit","Oca/La oca/Juego de la oca"]},
+{t:"Los juegos de patio más típicos",c:"🎲 Juegos",o:0,a:["Pilla pilla/Tú la llevas/Pillar","Escondite/El escondite","Comba/Saltar a la comba/Cuerda","Rayuela/Charranca/Truque","Fútbol/Partido"]},
+{t:"Lo que más se olvida al hacer la maleta",c:"✈️ Viajes",o:0,a:["Cargador/Cargador del móvil","Cepillo de dientes/Cepillo","DNI/Pasaporte/Documentación","Ropa interior/Bragas/Calzoncillos","Pijama"]},
+{t:"Lo más típico de una paella valenciana",c:"🍲 Comida",o:0,a:["Arroz","Pollo","Conejo","Judía verde/Judías/Bajoqueta/Ferraura","Garrofó/Garrofón"]},
+{t:"Los insultos cariñosos más típicos",c:"💬 Dichos",o:0,a:["Tonto/Tonta/Tontorrón/Tontorrona","Bobo/Boba","Pesado/Pesada","Mendrugo/Melón","Payaso/Payasa"]},
+{t:"Las series de dibujos más vistas de pequeños",c:"📼 Nostalgia",o:0,a:["Doraemon","Bob Esponja","Los Simpson/Simpson","Pokémon","Dragon Ball/Bola de dragón"]},
+{t:"Lo más típico de una feria",c:"🎉 Fiesta",o:0,a:["Noria","Coches de choque/Autos de choque/Choques","Algodón de azúcar","Churros/Buñuelos","Tómbola/Casetas"]},
+{t:"Lo más típico de un día de lluvia",c:"🎲 Lo más típico",o:0,a:["Paraguas","Charcos/Charco","Botas de agua/Botas","Chubasquero/Impermeable","Manta y peli/Peli/Sofá/Manta"]},
+{t:"Lo más típico de la oficina",c:"👷 Trabajo",o:0,a:["Ordenador/Ordenadores","Café/Máquina de café/Cafetera","Impresora/Fotocopiadora","Reuniones/Reunión","Jefe/Jefa"]},
+{t:"Lo que más se publica en Instagram",c:"📱 Redes",o:0,a:["Selfies/Selfie","Comida/Platos","Viajes/Playa/Vacaciones","Mascotas/Perro/Gato","Atardecer/Puesta de sol"]},
+{t:"Las cosas de casa que más se rompen",c:"🎲 Lo más típico",o:0,a:["Vasos/Vaso","Platos/Plato","Bombillas/Bombilla","Móvil/Pantalla","Gafas"]},
+{t:"Lo más típico que se dice en un brindis",c:"💬 Dichos",o:0,a:["Salud","Chin chin/Chinchín","Por nosotros","Por el amor","Arriba, abajo, al centro y pa dentro/Arriba abajo/Al centro y pa dentro"]},
+{t:"Las bebidas más típicas de una fiesta",c:"🍹 Bebidas",o:0,a:["Cerveza/Birra/Caña","Vino","Ron/Cubata/Ron cola","Coca-Cola/Refresco/Coca Cola","Calimocho/Kalimotxo"]},
+{t:"Lo más típico de un desayuno español",c:"🍲 Comida",o:0,a:["Café/Café con leche","Tostada/Tostadas/Pan con tomate","Zumo/Zumo de naranja","Churros/Porras","Magdalenas/Galletas/Bollería"]},
+{t:"Lo que más piden los niños a los Reyes Magos",c:"🎄 Navidad",o:0,a:["Muñeca/Muñecas/Barbie","Videojuego/Consola/Play","Bici/Bicicleta","Lego/Legos","Patinete/Patines"]},
+{t:"Los superhéroes más famosos",c:"🎬 Cine",o:0,a:["Superman","Batman","Spider-Man/Spiderman/Hombre Araña","Iron Man","Wonder Woman/Mujer Maravilla"]},
+{t:"Los personajes más famosos de Mario Bros",c:"🎮 Videojuegos",o:0,a:["Mario","Luigi","Peach/Princesa Peach","Bowser","Yoshi"]},
+{t:"Los personajes más famosos de Bob Esponja",c:"📺 Series",o:0,a:["Bob Esponja/Bob","Patricio","Calamardo","Don Cangrejo/Señor Cangrejo/Cangrejo","Arenita"]},
+{t:"Los dulces más típicos de un cumpleaños infantil",c:"🎉 Fiesta",o:0,a:["Gusanitos","Chuches/Gominolas","Patatas fritas/Patatas/Ganchitos","Tarta/Pastel","Piruletas/Piruleta"]},
+{t:"Lo más típico de un pícnic",c:"🎲 Lo más típico",o:0,a:["Mantel/Manta","Bocadillos/Bocadillo/Sándwiches","Tortilla/Tortilla de patatas","Nevera/Nevera portátil","Fruta"]},
+{t:"Las 5 películas españolas más taquilleras en España",c:"🎬 Cine",o:1,a:["Ocho apellidos vascos/8 apellidos vascos","Lo imposible","Ocho apellidos catalanes/8 apellidos catalanes","Los otros","El orfanato"]},
+{t:"Los 5 personajes de «El mago de Oz»",c:"🎬 Cine",o:0,a:["Dorothy","Espantapájaros","Hombre de hojalata/Leñador de hojalata/Hojalata","León cobarde/León","Toto"]},
+{t:"Los 4 Fantásticos y su gran villano",c:"🎬 Cine",o:0,a:["Mr. Fantástico/Reed/Reed Richards/Señor Fantástico","Mujer Invisible/Sue/Sue Storm","Antorcha Humana/Johnny/Johnny Storm","La Cosa/Ben/Ben Grimm/Cosa","Doctor Muerte/Doctor Doom/Doom"]},
+{t:"Los 5 Óscar más importantes",c:"🎬 Cine",o:0,a:["Mejor película/Película","Mejor director/Director/Dirección","Mejor actor/Actor","Mejor actriz/Actriz","Mejor guion/Guion"]},
+{t:"Lo más típico de una peli de miedo",c:"🎬 Cine",o:0,a:["Casa abandonada/Casa encantada/Casa","Muñeca/Muñeco","Sótano","Fantasma/Espíritu","Bosque"]},
+{t:"Los amigos de «Friends» que no son Ross",c:"📺 Series",o:0,a:["Rachel","Monica/Mónica","Chandler","Joey","Phoebe"]},
+{t:"Los 5 niños de la 1.ª temporada de «Stranger Things»",c:"📺 Series",o:0,a:["Once/Eleven/El","Mike","Dustin","Lucas","Will"]},
+{t:"Los programas más famosos de la tele española",c:"📡 Tele",o:0,a:["Pasapalabra","Sálvame","Gran Hermano","Operación Triunfo/OT","MasterChef/Master Chef"]},
+{t:"Las canciones más famosas de Queen",c:"🎵 Música",o:0,a:["Bohemian Rhapsody","We Will Rock You","We Are the Champions","Don't Stop Me Now/Dont Stop Me Now","Another One Bites the Dust"]},
+{t:"Las canciones más famosas de Michael Jackson",c:"🎵 Música",o:0,a:["Thriller","Billie Jean","Beat It","Smooth Criminal","Bad"]},
+{t:"Las canciones más famosas de ABBA",c:"🎵 Música",o:0,a:["Dancing Queen","Mamma Mia","Waterloo","Gimme! Gimme! Gimme!/Gimme Gimme Gimme","The Winner Takes It All"]},
+{t:"Las canciones más famosas de Shakira",c:"🎵 Música",o:0,a:["Hips Don't Lie/Hips Dont Lie","Waka Waka","Whenever, Wherever/Whenever Wherever/Suerte","La tortura","Bzrp Music Sessions 53/Session 53/Music Session/Bzrp"]},
+{t:"Las canciones más famosas de Bad Bunny",c:"🎵 Música",o:0,a:["Dákiti/Dakiti","Tití me preguntó/Titi me pregunto","Me porto bonito","Callaíta/Callaita","DtMF/Debí tirar más fotos"]},
+{t:"Las canciones más famosas de Taylor Swift",c:"🎵 Música",o:0,a:["Shake It Off","Love Story","Blank Space","Anti-Hero/Antihero","You Belong With Me"]},
+{t:"Las canciones más famosas de los Beatles",c:"🎵 Música",o:0,a:["Yesterday","Let It Be","Hey Jude","Help!/Help","Yellow Submarine"]},
+{t:"Las canciones más famosas de Mecano",c:"🎵 Música",o:0,a:["Hijo de la luna","La fuerza del destino","Me cuesta tanto olvidarte","Cruz de navajas","Una rosa es una rosa"]},
+{t:"Las canciones más típicas de una boda española",c:"🎵 Música",o:0,a:["Paquito el chocolatero/Paquito","Macarena/La Macarena","Aserejé/Asereje","La bomba","Danza Kuduro"]},
+{t:"Las canciones de Navidad más famosas",c:"🎄 Navidad",o:0,a:["All I Want for Christmas Is You/All I Want for Christmas","Jingle Bells/Navidad Navidad","Los peces en el río","Campana sobre campana","Last Christmas"]},
+{t:"Los 5 últimos campeones del Mundial antes de 2026",c:"⚽ Fútbol",o:1,a:["Argentina","Francia","Alemania","España","Italia"]},
+{t:"Los 5 futbolistas que ganaron 6 Copas de Europa (hasta 2024)",c:"⚽ Fútbol",o:0,a:["Gento/Paco Gento/Francisco Gento","Modric/Modrić/Luka Modric","Kroos/Toni Kroos","Carvajal/Dani Carvajal","Nacho/Nacho Fernández"]},
+{t:"Los 5 apellidos más comunes de España",c:"🇪🇸 España",o:1,a:["García","Rodríguez","González","Fernández","López"]},
+{t:"Los 5 nombres de hombre más comunes en España",c:"🇪🇸 España",o:0,a:["Antonio","Manuel","José","Francisco/Paco","David"]},
+{t:"Las 5 palabras más usadas en español",c:"🔤 Palabras",o:1,a:["De","La","Que","El","En"]},
+{t:"Lo más típico de un viaje en avión",c:"✈️ Viajes",o:0,a:["Maleta/Equipaje","Control de seguridad/Control/Seguridad","Retraso/Retrasos","Turbulencias","Tarjeta de embarque/Billete/Pasaporte"]},
+{t:"Lo más típico de una fiesta de pueblo",c:"🎉 Fiesta",o:0,a:["Orquesta/Verbena","Charanga/Banda","Peñas/Peña","Fuegos artificiales/Fuegos/Petardos","Procesión/Santo/Patrón"]},
+{t:"Los platos más típicos de España",c:"🍲 Comida",o:0,a:["Paella","Tortilla/Tortilla de patatas","Gazpacho/Salmorejo","Jamón/Jamón ibérico","Cocido/Fabada/Cocido madrileño"]},
+{t:"Los videojuegos más famosos de todos los tiempos",c:"🎮 Videojuegos",o:0,a:["Minecraft","GTA/Grand Theft Auto/GTA V","Tetris","Super Mario/Mario/Mario Bros","Fortnite"]},
+{t:"Las marcas de coche más vistas por la calle en España",c:"🏷️ Marcas",o:0,a:["Seat","Renault","Peugeot","Volkswagen/VW","Toyota"]},
+{t:"Las redes sociales más famosas",c:"📱 Redes",o:0,a:["Instagram/Insta","TikTok/Tik Tok","Facebook","X/Twitter","YouTube/Youtube"]},
+{t:"Los 5 hermanos protagonistas de «Los Serrano»",c:"📺 Series",o:0,a:["Marcos","Guille","Teté","Eva","Curro"]}
+];
+// ¡Stop! variado (12 dic, Laura): 5 categorías al azar por ronda, sin repetir en la partida. A veces sale una «ronda temática».
+const STOP_POOL=["Nombre","Animal","País","Comida","Fruta o verdura","Postre o dulce","Bebida","Algo que se come en la playa","Algo que pides en un bar","Ingrediente de pizza","Algo que hay en la nevera","Marca","Marca de ropa","Personaje de Disney","Película","Serie","Canción","Cantante o grupo","Futbolista","Equipo de fútbol","Deporte","Personaje famoso","Personaje de dibujos","Superhéroe o villano","Videojuego","Juguete","Profesión","Cosa de casa","Mueble o electrodoméstico","Objeto de clase","Prenda de ropa","Parte del cuerpo","Insulto cariñoso","Excusa para no ir a clase","Algo que da miedo","Algo que se pierde siempre","Algo que llevas de viaje","Algo de Navidad","Algo que hay en un parque","Algo que hay en un hospital","Algo que hay en el mar","Algo que vuela","Algo que pica","Algo redondo","Algo frío","Algo que hace ruido","Algo pegajoso","Algo que huele mal","Algo que huele bien","Algo caro","Algo que cabe en un bolsillo","Algo con ruedas","Algo amarillo","Algo rojo","Algo verde","Algo blando","Un regalo horrible","Nombre de mascota","Nombre de chico","Nombre de chica","Apellido","Ciudad o pueblo de España","Ciudad del mundo","Capital","Río, montaña o mar","Animal de granja o del campo","Animal marino","Insecto o bicho","Raza de perro","Planta o flor","Color","Instrumento o cosa que suena","Medio de transporte","Herramienta","Cosa del baño","Cosa de la cocina","Producto del súper","App o red social","Palabra en inglés","Verbo","Adjetivo para describir a alguien","Plan de fin de semana","Sitio de vacaciones","Tienda o comercio","Sitio de la ciudad","Personaje histórico","Personaje de libro o cuento","Criatura mitológica o monstruo","Baile","Plato típico español","Chuchería o golosina","Marca de coche","Programa de tele","Youtuber, tiktoker o influencer","Personaje de Harry Potter","Personaje de anime o videojuego","Juego de mesa o de cartas","Disfraz","Excusa para llegar tarde","Algo que regalarías a tu suegra","Algo que se hace en verano","Algo de invierno","Algo que hay en un circo","Algo de una boda","Algo de un cumpleaños","Algo que se compra en la farmacia","Algo que llevas en el bolso","Algo que hay en el cielo","Algo que nunca llevarías a una cita","Palabra que suena graciosa","Algo que da vergüenza","Algo que hace tu madre","Algo típico de tu pueblo","Algo que se rompe fácilmente","Cosa de la oficina","Cosa de la montaña","Asignatura o algo del cole","Nombre de un grupo de WhatsApp","Algo que se hace con las manos","Algo que se puede pintar","Algo que lleva queso","Algo que se mete en el horno","Fruto seco o snack","Cosa que hay en un coche"];
+const STOP_TEMAS=[["🎬 Ronda de cine y tele",["Película","Serie","Personaje de Disney","Superhéroe o villano","Programa de tele","Personaje de dibujos","Personaje famoso"]],
+ ["🍕 Ronda de comida",["Comida","Fruta o verdura","Postre o dulce","Bebida","Algo que pides en un bar","Plato típico español","Algo que lleva queso","Chuchería o golosina","Algo que hay en la nevera"]],
+ ["🏠 Ronda de la casa",["Cosa de casa","Mueble o electrodoméstico","Cosa del baño","Cosa de la cocina","Algo que se pierde siempre","Herramienta","Algo que hay en la nevera"]],
+ ["🎮 Ronda friki",["Videojuego","Personaje de anime o videojuego","Personaje de Harry Potter","Superhéroe o villano","Juego de mesa o de cartas","Criatura mitológica o monstruo","Youtuber, tiktoker o influencer"]],
+ ["✈️ Ronda viajera",["País","Ciudad del mundo","Capital","Ciudad o pueblo de España","Río, montaña o mar","Sitio de vacaciones","Algo que llevas de viaje","Medio de transporte"]],
+ ["😂 Ronda absurda",["Insulto cariñoso","Excusa para no ir a clase","Un regalo horrible","Algo que nunca llevarías a una cita","Palabra que suena graciosa","Algo que da vergüenza","Nombre de un grupo de WhatsApp","Algo que regalarías a tu suegra","Algo pegajoso","Algo que huele mal"]],
+ ["🎵 Ronda musical",["Canción","Cantante o grupo","Instrumento o cosa que suena","Baile","Algo que hace ruido","Palabra en inglés"]],
+ ["⚽ Ronda deportiva",["Deporte","Futbolista","Equipo de fútbol","Prenda de ropa","Parte del cuerpo","Personaje famoso","Marca"]],
+ ["🌈 Ronda de colores y formas",["Algo amarillo","Algo rojo","Algo verde","Algo redondo","Algo blando","Algo frío","Color"]]];
+/* ================= 12 dic: «Top 5» (Laura): un tema con 5 respuestas escondidas; cada móvil escribe y las aciertos salen en todas las pantallas ================= */
+const TOPM="Top 5";
+[[TOPM,"num","Ordenar","🏆","Adivina las 5 respuestas escondidas","Sale un tema con 5 respuestas escondidas («Los 5 países más grandes del mundo», «Lo más típico que llevas a la playa»…). Escribe en el móvil todo lo que se te ocurra y pulsa «Probar»: cada respuesta que aciertes aparece enseguida en todas las pantallas. Cada respuesta solo la gana quien la dice primero (+2), y quien más acierte se lleva +2 extra."]
+].forEach(([m,k,c,e,d,h])=>{KIND[m]=k;MK[m]=c;EICON[m]=e;ICON[m]=`<span class="eic" aria-hidden="true">${e}</span>`;MECDESC[m]=d;HOWTO[m]=h});
+function topCard(){const L=j4pick(TOP_B,"rp3_top",x=>x.t);const items=L.a.map(x=>x.split("/").map(y=>y.trim()));
+  return {R:{n:j5n(),tema:"🏆 Top 5",mec:TOPM,cat:"variado",top:1,dur:90,tt:L.t,tc:L.c,o:L.o?1:0,topR:[null,null,null,null,null],ins:`Escribe respuestas y pulsa «Probar»: cada una que aciertes sale en todas las pantallas.`,rows:[{q:L.t,unit:""}]},S:{items,w:[items.map(x=>x[0]).join(", ")],v:[0],tol:[0],topc:{}}}}
+J5_MK.top=topCard;J5_MIN.top=1;
+if(!GRP.T.includes("top"))GRP.T.push("top");GRP.NAME.top="Top 5";
+{const ga=grpAvail;grpAvail=function(cats,dif){const n=ga.apply(this,arguments);return n?n+TOP_B.length:0}}
+/* ---- Servidor ---- */
+{const sq=startQ;startQ=function(){const cur=H.cards&&H.cards[H.ri];if(cur&&cur.R.top){cur.R.topR=[null,null,null,null,null];H.topC={}}return sq.apply(this,arguments)}}
+["topC"].forEach(k=>{if(!HKEYS.includes(k))HKEYS.push(k)});
+{const hm=hostMsg;hostMsg=function(pid,m){
+  if(!(m&&m.t==="top"))return hm.apply(this,arguments);
+  const R=curR5();const p=H.players[pid];if(!p||typeof m.tok!=="string"||p.tok!==m.tok||!H.order.includes(pid))return;p.seen=Date.now();
+  if(!R||!R.top||H.phase!=="q"||H.paused||m.g!==H.game||m.r!==H.ri+1||p.nm||!activeIds().includes(pid))return;
+  const w=String(m.w||"").replace(/\s+/g," ").trim().slice(0,30);if(!w)return;const S=H.cards[H.ri].S;H.topC=H.topC||{};
+  const base={t:"topr",g:H.game,r:H.ri+1,w};const i=lisIdx(S,w);
+  if(i<0||i>4){priv(pid,Object.assign(base,{ok:0}));return}
+  if(H.topC[i]!=null){priv(pid,Object.assign(base,{ok:2}));return}
+  H.topC[i]=pid;const slot=R.o?i:R.topR.findIndex(x=>!x);R.topR[slot<0?i:slot]=[S.items[i][0],p.name,p.av,p.bg||0,i];
+  priv(pid,Object.assign(base,{ok:1,w:S.items[i][0]}));try{SND.ding()}catch(e){}
+  const n=Object.keys(H.topC).length;chyPush(`🏆 ¡${p.name} ha acertado «${S.items[i][0]}»! (${n}/5)`);H.renderedR=-1;renderHost();pub();
+  if(n>=5){const k=H.ri+"|"+H.game;setTimeout(()=>{if(H.ri+"|"+H.game===k&&H.phase==="q"&&curR5()===R){try{SND.fanfare()}catch(e){}reveal()}},1600)}}}
+{const jf=j5Fix;j5Fix=function(R,S){if(!R.top)return jf.apply(this,arguments);
+  const act=activeIds();const C=H.topC||{};S.topc=Object.assign({},C);const cnt={};Object.keys(C).forEach(i=>{cnt[C[i]]=(cnt[C[i]]||0)+1});const mx=Math.max(0,...Object.values(cnt));
+  act.forEach(id=>{if(!H.res[id])return;if(H.players[id].nm){j5Set(id,0,0,[["🏆 Sin móvil no se juega",0]],false);return}
+    const n=cnt[id]||0;const br=[];if(n)br.push([`🏆 ${n} ${n===1?"respuesta":"respuestas"} del Top 5`,n*2]);else br.push(["🏆 Ninguna respuesta acertada",0]);let t=n*2;
+    if(n>=2&&n===mx){t+=2;br.push(["👑 ¡El que más ha acertado!",2])}
+    j5Set(id,n>0?1:0,t,br,n>0,{tn:n})})}}
+/* ---- Pantalla grande ---- */
+function topSlots(R){return (R.topR||[]).map((x,i)=>`<div class="tops${x?" on":""}"><b class="topn">${R.o?i+1:"•"}</b><span class="topw">${x?esc(x[0]):"· · ·"}</span>${x?`<span class="topby">${avc(x[2],x[3],"wav")}${esc(x[1])}</span>`:""}</div>`).join("")}
+{const cb=cardBody;cardBody=function(R){if(!R||!R.top)return cb.apply(this,arguments);
+  return `<p class="topc">${esc(R.tc||"")}</p><p class="pulq">🏆 ${esc(R.tt)}</p><div class="topl">${topSlots(R)}</div><p class="palrul">${R.o?"Están ordenadas: cada una va en su puesto":"Da igual el orden"} · <b>+2</b> por cada respuesta que digas el primero · 👑 <b>+2</b> a quien más acierte</p>`}}
+{const sb=solBody;solBody=function(R,S){if(!R||!R.top)return sb.apply(this,arguments);const C=S.topc||{};
+  const slots=S.items.map((it,i)=>{const id=C[i];const p=id&&H.players[id];return `<div class="tops${p?" on":" miss"}"><b class="topn">${R.o?i+1:"•"}</b><span class="topw">${esc(it[0])}</span><span class="topby">${p?`${avc(p.av,p.bg,"wav")}${esc(p.name)}`:"Nadie"}</span></div>`}).join("");
+  const rows=H.order.filter(id=>H.res[id]&&!H.players[id].nm).sort((a,b)=>H.res[b].t-H.res[a].t).map(id=>{const x=H.res[id];const p=H.players[id];return `<div class="puzr s${x.tn?" fin":""}">${avc(p.av,p.bg,"wav")}<b>${esc(p.name)}</b><span class="k">${x.tn||0} ${x.tn===1?"respuesta":"respuestas"}</span><b class="pt">${x.t>0?"+"+x.t:x.t}</b></div>`}).join("");
+  return `<div class="puzw"><div class="puzl"><p class="pulq">🏆 ${esc(R.tt)}</p><div class="topl">${slots}</div></div><div class="puzside"><div class="puzbars">${rows}</div></div></div>`}}
+{const hd=howDemo;howDemo=function(m){if(m===TOPM)return `<div class="hx" aria-hidden="true"><div class="typ">🏆 Los 5 países más grandes…</div><div class="cap">Escribe: Rusia · Canadá · China…</div><span class="fin" aria-hidden="true">👆</span></div>`;return hd.apply(this,arguments)}}
+{const rg=resGrid;resGrid=function(R){let h=rg.apply(this,arguments);if(!h||!R||!R.top)return h;
+  try{H.order.forEach(id=>{const x=H.res[id];const p=H.players[id];if(!x||!p)return;const lab=`🏆 ${x.tn||0}/5`;const k=`<b class="rn">${esc(p.name)}</b><span class="rl">`;const i=h.indexOf(k);if(i<0)return;const j=h.indexOf("</span>",i+k.length);h=h.slice(0,i+k.length)+esc(lab)+h.slice(j)})}catch(e){}return h}}
+/* ---- Móvil ---- */
+function topUI(s){const R=s.card;const d=draft();const pc=document.querySelector(".pcard");if(pc)pc.classList.add("ppuz");
+  nueHide(["trP","trU","trS","send","dob","onenav","onetg"]);const tr=document.querySelector(".trucos");if(tr)tr.style.display="none";
+  const b=document.getElementById("body");if(!b)return;const pins=document.querySelector(".pin .pins");if(pins)pins.textContent=`🏆 ${R.tt}`;
+  b.innerHTML=`<div class="topl ph">${topSlots(R)}</div><form id="topf" class="row" style="flex-wrap:nowrap;gap:8px"><input class="ain" id="topin" type="text" autocomplete="off" autocapitalize="sentences" spellcheck="false" maxlength="30" placeholder="Escribe una respuesta" style="flex:1"><button class="btn pink" type="submit">Probar</button></form><p class="dibmsg ${d.tok0?"":"no"}" id="topmsg">${esc(d.tmsg||"")}</p>`;
+  const inp=document.getElementById("topin");inp.value=d.twi||"";inp.addEventListener("input",e=>{e.stopPropagation();d.twi=inp.value});
+  document.getElementById("topf").onsubmit=e=>{e.preventDefault();e.stopPropagation();const w=inp.value.trim().slice(0,30);if(!w||s.paused)return;inp.value="";d.twi="";inp.focus();
+    const m=document.getElementById("topmsg");if(m){m.textContent="Comprobando…";m.className="dibmsg"}
+    try{pubE(J.c,J.code,"/j/"+J.pid,JSON.stringify({t:"top",w,g:s.g,r:s.r,tok:J.tok}),{qos:1})}catch(x){}}}
+{const rc=renderChallenge;renderChallenge=function(s){const r=rc.apply(this,arguments);try{const R=s&&s.card;if(R&&R.top&&document.querySelector(".pin"))topUI(s)}catch(e){console.error(e)}return r}}
+{const on=onState;onState=function(){try{const s=J.state;if(s&&s.phase==="q"&&s.card&&s.card.top){const k=roundKey(s)+"|"+(s.card.topR||[]).filter(Boolean).length;if(J.topK!==k){J.topK=k;J.view=""}}}catch(e){}return on.apply(this,arguments)}}
+{const hp=onPriv;onPriv=function(m){if(m&&m.t==="topr"){try{const s=J.state;if(s&&s.card&&s.card.top&&s.g===m.g&&s.r===m.r){const d=draft();d.tok0=m.ok===1;d.tmsg=m.ok===1?`✅ ¡«${m.w}» está en el Top 5!`:m.ok===2?`«${m.w}» ya ha salido`:`❌ «${m.w}» no está en el Top 5`;
+    const e=document.getElementById("topmsg");if(e){e.textContent=d.tmsg;e.className="dibmsg "+(m.ok===1?"":"no")}vib(m.ok===1?[40,30,40]:60)}}catch(x){}return}return hp.apply(this,arguments)}}
+{const sa=sendAns;sendAns=function(fin){const s=J.state;if(s&&s.card&&s.card.top)return;return sa.apply(this,arguments)}}
+{const rr=renderCorrection;renderCorrection=function(s){const r=rr.apply(this,arguments);try{const R=s&&s.card;const S=s.sol;const x=(s.res||{})[J.pid];if(!R||!R.top||!S)return r;
+  const big=document.querySelector(".pin > p.big");const c=document.querySelector(".corr");
+  if(big&&x&&!x.sk){big.className="big "+(x.t>0?"res-ok":"res-bad");big.textContent=x.tn?`🏆 ${x.tn} ${x.tn===1?"respuesta":"respuestas"} · +${x.t}`:"🏆 No has acertado ninguna"}
+  if(c)c.innerHTML=S.items.map((it,i)=>{const id=(S.topc||{})[i];const p=id&&s.players.find(q=>q[0]===id);return `<div><span class="mark ${id===J.pid?"y":"n"}">${R.o?i+1:"•"}</span><span class="t"><b>${esc(it[0])}</b> · ${p?esc(p[1]):"nadie"}</span></div>`}).join("")}catch(e){console.error(e)}return r}}
+{const st=document.createElement("style");st.textContent=`
+.topl{display:grid;gap:8px;margin:6px 0}.tops{display:flex;align-items:center;gap:12px;border-radius:14px;padding:.5em .8em;background:rgba(255,255,255,.07);border:2px dashed rgba(255,255,255,.2);font-weight:900;min-height:2.6em}
+.tops .topn{display:grid;place-items:center;width:1.9em;height:1.9em;border-radius:50%;background:rgba(255,255,255,.14);flex:none}
+.tops .topw{flex:1;font-size:clamp(1.05rem,2.4vw,2rem);letter-spacing:.04em;opacity:.55}
+.tops.on{background:rgba(70,227,160,.2);border:2px solid var(--mint);animation:topin .5s}.tops.on .topw{opacity:1}.tops.miss{background:rgba(255,79,120,.12);border:2px dashed var(--coral)}.tops.miss .topw{opacity:.9}
+.topby{display:flex;align-items:center;gap:6px;font-size:.8em;opacity:.9;white-space:nowrap}.topby .wav{width:1.5em;height:1.5em}
+.topc{margin:0;text-align:center;opacity:.8;font-weight:800}.topl.ph .tops{padding:.35em .6em}.topl.ph .topw{font-size:1rem}
+@keyframes topin{0%{transform:scale(.9);opacity:0}60%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
+`;document.head.appendChild(st)}
+/* ================= 12 dic: ¡Stop! variado + elegir a qué retos jugar ================= */
+const stopCard0_r3=stopCard;
+function stopPick(){const used=H.stopUsed||(H.stopUsed=[]);const old=store.get("rp3_stopc",[]);const bad=new Set(used.concat(old.slice(-50)));
+  let free=c=>!bad.has(c);let pick=null;
+  if(Math.random()<0.35){const T=shuffle(STOP_TEMAS.slice());for(const [n,l] of T){const f=l.filter(free);if(f.length>=5){pick=[n,shuffle(f.slice()).slice(0,5)];break}}}
+  if(!pick){let f=STOP_POOL.filter(free);if(f.length<5){store.set("rp3_stopc",[]);bad.clear();used.length=0;f=STOP_POOL.slice()}pick=["",shuffle(f.slice()).slice(0,5)]}
+  pick[1].forEach(c=>used.push(c));store.set("rp3_stopc",old.concat(pick[1]).slice(-120));return pick}
+stopCard=function(){const x=stopCard0_r3.apply(this,arguments);const [tm,cats]=stopPick();
+  x.R.rows=cats.map(c=>({q:c,letters:`Empieza por ${x.R.letter}`}));x.S.cats=cats;x.S.w=cats.map(()=>"");
+  x.R.tema=`✋ ¡Stop! · Letra ${x.R.letter}${tm?" · "+tm:""}`;return x};
+["stopUsed"].forEach(k=>{if(!HKEYS.includes(k))HKEYS.push(k)});
+/* ---- elegir a qué retos jugar (solo esta sesión; se ve en el panel de categorías) ---- */
+let GSEL=[];
+const GEM={cif:"🔢",pal:"🔤",dib:"🖌️",lis:"⏱️",stop:"✋",col:"🐝",proh:"🚫",puz:"🧩",imp:"🕵️",onda:"📡",mim:"🎭",pat:"🥔",esc:"✍️",wor:"🔠",sop:"🔎",sem:"🚦",top:"🏆"};
+const GPRE=[["🔢🔤 Cifras y letras",["cif","pal","wor"]],["🎨 Dibujo y mímica",["dib","mim","proh"]],["🔤 Palabras",["pal","wor","sop","stop","lis","top"]],["🤫 Sin hablar",["cif","pal","wor","sop","sem","puz","top","stop","lis"]]];
+{const gt=grpTypes;grpTypes=function(){const r=gt.apply(this,arguments);if(!GSEL.length)return r;const f=r.filter(t=>GSEL.includes(t));return f.length?f:["cif"]}}
+function grpSelUI(){const g=document.getElementById("catsg");if(!g||document.getElementById("grpsel"))return;const first=g.querySelector(".catgrid");if(!first)return;
+  const types=GRP.T.filter(t=>GRP.NAME[t]&&GEM[t]);
+  const box=document.createElement("div");box.id="grpsel";box.className="grpsel";
+  box.innerHTML=`<p class="status muted" style="margin:6px 0 4px">🎯 ¿Solo a algunos retos? Márcalos (si no marcas ninguno, salen todos):</p><div class="numrow">${GPRE.map(([t,l],i)=>`<button type="button" class="chipbtn" data-gp="${i}">${t}</button>`).join("")}</div><div class="numrow" style="margin-top:6px">${types.map(t=>`<button type="button" class="chipbtn" data-gt="${t}" aria-pressed="false">${GEM[t]} ${esc(GRP.NAME[t])}</button>`).join("")}<button type="button" class="chipbtn" data-gt="">🧹 Todos</button></div>`;
+  first.insertAdjacentElement("afterend",box);
+  const paint=()=>box.querySelectorAll("[data-gt]").forEach(b=>{if(b.dataset.gt)b.setAttribute("aria-pressed",GSEL.includes(b.dataset.gt))});
+  const only=()=>{const retos=g.querySelector('[data-c="'+GRP.id+'"]');if(!GSEL.length||!retos)return;const nn=document.getElementById("catnone");if(nn)nn.click();retos.click()};
+  box.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;e.stopPropagation();
+    if(b.dataset.gp!=null){GSEL=GPRE[+b.dataset.gp][1].slice()}
+    else if(b.dataset.gt===""){GSEL=[]}
+    else if(b.dataset.gt){GSEL=GSEL.includes(b.dataset.gt)?GSEL.filter(x=>x!==b.dataset.gt):GSEL.concat(b.dataset.gt)}
+    paint();only()});
+  paint()}
+{const l0=landing;landing=function(){const r=l0.apply(this,arguments);try{grpSelUI()}catch(e){console.error(e)}return r}}
+/*/R3_JS*/
 /*F4_JS*/
 /* ===== 11 dic · F4: si el móvil que creó la partida entre móviles se cae, otro jugador la sigue desde su móvil =====
    El creador publica cada 10 s una copia cifrada de la partida (/snap, con la clave de la sala). Si se desconecta,
