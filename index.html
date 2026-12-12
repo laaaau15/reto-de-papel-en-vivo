@@ -6814,14 +6814,14 @@ function stopEval(S,i,w,pid){const n=j4n(w);if(!n)return "";if(n.length<2||n[0]!
   if(PAL.set){const p=palNorm(w.replace(/^(el|la|los|las|un|una)\s+/i,""));if(PAL.set.has(p)||PAL.set.has(j4f(p)))return "ok"}return "?"}
 function j4counts(){const cur=H.cards[H.ri];const R=cur.R,S=cur.S;const ids=activeIds().filter(id=>H.ans[id]&&!H.ans[id].skip);
   if(R.lis){const cnt=S.items.map(()=>0);ids.forEach(id=>lisEval(R,S,H.ans[id].a).v.forEach(i=>cnt[i]++));S.cnt=cnt;H.j4cnt=cnt}
-  if(R.stop){const cnt=S.cats.map(()=>({}));ids.forEach(id=>(H.ans[id].a||[]).forEach((w,i)=>{const st=stopEval(S,i,w,id);if(st==="ok"||st==="cf"){const k=j4k(w);cnt[i][k]=(cnt[i][k]||0)+1}}));H.j4cnt=cnt}
+  if(R.stop){const cnt=S.cats.map(()=>({}));ids.forEach(id=>(H.ans[id].a||[]).forEach((w,i)=>{const st=stopEval(S,i,w,id);if(st==="ok"||st==="cf"){const k=stopKey(w,i);cnt[i][k]=(cnt[i][k]||0)+1}}));H.j4cnt=cnt}
   if(R.col){const g={};ids.forEach(id=>{const w=String((H.ans[id].a||[])[0]||"").trim();const k=j4k(w);if(!k)return;(g[k]||(g[k]={w,ids:[]})).ids.push(id)});
     const groups=Object.values(g).sort((a,b)=>b.ids.length-a.ids.length);H.j4cnt=g;S.groups=groups.map(x=>[x.w,x.ids]);S.top=groups.length&&groups[0].ids.length>=2?groups[0].ids.length:0}}
 const hitsOf0_j4=hitsOf;
 const hitsOfJ4=function(R,S,a,ex){if(!j4Mine(R))return hitsOf0_j4.apply(this,arguments);a=Array.isArray(a)?a:[];
   if(R.lis){const ev=lisEval(R,S,a);const cnt=H.j4cnt||[];const u=ev.v.filter(i=>cnt[i]===1).length;J4.last={v:ev.v.length,u,words:ev.words};return [ev.v.length>0]}
   if(R.stop){const cnt=H.j4cnt||[];const pid=J4.pid;const st=S.cats.map((c,i)=>stopEval(S,i,a[i],pid));
-    const pts=st.map((s,i)=>s==="ok"||s==="cf"?((cnt[i]||{})[j4k(a[i])]>1?1:2):0);J4.last={st,pts};return st.map(s=>s==="ok"||s==="cf")}
+    const pts=st.map((s,i)=>s==="ok"||s==="cf"?((cnt[i]||{})[stopKey(a[i],i)]>1?1:2):0);J4.last={st,pts};return st.map(s=>s==="ok"||s==="cf")}
   if(R.col){const k=j4k(a[0]);const g=k&&H.j4cnt&&H.j4cnt[k];const n=g?g.ids.length:0;J4.last={n,top:n>=2&&n===(S.top||0)};return [n>=2]}
   return [false]};
 hitsOf=hitsOfJ4;
@@ -9328,6 +9328,13 @@ setInterval(musPhSync,1500);
       const au=Object.keys(H.ans||{}).filter(id=>{const an=H.ans[id];return an&&an.a&&String(an.a[0]||"").split("|").some(x=>j4k(x.trim())===key)});
       if(!au.length)return;const L=H.claims["l|"+key]=H.claims["l|"+key]||[];if(!L.includes(pid))L.push(pid);
       if(L.filter(id=>!au.includes(id)).length>=need&&lisIdx(S,w)<0){H.lisno=(H.lisno||[]).filter(x=>x!==key);(S.extra=S.extra||[]).push(w);S.items.push([w]);lisRescore()}}
+    else if(m.k==="lisx"&&R.lis){const w=String(m.w||"").trim().slice(0,30);const key=j4k(w);if(!w||key.length<2)return;
+      const au=Object.keys(H.ans||{}).filter(id=>{const an=H.ans[id];return an&&an.a&&String(an.a[0]||"").split("|").some(x=>j4k(x.trim())===key)});
+      if(!au.length||au.includes(pid))return;const L=H.claims["n|"+key]=H.claims["n|"+key]||[];if(!L.includes(pid))L.push(pid);
+      if(L.length>=need&&!(H.lisno||[]).includes(key)){(H.lisno=H.lisno||[]).push(key);S.extra=(S.extra||[]).filter(x=>j4k(x)!==key);S.items=S.items.filter(it=>!(it.length===1&&j4k(it[0])===key));lisRescore()}}
+    else if(m.k==="stopx"&&R.stop){const k=String(m.p)+"|"+(m.i|0);if(m.p===pid||!H.players[m.p]||(H.j4bad||[]).includes(k))return;
+      const L=H.claims["x|"+k]=H.claims["x|"+k]||[];if(!L.includes(pid))L.push(pid);
+      if(L.length>=need){(H.j4bad=H.j4bad||[]).push(k);stopRescore()}}
     else if(m.k==="stop"&&R.stop){const k=String(m.p)+"|"+(m.i|0);if(!(H.j4bad||[]).includes(k)||!H.players[m.p])return;
       const L=H.claims["s|"+k]=H.claims["s|"+k]||[];if(!L.includes(pid))L.push(pid);
       if(L.filter(id=>id!==m.p).length>=need){H.j4bad=H.j4bad.filter(x=>x!==k);stopRescore()}}
@@ -9342,9 +9349,24 @@ setInterval(musPhSync,1500);
     const b=document.createElement("button");b.type="button";b.className="btn ghost clbtn";b.textContent="🙋 ¿Vale?";
     b.onclick=e=>{e.stopPropagation();try{pubE(J.c,J.code,"/j/"+J.pid,JSON.stringify(Object.assign({t:"claim",g:s.g,r:s.r,tok:J.tok},msg)),{qos:1})}catch(x){}b.textContent="✋ Pedido enviado";b.disabled=true};
     el.after(b)});
-  if(document.querySelector(".clbtn")&&!document.getElementById("clhelp")){const h=document.createElement("small");h.id="clhelp";h.className="muted";h.style.display="block";h.textContent="¿Una respuesta en rojo sí vale? Toca «¿Vale?»: si la mitad del resto de jugadores lo pide, se acepta y se recalculan los puntos.";(document.getElementById("allans")||document.getElementById("stopall")).appendChild(h)}
+  document.querySelectorAll("#allans .aarow:not(.me) i:not(.ko):not([data-cx]),#stopall .j4chips span:not(.ko):not(.me):not([data-cx])").forEach(el=>{el.dataset.cx=1;let msg=null;
+    if(el.tagName==="I"){msg={k:"lisx",w:el.textContent.replace("🦄","").trim()}}
+    else{const rows=[...document.querySelectorAll("#stopall .stopr")];const row=el.closest(".stopr");const i=rows.indexOf(row);const chips=[...row.querySelectorAll(".j4chips span")];
+      const pl=(s.players||[]).filter(p=>{const x=s.res[p[0]];const w=x&&x.sw&&x.sw[i];return w&&w[0]});const p=pl[chips.indexOf(el)];if(!p)return;msg={k:"stopx",p:p[0],i}}
+    const b=document.createElement("button");b.type="button";b.className="btn ghost clbtn";b.textContent="🚫 No vale";
+    b.onclick=e=>{e.stopPropagation();try{pubE(J.c,J.code,"/j/"+J.pid,JSON.stringify(Object.assign({t:"claim",g:s.g,r:s.r,tok:J.tok},msg)),{qos:1})}catch(x){}b.textContent="✋ Enviado";b.disabled=true};
+    el.after(b)});
+  if(document.querySelector(".clbtn")&&!document.getElementById("clhelp")){const h=document.createElement("small");h.id="clhelp";h.className="muted";h.style.display="block";h.textContent="¿Una respuesta en rojo sí vale? Toca «¿Vale?». ¿Una de otro no debería valer? Toca «No vale». Si la mitad de los demás jugadores está de acuerdo, se cambia y se recalculan los puntos.";(document.getElementById("allans")||document.getElementById("stopall")).appendChild(h)}
 }catch(e){console.error(e)}return r}}
 {const st=document.createElement("style");st.textContent=`.clbtn{padding:1px 8px!important;font-size:.72rem!important;margin:0 4px 0 -2px;min-height:0!important;width:auto!important;display:inline-block!important}`;document.head.appendChild(st)}
+
+/* ---- ¡Stop!: respuestas parecidas cuentan como la misma («Santillana Mar» = «Santillana del Mar», erratas de una letra) ---- */
+{const sq=startQ;startQ=function(){H.skc={};return sq.apply(this,arguments)}}
+function stopKey(w,i){const t=String(w||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(/[^a-z0-9ñ]+/).filter(x=>x&&!/^(de|del|la|el|los|las|y|the|of|un|una)$/.test(x));
+  const k=j4f(t.join("")||j4n(w));H.skc=H.skc||{};const L=H.skc[i]=H.skc[i]||[];
+  for(const o of L){if(o===k)return o;if(k.length>=6&&o.length>=6&&lev(k,o)<=1)return o;const sh=k.length<o.length?k:o,lo=k.length<o.length?o:k;if(sh.length>=5&&lo.startsWith(sh)&&sh.length/lo.length>=.6)return o}
+  L.push(k);return k}
+{const li=lisIdx;lisIdx=function(S,g){const i=li.apply(this,arguments);if(i>=0&&H&&H.lisno&&H.lisno.length&&H.lisno.includes(j4k(g)))return -1;return i}}
 /*/R3_JS*/
 /*F4_JS*/
 /* ===== 11 dic · F4: si el móvil que creó la partida entre móviles se cae, otro jugador la sigue desde su móvil =====
