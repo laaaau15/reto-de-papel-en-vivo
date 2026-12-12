@@ -8247,7 +8247,7 @@ add(CAH_O,["Una infidelidad con el repartidor de pizzas","Mi doble vida con otra
     const sh=a.length<b.length?a:b,lo=a.length<b.length?b:a;if(sh.length>=5&&lo.includes(sh)&&sh.length/lo.length>=.5)return k;
     const ta=toks(g),tb=toks(x);if(ta.length&&tb.length&&ta.some(t=>tb.includes(t))&&Math.min(ta.length,tb.length)===1&&Math.abs(ta.length-tb.length)<=1)return k}
   return -1}}
-const lisOpen=R=>/^(Cosas|Excusas|Vicios|Objetos|Juegos de patio|Juguetes)/i.test(String(R&&R.rows&&R.rows[0]&&R.rows[0].q||""));
+const lisOpen=R=>true;/*R3_OPEN*/
 function lisAuto(){const cur=H.cards&&H.cards[H.ri];if(!cur||!cur.R.lis||!lisOpen(cur.R))return;const S=cur.S;S.extra=S.extra||[];const no=H.lisno||[];
   Object.keys(H.ans||{}).forEach(id=>{const an=H.ans[id];if(!an||an.skip||!an.a)return;
     String((an.a||[])[0]||"").split("|").map(x=>x.trim()).filter(Boolean).slice(0,60).forEach(w=>{const k=j4k(w);
@@ -9315,6 +9315,36 @@ function musPhSync(){try{if(!SALA||MOV_PH)return;const s=J.state;
 {const on=onState;onState=function(){const r=on.apply(this,arguments);try{musPhSync()}catch(e){}return r}}
 document.addEventListener("pointerdown",()=>{try{if(SALA&&!MOV_PH&&SND.mOn&&SND.ctx)SND.ctx.resume()}catch(e){}},true);
 setInterval(musPhSync,1500);
+/* ================= 12 dic: «¿Vale?» los jugadores pueden reclamar respuestas marcadas mal (Lista y ¡Stop! anuladas) ================= */
+/* Servidor: la reclamación de un jugador que no escribió la palabra cuenta como voto; con la mitad de los demás, se acepta y se repuntúa */
+["claims"].forEach(k=>{if(!HKEYS.includes(k))HKEYS.push(k)});
+{const sq=startQ;startQ=function(){H.claims={};return sq.apply(this,arguments)}}
+{const hm=hostMsg;hostMsg=function(pid,m){
+  if(!(m&&m.t==="claim"))return hm.apply(this,arguments);
+  try{const p=H.players[pid];if(!p||typeof m.tok!=="string"||p.tok!==m.tok||!H.order.includes(pid))return;p.seen=Date.now();
+    if(H.phase!=="reveal"||m.g!==H.game||m.r!==H.ri+1)return;const cur=H.cards[H.ri];if(!cur)return;const R=cur.R,S=cur.S;H.claims=H.claims||{};
+    const others=Math.max(1,activeIds().length-1),need=Math.max(1,Math.ceil(others/2));
+    if(m.k==="lis"&&R.lis){const w=String(m.w||"").trim().slice(0,30);const key=j4k(w);if(!w||key.length<2)return;
+      const au=Object.keys(H.ans||{}).filter(id=>{const an=H.ans[id];return an&&an.a&&String(an.a[0]||"").split("|").some(x=>j4k(x.trim())===key)});
+      if(!au.length)return;const L=H.claims["l|"+key]=H.claims["l|"+key]||[];if(!L.includes(pid))L.push(pid);
+      if(L.filter(id=>!au.includes(id)).length>=need&&lisIdx(S,w)<0){H.lisno=(H.lisno||[]).filter(x=>x!==key);(S.extra=S.extra||[]).push(w);S.items.push([w]);lisRescore()}}
+    else if(m.k==="stop"&&R.stop){const k=String(m.p)+"|"+(m.i|0);if(!(H.j4bad||[]).includes(k)||!H.players[m.p])return;
+      const L=H.claims["s|"+k]=H.claims["s|"+k]||[];if(!L.includes(pid))L.push(pid);
+      if(L.filter(id=>id!==m.p).length>=need){H.j4bad=H.j4bad.filter(x=>x!==k);stopRescore()}}
+  }catch(e){console.error(e)}}}
+/* Móvil: botón «¿Vale?» junto a las respuestas rojas de la tabla de todos */
+{const rr=renderCorrection;renderCorrection=function(s){const r=rr.apply(this,arguments);try{const R=s&&s.card;if(!R||!(R.lis||R.stop)||!s.res||!s.sol)return r;
+  document.querySelectorAll("#allans i.ko:not([data-cl]),#stopall .j4chips span.ko:not([data-cl])").forEach(el=>{el.dataset.cl=1;
+    let msg=null;
+    if(el.tagName==="I"){const w=el.textContent.trim();if(!w)return;msg={k:"lis",w}}
+    else{const rows=[...document.querySelectorAll("#stopall .stopr")];const row=el.closest(".stopr");const i=rows.indexOf(row);const chips=[...row.querySelectorAll(".j4chips span")];const j=chips.indexOf(el);
+      const pl=(s.players||[]).filter(p=>{const x=s.res[p[0]];const w=x&&x.sw&&x.sw[i];return w&&w[0]});const p=pl[j];if(!p||!/anulada/.test(el.textContent))return;msg={k:"stop",p:p[0],i}}
+    const b=document.createElement("button");b.type="button";b.className="btn ghost clbtn";b.textContent="🙋 ¿Vale?";
+    b.onclick=e=>{e.stopPropagation();try{pubE(J.c,J.code,"/j/"+J.pid,JSON.stringify(Object.assign({t:"claim",g:s.g,r:s.r,tok:J.tok},msg)),{qos:1})}catch(x){}b.textContent="✋ Pedido enviado";b.disabled=true};
+    el.after(b)});
+  if(document.querySelector(".clbtn")&&!document.getElementById("clhelp")){const h=document.createElement("small");h.id="clhelp";h.className="muted";h.style.display="block";h.textContent="¿Una respuesta en rojo sí vale? Toca «¿Vale?»: si la mitad del resto de jugadores lo pide, se acepta y se recalculan los puntos.";(document.getElementById("allans")||document.getElementById("stopall")).appendChild(h)}
+}catch(e){console.error(e)}return r}}
+{const st=document.createElement("style");st.textContent=`.clbtn{padding:1px 8px!important;font-size:.72rem!important;margin:0 4px 0 -2px;min-height:0!important;width:auto!important;display:inline-block!important}`;document.head.appendChild(st)}
 /*/R3_JS*/
 /*F4_JS*/
 /* ===== 11 dic · F4: si el móvil que creó la partida entre móviles se cae, otro jugador la sigue desde su móvil =====
