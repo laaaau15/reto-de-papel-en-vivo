@@ -8872,12 +8872,29 @@ function betOpts(sc){sc=Math.max(0,Math.floor(sc||0));const m=Math.floor(sc/2);c
 {const s0=score;score=function(o){const r=s0.apply(this,arguments);try{const R=o&&o.R;if(R&&J7GK.some(k=>R[k])){const mult=(o.gran?3:1)*(o.sorp?2:1)*(o.rel?2:1)*(o.doble&&r.t>0&&r.br.some(b=>/Doble o nada ×2/.test(b[0]))?2:1);const cap=GRPCAP*mult;
    if(r.t>cap){r.br.push(["Tope de "+GRPCAP+" puntos por prueba",cap-r.t]);r.t=cap}}}catch(e){}return r}}
 /*/PUNTOS_B*/
+/*R2_F*/
+// ¡Stop!: una palabra que el diccionario no conoce (pueblos, nombres…) vale sola si parece una palabra de verdad; el presentador puede anularla
+{const se0=stopEval;stopEval=function(S,i,w,pid){const r=se0.apply(this,arguments);
+  if(r!=="?")return r;
+  try{const L=String(w).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zñ]/g,"");const min=S.cats[i]==="Nombre"?3:4;
+    if(L.length>=min&&/[aeiou]/.test(L)&&!/(.)\1\1/.test(L)&&!/[bcdfghjklmnpqrstvwxyz]{5,}/.test(L))return "ok"}catch(e){}
+  return r}}
+// Lista: acepta lo que se queda con la parte importante (sin «estadio», «nuevo», artículos…), si solo encaja con una respuesta
+{const SW=new Set("estadio nuevo nueva campo ciudad club fc cf ud cd sad de del la el los las y the".split(" "));
+ const tk=x=>String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(/[^a-z0-9ñ]+/).filter(t=>t.length>=3&&!SW.has(t)).map(j4f);
+ const same=(a,b)=>a===b||(a.length>=6&&b.length>=6&&lev(a,b)<=1);
+ const sub=(A,B)=>A.length&&A.every(a=>B.some(b=>same(a,b)));
+ const li1=lisIdx;lisIdx=function(S,g){let i=li1.apply(this,arguments);if(i>=0)return i;
+  const ta=tk(g);if(!ta.length||(ta.length===1&&ta[0].length<5))return -1;const hit=new Set();
+  (S.items||[]).forEach((it,k)=>{if(it.some(x=>{const tb=tk(x);return tb.length&&(sub(ta,tb)||(tb.length>=1&&sub(tb,ta)&&(tb.length>1||tb[0].length>=5)))}))hit.add(k)});
+  return hit.size===1?[...hit][0]:-1}}
+/*/R2_F*/
 /*R2_E*/
 {const hm0=hostMsg;hostMsg=function(pid,m){const r=hm0.apply(this,arguments);try{const R=H.cards&&H.cards[H.ri]&&H.cards[H.ri].R;
   if(R&&(R.wor||R.sop||R.sem)&&H.phase==="q"&&!H.paused&&m&&m.t==="ans"&&H.j7cut!==H.game+"|"+H.ri){
     const act=H.order.filter(id=>H.players[id]&&!H.players[id].nm&&!H.players[id].off);const fin=act.filter(id=>H.done[id]!=null);
     if(act.length>=2&&fin.length<act.length&&fin.length*2>=act.length){const el=(Date.now()-H.qStart)/1000;
-      if(H.qDur-el>46){H.j7cut=H.game+"|"+H.ri;H.j5d=H.qDur=Math.ceil(el+45);chyPush("⏱ ¡Quedan 45 segundos para los que faltan!");pub();renderHost()}}}}catch(e){console.error(e)}return r}}
+      if(H.qDur-el>31){H.j7cut=H.game+"|"+H.ri;H.j5d=H.qDur=Math.ceil(el+30);chyPush("⏱ ¡Quedan 30 segundos para los que faltan!");pub();renderHost()}}}}catch(e){console.error(e)}return r}}
 /*/R2_E*/
 /*R2_C*/
 {const mp0=medPh;medPh=function(s){const h=mp0.apply(this,arguments);try{const R=s&&s.card;if(R&&R.intro&&typeof h==="string")return h.replace("Sonando a trocitos","Sonando").replace("Suena a trocitos, como en la pantalla grande","Suena seguida, como en la pantalla grande")}catch(e){}return h}}
