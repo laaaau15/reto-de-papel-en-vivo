@@ -9285,6 +9285,36 @@ function phAutoSong(){try{if(!SALA)return;const a=document.getElementById("pau")
 {const rc=renderChallenge;renderChallenge=function(s){const r=rc.apply(this,arguments);try{if(SALA)setTimeout(phAutoSong,60)}catch(e){}return r}}
 // al salir de la canción, se para
 {const on=onState;onState=function(){try{if(SALA){const s=J.state;if(!s||s.phase!=="q"||!s.card||!(s.med&&s.med.k==="song")){if(!PAUD.paused)PAUD.pause();PAUD._src=""}}}catch(e){}return on.apply(this,arguments)}}
+/* ================= 12 dic: ¡Stop! en el móvil: se ven las respuestas de todos y si valen ================= */
+{const rr=renderCorrection;renderCorrection=function(s){const r=rr.apply(this,arguments);try{const R=s&&s.card;const S=s.sol;if(!R||!R.stop||!S||!s.res)return r;
+  const c=document.querySelector(".corr");if(!c||document.getElementById("stopall"))return r;
+  const pl=s.players||[];const cats=S.cats||R.rows.map(x=>x.q);
+  const cls=(st,p)=>st==="x"||st==="an"?"ko":p===2?"u":p===1?"rp":st==="?"?"q":"ok";
+  const rows=cats.map((cat,i)=>{const chips=pl.map(p=>{const x=s.res[p[0]];const w=x&&x.sw&&x.sw[i];if(!w||!w[0])return "";const [t,st,pt]=w;
+      return `<span class="${cls(st,pt)}${p[0]===J.pid?" me":""}">${esc(p[1])}: <b>${esc(t)}</b> ${st==="x"?"✗ no vale":st==="an"?"✗ anulada":pt===2?"🦄 +2":pt===1?"= repetida +1":"+0"}</span>`}).join("");
+    return `<div class="stopr"><b>${esc(cat)}</b><div class="j4chips">${chips||'<span class="ko">Nadie</span>'}</div></div>`}).join("");
+  c.insertAdjacentHTML("afterend",`<div id="stopall" class="stopall"><p class="kicker muted" style="margin:10px 0 4px">Lo que ha puesto cada uno</p>${rows}<small class="muted">🦄 solo la tiene uno (2) · = repetida (1) · ✗ no vale</small></div>`)}catch(e){console.error(e)}return r}}
+{const st=document.createElement("style");st.textContent=`.stopr{margin:6px 0}.stopr .j4chips span{font-size:.85rem;padding:3px 9px}.stopr .j4chips .u{background:rgba(255,210,90,.22);border-color:var(--sun)}.stopr .j4chips .rp{background:rgba(70,227,160,.18);border-color:var(--mint)}.stopr .j4chips .ko{opacity:.7;text-decoration:line-through;border-color:var(--coral)}.stopr .j4chips .q{border-color:#9ad0ff}.stopr .j4chips .me{outline:2px solid #fff}.prank .av.avb{width:1.9em;height:1.9em;font-size:1.1em}`;document.head.appendChild(st)}
+/* ---- lo mismo para «La palabra más larga», «Lista contrarreloj» y «Mente colmena» ---- */
+{const rr=renderCorrection;renderCorrection=function(s){const r=rr.apply(this,arguments);try{const R=s&&s.card;if(!R||!s.sol||!s.res||!(R.pal||R.lis||R.col))return r;
+  const c=document.querySelector(".corr");if(!c||document.getElementById("allans"))return r;const pl=s.players||[];
+  const row=(p,html,cls)=>`<div class="aarow${p[0]===J.pid?" me":""}"><span class="${cls||""}"><b>${esc(p[1])}</b>${html}</span></div>`;
+  let rows="";
+  if(R.pal)rows=pl.map(p=>{const x=s.res[p[0]];if(!x||x.sk||x.pw==null)return "";return row(p,x.pv?` · «${esc(x.pw)}» <small>${x.pn} letras ✓</small>`:x.pw?` · «${esc(x.pw)}» <small>✗ ${esc(x.pr||"no vale")}</small>`:" · <small>sin palabra</small>",x.pv?"okk":"koo")}).join("");
+  else if(R.lis)rows=pl.map(p=>{const x=s.res[p[0]];if(!x||x.sk||!x.lw)return "";const w=x.lw.slice(0,14).map(([t,k])=>`<i class="${k===2?"u":k?"rp":"ko"}">${esc(t)}${k===2?" 🦄":""}</i>`).join(" ");return row(p,` · <small>${esc(x.jl||"")}</small><br>${w||"<small>sin respuestas</small>"}`)}).join("");
+  else if(R.col)rows=pl.map(p=>{const x=s.res[p[0]];if(!x||x.sk||x.cw==null)return "";return row(p,` · «${esc(x.cw)}» <small>${x.cn>=2?"coincide con "+(x.cn-1):"sin coincidir"}</small>`,x.cn>=2?"okk":"")}).join("");
+  if(!rows)return r;
+  c.insertAdjacentHTML("afterend",`<div id="allans" class="stopall"><p class="kicker muted" style="margin:10px 0 4px">Lo que ha puesto cada uno</p>${rows}</div>`)}catch(e){console.error(e)}return r}}
+{const st=document.createElement("style");st.textContent=`.aarow{padding:5px 0;border-bottom:1px dashed rgba(255,255,255,.15)}.aarow.me{color:var(--sun,#ffc23d)}.aarow .koo{text-decoration:none}.aarow .koo b+*{opacity:.9}.aarow i{font-style:normal;border-radius:99px;padding:1px 8px;margin:2px 2px 0 0;display:inline-block;background:rgba(255,255,255,.1);font-size:.85rem}.aarow i.u{background:rgba(255,210,90,.22)}.aarow i.rp{background:rgba(70,227,160,.18)}.aarow i.ko{opacity:.6;text-decoration:line-through}`;document.head.appendChild(st)}
+/* ================= 12 dic: música de fondo también en los móviles invitados de «Partida entre móviles» =================
+   Sin pantalla grande, la música del concurso solo sonaba en el móvil de quien crea la partida. Ahora suena en cada móvil (se apaga con la campanita 🔕). */
+function musPhWant(){const s=J.state;return !!(SALA&&!MOV_PH&&s&&s.mov&&s.phase==="q"&&!s.paused&&J.tic&&SND.modo>=2&&!J.off&&!(s.med||(s.card&&(s.card.prog||s.card.proh))))}
+function musPhSync(){try{if(!SALA||MOV_PH)return;const s=J.state;
+  if(musPhWant()){if(!SND.mOn)SND.musicStart();try{SND.ctx&&SND.ctx.resume()}catch(e){}if(s&&typeof s.left==="number")SND.tension(s.left)}
+  else if(SND.mOn)SND.musicStop(.4)}catch(e){}}
+{const on=onState;onState=function(){const r=on.apply(this,arguments);try{musPhSync()}catch(e){}return r}}
+document.addEventListener("pointerdown",()=>{try{if(SALA&&!MOV_PH&&SND.mOn&&SND.ctx)SND.ctx.resume()}catch(e){}},true);
+setInterval(musPhSync,1500);
 /*/R3_JS*/
 /*F4_JS*/
 /* ===== 11 dic · F4: si el móvil que creó la partida entre móviles se cae, otro jugador la sigue desde su móvil =====
