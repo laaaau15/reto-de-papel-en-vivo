@@ -4715,7 +4715,7 @@ function endBind(){
 
 /* ================= Jugador (móvil) ================= */
 const J={};
-const GAMEV=23; // tanda 3: súbelo cuando cambie lo que se envían la pantalla y los móviles
+const GAMEV=24; // tanda 3: súbelo cuando cambie lo que se envían la pantalla y los móviles
 function rxBar(){return `<div class="rxbar"><p>📣 Reacciona en la pantalla grande:</p>${REACS.map(([e,t],i)=>`<button type="button" class="rxb" data-rx="${i}" aria-label="${t}">${e}<small>${t}</small></button>`).join("")}</div>`}
 document.addEventListener("click",e=>{const b=e.target.closest(".rxb");if(!b||!J.c)return;const now=Date.now();if(now-(J.lastRx||0)<700)return;J.lastRx=now;
   try{pubE(J.c,J.code,"/j/"+J.pid,JSON.stringify({t:"rx",e:+b.dataset.rx,tok:J.tok}),{qos:0})}catch(x){}b.classList.add("hit");setTimeout(()=>b.classList.remove("hit"),250);vib(15)});
@@ -9649,6 +9649,8 @@ const GMM="Encuéntralo en el mapa";
 const GMP={DUR:90,T:[[1,8],[10,7],[50,6],[150,5],[400,4],[1000,3],[2500,2],[5000,1]],NEAR:2,ES:0.55};
 KIND[GMM]="num";MK[GMM]="Acércate";EICON[GMM]="🗺️";ICON[GMM]='<span class="eic" aria-hidden="true">🗺️</span>';MECDESC[GMM]="Marca en el mapa dónde está la foto";
 HOWTO[GMM]="Sale la foto de un sitio (muchos de España, otros de todo el mundo). En el móvil tienes un mapa: muévelo y amplíalo durante 1 minuto y medio, toca donde creas que está y pulsa «📍 ¡Es aquí!». Cuanto más cerca, más puntos: a menos de 1 km +8, 10 km +7, 50 km +6, 150 km +5, 400 km +4, 1.000 km +3, 2.500 km +2 y 5.000 km +1. ¡Y quien más se acerque se lleva +2 extra!";
+// mismo tipo con su nombre anterior (13 dic): si el móvil y el ordenador tienen versiones distintas, que se vea igual
+{const O="Foto en el mapa";KIND[O]="num";MK[O]="Acércate";EICON[O]="🗺️";ICON[O]=ICON[GMM];MECDESC[O]=MECDESC[GMM];HOWTO[O]=HOWTO[GMM]}
 function gmKm(a,b,c,d){const r=Math.PI/180;const x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.min(1,Math.sqrt(x)))}
 function gmKmTxt(k){if(k<1)return `${Math.max(10,Math.round(k*1000/10)*10)} m`;if(k<10)return `${String(Math.round(k*10)/10).replace(".",",")} km`;return `${Math.round(k).toLocaleString("es-ES")} km`}
 function gmPts(k){for(const [d,p] of GMP.T)if(k<=d)return p;return 0}
@@ -9739,7 +9741,7 @@ function gmTv(){const ph=document.getElementById("gmtv");if(!ph)return;const k=p
 {const rg=resGrid;resGrid=function(R){let h=rg.apply(this,arguments);if(!h||!R||!R.gmap)return h;
   try{H.order.forEach(id=>{const x=H.res[id];const p=H.players[id];if(!x||!p)return;const lab=x.gk!=null?`🗺️ a ${gmKmTxt(x.gk)}`:"🗺️ sin marcar";
     const k=`<b class="rn">${esc(p.name)}</b><span class="rl">`;const i=h.indexOf(k);if(i<0)return;const j=h.indexOf("</span>",i+k.length);h=h.slice(0,i+k.length)+esc(lab)+h.slice(j)})}catch(e){}return h}}
-{const hd=howDemo;howDemo=function(m){if(m===GMM)return `<div class="hx" aria-hidden="true"><div class="typ">🗺️ Mueve el mapa</div><div class="cap">Toca donde está y «¡Es aquí!»</div><span class="fin" aria-hidden="true">📍</span></div>`;return hd.apply(this,arguments)}}
+{const hd=howDemo;howDemo=function(m){if(m===GMM||m==="Foto en el mapa")return `<div class="hx" aria-hidden="true"><div class="typ">🗺️ Mueve el mapa</div><div class="cap">Toca donde está y «¡Es aquí!»</div><span class="fin" aria-hidden="true">📍</span></div>`;return hd.apply(this,arguments)}}
 // en la tele, mientras se piensa, el aviso «ya ha respondido» se queda (sirve para saber quién ha marcado)
 
 /* ---------------- Móvil ---------------- */
@@ -9816,12 +9818,12 @@ let MLY=null;
 function gsvLoad(){if(MLY)return Promise.resolve();if(!MLY_TOKEN)return Promise.reject(new Error("sin token"));if(gsvLoad.p)return gsvLoad.p;
   gsvLoad.p=new Promise((ok,ko)=>{const l=document.createElement("link");l.rel="stylesheet";l.href="lb/gm/mapillary.css";document.head.appendChild(l);
     const s=document.createElement("script");s.src="lb/gm/mapillary.js";s.onload=()=>{MLY=window.mapillary&&window.mapillary.Viewer?window.mapillary:null;MLY?ok():ko(new Error("mapillary"))};
-    s.onerror=()=>{gsvLoad.p=null;ko(new Error("mapillary"))};document.head.appendChild(s)});return gsvLoad.p}
+    s.onerror=()=>{gsvLoad.p=null;ko(new Error("mapillary"))};document.head.appendChild(s);setTimeout(()=>ko(new Error("tarda")),20000)});return gsvLoad.p}
 // busca una foto de calle de Mapillary a menos de ~150 m del sitio (mejor si es 360°)
 function mlyNear(x){const d=GSV.D;const u=`https://graph.mapillary.com/images?access_token=${encodeURIComponent(MLY_TOKEN)}&fields=id,computed_geometry,geometry,is_pano&limit=60&bbox=${(x[2]-d).toFixed(5)},${(x[1]-d).toFixed(5)},${(x[2]+d).toFixed(5)},${(x[1]+d).toFixed(5)}`;
   return fetch(u).then(r=>r.ok?r.json():null).then(j=>{const L=(j&&j.data||[]).map(i=>{const g=(i.computed_geometry||i.geometry||{}).coordinates;return g?{p:String(i.id),lo:g[0],la:g[1],pano:!!i.is_pano}:null}).filter(Boolean);
     if(!L.length)return null;const dist=i=>gmKm(i.la,i.lo,x[1],x[2]);const pan=L.filter(i=>i.pano);const pool=(pan.length?pan:L).sort((a,b)=>dist(a)-dist(b));return pool[0]}).catch(()=>null)}
-function gsvFind(){if(!MLY_TOKEN)return Promise.resolve(null);return new Promise(done=>{let n=0;const tried=new Set();
+function gsvFind(){if(!MLY_TOKEN)return Promise.resolve(null);return new Promise(done0=>{let n=0;const tried=new Set();let over=0;const done=v=>{if(!over){over=1;done0(v)}};setTimeout(()=>done(null),8000);
   const next=()=>{if(n++>=GSV.TRY)return done(null);const es=Math.random()<GSV.ES;let bank=SV_B.filter(x=>!!x[3]===es&&!tried.has(x[0]));if(!bank.length)bank=SV_B.filter(x=>!tried.has(x[0]));
     const x=j4pick(bank,"rp3_gsv",z=>z[0]);tried.add(x[0]);mlyNear(x).then(f=>f?done({p:f.p,la:f.la,lo:f.lo,nm:x[0],es:x[3]}):next())};next()})}
 function mlyView(el,id,act){return new MLY.Viewer({accessToken:MLY_TOKEN,container:el,imageId:id,trackResize:true,
