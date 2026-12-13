@@ -4715,7 +4715,7 @@ function endBind(){
 
 /* ================= Jugador (móvil) ================= */
 const J={};
-const GAMEV=21; // tanda 3: súbelo cuando cambie lo que se envían la pantalla y los móviles
+const GAMEV=22; // tanda 3: súbelo cuando cambie lo que se envían la pantalla y los móviles
 function rxBar(){return `<div class="rxbar"><p>📣 Reacciona en la pantalla grande:</p>${REACS.map(([e,t],i)=>`<button type="button" class="rxb" data-rx="${i}" aria-label="${t}">${e}<small>${t}</small></button>`).join("")}</div>`}
 document.addEventListener("click",e=>{const b=e.target.closest(".rxb");if(!b||!J.c)return;const now=Date.now();if(now-(J.lastRx||0)<700)return;J.lastRx=now;
   try{pubE(J.c,J.code,"/j/"+J.pid,JSON.stringify({t:"rx",e:+b.dataset.rx,tok:J.tok}),{qos:0})}catch(x){}b.classList.add("hit");setTimeout(()=>b.classList.remove("hit"),250);vib(15)});
@@ -9442,6 +9442,202 @@ setInterval(()=>{try{if(!SALA||MOV_PH||!J.c||!J.conn||!J.movOn)return;
   b.insertAdjacentHTML("beforebegin",`<button class="btn" id="f4take">▶ Seguir la partida desde este móvil</button><p class="muted" style="margin:6px 0 12px">Se guarda la puntuación; la partida sigue aquí y los demás vuelven a conectarse solos.</p>`);
   document.getElementById("f4take").onclick=()=>{store.set(F4_KEY,{code:J.code,raw:J.snap.raw,pid:J.pid,t:Date.now()});const u=new URL(location.href);u.search="";if(CUSTOM)u.searchParams.set("broker",CUSTOM);location.href=u.toString()}}catch(e){}},2000);
 /*F4_JS_FIN*/
+/*MOV2_JS*/
+/* ================= Partida entre móviles · mejoras (13 dic) =================
+   1 «Listo ✓» y paso automático en la solución · 2 el creador recupera su partida · 3 sala del invitado con ajustes, «Estoy listo» y perfil */
+const MV2_T=20000,MV2_SAVE="rp_mv2save";
+const MV2_CSS=`#mv2bar{position:fixed;left:8px;right:8px;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:45;display:grid;gap:6px;padding:8px 10px;border-radius:16px;background:rgba(18,10,40,.94);border:1px solid rgba(255,255,255,.18);box-shadow:0 6px 24px rgba(0,0,0,.45);backdrop-filter:blur(8px)}
+#mv2bar .mv2t{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.9rem}
+#mv2bar .mv2t .mv2p{flex:1;height:5px;border-radius:9px;background:rgba(255,255,255,.15);overflow:hidden}#mv2bar .mv2t .mv2p i{display:block;height:100%;background:var(--sun,#ffc23d);transition:width .5s linear}
+#mv2bar .mv2b{display:flex;gap:6px}#mv2bar .mv2b button{flex:1;min-height:42px;padding:6px 8px;font-size:.95rem}
+#mv2bar .mv2b button.on{background:var(--ok,#3ddc97)!important;color:#05210f!important}
+html.mv2bar body{padding-bottom:calc(146px + env(safe-area-inset-bottom,0px))!important}html.mv2bar #ctlbar{display:none!important}
+.mv2back{display:grid;gap:4px;margin:10px auto 12px;max-width:520px;padding:12px;border-radius:16px;background:linear-gradient(135deg,rgba(61,220,151,.22),rgba(255,194,61,.18));border:2px solid rgba(61,220,151,.6);text-align:center}
+.mv2back b{font-size:1.1rem}.mv2back .row{display:flex;gap:8px;justify-content:center}
+.mv2cfg{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.mv2cfg span{padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.09);font-size:.85rem;font-weight:700}
+.movps>span.rdy{box-shadow:0 0 0 2px var(--ok,#3ddc97)}.movps>span .mv2ok{color:var(--ok,#3ddc97);font-weight:900}
+#mv2lr.on{background:var(--ok,#3ddc97)!important;color:#05210f!important}
+.movcode.mv2cp{cursor:pointer}
+#mv2bar .mv2rx{display:flex;gap:4px;justify-content:space-between}#mv2bar .mv2rx button{flex:1;min-height:34px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);font-size:1.25rem;line-height:1;cursor:pointer}
+#mv2bar .mv2rx button:active{transform:scale(1.2)}
+.mv2fl{position:fixed;bottom:150px;z-index:70;display:grid;justify-items:center;pointer-events:none;animation:mv2up 2.6s ease-out forwards}.mv2fl b{font-size:2.6rem;line-height:1}.mv2fl small{font-weight:800;font-size:.75rem;padding:1px 8px;border-radius:9px;background:rgba(0,0,0,.55);color:#fff}
+@keyframes mv2up{0%{transform:translateY(0) scale(.6);opacity:0}12%{transform:translateY(-20px) scale(1.1);opacity:1}100%{transform:translateY(-320px) scale(1);opacity:0}}
+#mv2toast{position:fixed;left:50%;top:10px;transform:translate(-50%,-150%);z-index:2147483600;max-width:92vw;padding:10px 14px;border-radius:14px;background:#2a1a55;color:#fff;font-weight:700;box-shadow:0 6px 24px rgba(0,0,0,.5);transition:transform .3s}#mv2toast.on{transform:translate(-50%,0)}
+#mv2away{position:fixed;left:8px;right:8px;top:8px;z-index:2147483000;padding:10px 12px;border-radius:14px;background:#ffc23d;color:#2a1600;font-weight:700;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.mv2lk{display:grid;justify-items:center;align-content:center;font-size:1rem;line-height:1.05;padding:0 4px;opacity:.85}.mv2lk small{font-size:.58rem;font-weight:700;white-space:nowrap}
+.mv2dn{display:inline-flex;gap:2px;margin-left:6px;vertical-align:middle}.mv2dn>span{display:inline-flex;position:relative}.mv2dn .av.avb{width:22px!important;height:22px!important;min-width:22px;font-size:13px!important;box-shadow:none}
+.mv2dn .av.avb svg,.mv2dn .av.avb img{width:100%!important;height:100%!important;max-width:22px;max-height:22px;object-fit:cover;border-radius:50%}.mv2dn .n{filter:grayscale(1);opacity:.35}
+.mv2pass{margin-top:8px}.mv2pass summary,.mv2more summary{cursor:pointer;font-weight:700;text-align:center;opacity:.9}.mv2pass .movps button{display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 4px;font-size:.95rem}.mv2pass .av{width:28px;height:28px;font-size:1rem}
+html.mov-lob #movgo{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:6;box-shadow:0 8px 26px rgba(0,0,0,.55)}
+#mv2bar .mv2w{flex:2;align-self:center;font-weight:700;font-size:.88rem;line-height:1.2}
+html.mv2bar #movfin{display:none!important}
+html.mov body.hasctl{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+html.mov .j6toast{top:8px;bottom:auto;transform:translate(-50%,-180%);max-width:86vw;padding:7px 12px;font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:12px}html.mov .j6toast.on{transform:translate(-50%,0)}`;
+document.head.insertAdjacentHTML("beforeend","<style>"+MV2_CSS+"</style>");
+function mv2Act(){return H.order.filter(id=>H.players[id]&&!H.players[id].off&&!H.players[id].nm)}
+function mv2Key(){return H.ri+"|"+H.game}
+// ---------- pantalla escondida (móvil que crea) ----------
+{const hm=hostMsg;hostMsg=function(pid,m){const r=hm.apply(this,arguments);
+  try{if(H.mov&&m&&["rdy","mas","lrdy"].includes(m.t)){const p=H.players[pid];if(p&&p.tok===m.tok&&H.order.includes(pid))mv2Msg(pid,m)}}catch(e){console.error(e)}return r}}
+function mv2Msg(pid,m){
+  if(m.t==="rdy"&&H.phase==="reveal"&&H.advAt){H.rdy=H.rdy||[];if(!H.rdy.includes(pid))H.rdy.push(pid);pub();mv2Chk()}
+  else if(m.t==="mas"&&H.phase==="reveal"&&H.advAt){H.advAt=Math.min(Date.now()+60000,Math.max(H.advAt,Date.now())+15000);H.rdy=(H.rdy||[]).filter(x=>x!==pid);pub()}
+  else if(m.t==="lrdy"&&H.phase==="lobby"){H.lrdy=H.lrdy||{};H.lrdy[pid]=!!m.v;pub()}}
+// cada vez que se publica: ¿empieza una solución nueva? → reloj de 20 s
+{const pb=pub;pub=function(){try{if(H.mov&&!SALA){if(H.phase==="reveal"){if(H.advK!==mv2Key()){H.advK=mv2Key();H.rdy=[];H.advAt=Date.now()+MV2_T}}else H.advAt=0;
+  if(H.phase!=="lobby"&&H.lrdy)H.lrdy=null}}catch(e){}return pb.apply(this,arguments)}}
+{const pe=pubE;pubE=function(c,code,t,txt,o,cb){
+  if(!SALA&&H.mov&&txt&&t==="/estado"){try{const s=JSON.parse(txt);
+    if(H.phase==="reveal"&&H.advAt){s.adv=Math.max(0,Math.round((H.advAt-Date.now())/1000));s.rdy=H.rdy||[]}
+    if(H.rxq){const n=Date.now();const q=H.rxq.filter(x=>n-x[3]<6000);if(q.length)s.rx=q.map(x=>x.slice(0,3))}if(H.away)s.away=1;
+    if(H.phase==="lobby"){s.lrdy=Object.keys(H.lrdy||{}).filter(k=>H.lrdy[k]);s.mcfg={p:packName(H.cats||[]),d:H.qDur||0}}
+    txt=JSON.stringify(s)}catch(e){}}
+  if(!SALA&&H.mov&&t==="/snap"&&txt&&!H.f4y){try{store.set(MV2_SAVE,{code:H.code,raw:txt,pid:H.ctl,ep:H.ep||0,t:Date.now()})}catch(e){}}
+  return pe.call(this,c,code,t,txt,o,cb)}}
+function mv2Chk(){if(!H.mov||H.phase!=="reveal"||!H.advAt||H.paused||H.away)return;const act=mv2Act();
+  const all=act.length>0&&act.every(id=>(H.rdy||[]).includes(id));if(!all&&Date.now()<H.advAt)return;
+  if(H.advFired===H.advK)return;const b=document.querySelector("[data-next]");if(!b||b.disabled||H.drum)return;H.advFired=H.advK;setTimeout(()=>{if(H.phase==="reveal"&&H.advK===H.advFired){H.mv2autoAt=Date.now();b.click()}},all?600:0)}
+// si quien crea pulsa «Siguiente» justo cuando ha pasado solo, no se salta otra pantalla
+{const cd=ctlDo;ctlDo=function(a){if(H.mov&&a==="next"&&Date.now()-(H.mv2autoAt||0)<1500)return;return cd.apply(this,arguments)}}
+setInterval(()=>{try{if(typeof SALA!=="undefined"&&!SALA)mv2Chk()}catch(e){}},1000);
+// la intro «¡Empieza el show!» es para la tele: entre móviles dura menos
+{const si=showIntro;showIntro=function(){const r=si.apply(this,arguments);try{if(H.mov){clearTimeout(H.introT);H.introT=setTimeout(()=>{if(H.phase==="intro")nextCard()},2500)}}catch(e){}return r}}
+// salir de verdad: ya no hay partida que recuperar
+{const se=window.soloExit;window.soloExit=function(){try{if(H.mov)localStorage.removeItem(MV2_SAVE)}catch(e){}return se.apply(this,arguments)}}
+// ---------- portada: «Volver a mi partida» (6 h) ----------
+function mv2Saved(){const d=store.get(MV2_SAVE,null);if(!d||!d.raw||!d.pid||Date.now()-d.t>6*3600e3)return null;return d}
+{const l0=landing;landing=function(){const r=l0.apply(this,arguments);try{const d=mv2Saved();const cr=document.getElementById("crear");
+  if(d&&cr&&!document.getElementById("mv2back")&&!store.get(F4_KEY,null)){
+    const t8=document.getElementById("t8back");if(t8&&t8.textContent.includes(d.code))t8.remove();
+    app.insertAdjacentHTML("afterbegin",`<div class="mv2back" id="mv2back"><b>📱 Tienes una partida entre móviles a medias</b><span class="muted">Sala ${esc(d.code)} · hace ${mv2Ago(d.t)}. Los demás pueden seguir dentro.</span><div class="row"><button type="button" class="btn pink" id="mv2go">▶ Volver a mi partida</button><button type="button" class="btn ghost" id="mv2no">Descartar</button></div></div>`);
+    document.getElementById("mv2no").onclick=()=>{localStorage.removeItem(MV2_SAVE);document.getElementById("mv2back").remove()};
+    document.getElementById("mv2go").onclick=e=>{e.currentTarget.disabled=true;mv2Resume(d)}}}catch(e){console.error(e)}return r}}
+function mv2Ago(t){const m=Math.round((Date.now()-t)/60000);return m<1?"un momento":m<60?m+" min":Math.round(m/60)+" h"}
+function mv2Resume(d){let snap;try{snap=JSON.parse(d.raw)}catch(e){return}
+  // con el número de relevo que tenía: si otro jugador la ha seguido entretanto (relevo mayor), este móvil entra como jugador
+  snap.ep=(d.ep||0)-1;SND.unlock();f4Take({raw:JSON.stringify(snap),pid:d.pid,t:Date.now()})}
+// ---------- móviles ----------
+function mv2Sig(s){const o=Object.assign({},s);delete o.adv;delete o.rdy;delete o.rx;delete o.away;return JSON.stringify(o)}
+{const os=onState;onState=function(){const s=J.state;
+  try{if(s&&s.mov){mv2RxIn(s);mv2Away(s);if(s.adv!=null)J.mv2end=Date.now()+s.adv*1000;const sig=mv2Sig(s);
+    if(s.phase==="reveal"&&J.mv2sig===sig&&!J.off){mv2Bar();ctlBar();return}J.mv2sig=sig}}catch(e){}
+  const r=os.apply(this,arguments);try{mv2Bar()}catch(e){}return r}}
+function mv2Send(o){try{o.tok=J.tok;pubE(J.c,J.code,"/j/"+J.pid,JSON.stringify(o),{qos:1})}catch(e){}}
+function mv2Bar(){const s=J.state;let b=document.getElementById("mv2bar");
+  const fin=!!(s&&s.mov&&s.phase==="end"&&!J.off&&!J.kicked&&s.players.some(p=>p[0]===J.pid));
+  const on=fin||!!(s&&s.mov&&s.phase==="reveal"&&s.adv!=null&&!J.off&&!J.kicked&&s.players.some(p=>p[0]===J.pid));
+  document.documentElement.classList.toggle("mv2bar",on);if(!on){if(b)b.remove();clearInterval(J.mv2t);return}
+  if(fin){clearInterval(J.mv2t);const mine=ctlMine(s);const cr=s.players.find(p=>p[0]===s.ctl);
+    const h=`<div class="mv2b">${mine?`<button type="button" class="btn pink" data-mv2="next">🔄 Volver a jugar</button>${MOV_PH?'<button type="button" class="btn ghost" data-solo="exit">🏠 Terminar</button>':""}`:`<span class="mv2w">⏳ Espera a que ${esc(cr?cr[1]:"quien creó la partida")} prepare otra</span><button type="button" class="btn ghost" data-mv2="salir">🚪 Salir</button>`}</div>${mv2RxRow()}`;
+    if(!b){b=document.createElement("div");b.id="mv2bar";document.body.appendChild(b);b.onclick=mv2BarClick}if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}return}
+  const rdy=s.rdy||[];const me=rdy.includes(J.pid);const mine=ctlMine(s);const n=s.players.length;
+  const html=`<div class="mv2t"><span id="mv2cd"></span><span class="mv2p"><i id="mv2pi"></i></span><span>✓ ${rdy.length}/${n}</span></div>
+   <div class="mv2b"><button type="button" class="btn ${me?"on":"pink"}" data-mv2="rdy" ${me?"disabled":""}>${me?"✓ Listo":"✓ Estoy listo"}</button><button type="button" class="btn ghost" data-mv2="mas">⏳ +15 s</button>${mine&&s.nx?`<button type="button" class="btn ghost" data-mv2="next">${esc(s.nx.replace(/^▶\s*/,""))} ▶</button>`:""}</div>${mv2RxRow()}`;
+  if(!b){b=document.createElement("div");b.id="mv2bar";document.body.appendChild(b);b.onclick=mv2BarClick}
+  if(b.dataset.h!==html){b.dataset.h=html;b.innerHTML=html}
+  const upd=()=>{const t=document.getElementById("mv2cd");if(!t)return;const left=Math.max(0,Math.ceil(((J.mv2end||0)-Date.now())/1000));
+    const all=rdy.length>=n;t.textContent=all?"¡Todos listos!":left>0?`Siguiente en ${left} s`:"Pasando…";const i=document.getElementById("mv2pi");if(i)i.style.width=Math.min(100,left/((MV2_T/1000)||20)*100)+"%"};
+  upd();clearInterval(J.mv2t);J.mv2t=setInterval(upd,500)}
+function mv2BarClick(e){const x=e.target.closest("[data-mv2]");if(!x||x.disabled)return;const a=x.dataset.mv2;
+  if(a==="next"){ctlSend("next");x.disabled=true;setTimeout(()=>{if(x.isConnected)x.disabled=false},1500);return}
+  if(a==="salir"){if(!x.dataset.sure){x.dataset.sure=1;x.textContent="¿Salir? Toca otra vez";return}store.set("rp_in_"+J.code,false);try{J.c.end(true)}catch(e){}const u=new URL(location.href);u.search="";if(CUSTOM)u.searchParams.set("broker",CUSTOM);location.href=u.toString();return}
+  mv2Send({t:a});vib(20);if(a==="rdy"){x.classList.add("on");x.disabled=true;x.textContent="✓ Listo"}else{x.disabled=true;setTimeout(()=>{if(x.isConnected)x.disabled=false},2000)}}
+// sala de espera: ajustes, «Estoy listo» y cambiar avatar o mote (invitados); quién está listo (quien crea)
+{const ml=movLobby;movLobby=function(s){const r=ml.apply(this,arguments);try{mv2Lobby(s)}catch(e){console.error(e)}return r}}
+function mv2Lobby(s){const mine=s.ctl===J.pid;const lr=s.lrdy||[];const pn=document.querySelector(".ph .panel");if(!pn)return;
+  const sp=pn.querySelectorAll(".movps>span");s.players.forEach((p,i)=>{const e=sp[i];if(e&&p[0]!==s.ctl&&lr.includes(p[0])){e.classList.add("rdy");e.insertAdjacentHTML("beforeend",'<span class="mv2ok">✓</span>')}});
+  const c=s.mcfg;const cfg=c?`<div class="mv2cfg"><span>🃏 ${s.total} tarjetas</span><span>📚 ${esc(c.p)}</span>${c.d?`<span>⏱️ ${c.d>=60?(c.d%60?Math.floor(c.d/60)+":"+String(c.d%60).padStart(2,"0"):c.d/60)+" min":c.d+" s"} por tarjeta</span>`:""}</div>`:"";
+  if(mine){mv2LobbyMine(s,pn);const gs=s.players.filter(p=>p[0]!==s.ctl);const nr=gs.filter(p=>!lr.includes(p[0]));const go=document.getElementById("movgo");
+    if(go&&gs.length){go.insertAdjacentHTML("beforebegin",`<p class="muted" style="margin:0;text-align:center">${nr.length?`Listos: ${gs.length-nr.length} de ${gs.length}`:"✅ ¡Todos listos!"}</p>`);
+      const warn=()=>{go.textContent=`Aún no ${nr.length===1?"está listo":"están listos"}: ${nr.map(p=>p[1]).join(", ")}. ¿Empezar ya? Toca otra vez`};
+      if(nr.length){if(Date.now()-(J.mv2sure||0)<8000)warn();go.addEventListener("click",e=>{if(Date.now()-(J.mv2sure||0)<8000)return;e.stopImmediatePropagation();J.mv2sure=Date.now();warn()},true)}}
+    return}
+  const me=lr.includes(J.pid);const inG=s.players.some(p=>p[0]===J.pid);
+  const big=pn.querySelector(".big");if(big&&cfg)big.insertAdjacentHTML("afterend",cfg);
+  pn.insertAdjacentHTML("beforeend",`${inG?`<button type="button" class="btn ${me?"on":"pink"}" id="mv2lr">${me?"✓ ¡Estoy listo! (toca para quitarlo)":"✋ Estoy listo"}</button>`:""}<button type="button" class="btn ghost" id="mv2pf">✏️ Cambiar mi avatar o mote</button><button type="button" class="linkbtn" id="mv2cc">📋 Copiar el enlace para invitar a alguien más</button>`);
+  const lb=document.getElementById("mv2lr");if(lb)lb.onclick=()=>{mv2Send({t:"lrdy",v:!me});lb.disabled=true;vib(20)};
+  document.getElementById("mv2pf").onclick=()=>{try{perfOpen();const w=setInterval(()=>{if(!document.getElementById("j6prof")){clearInterval(w);try{const a=store.get("rp_av",null),nm=store.get("rp_nombre","");if(AVATARES.includes(a))J.av=a;J.bg=bgOk(store.get("rp_avbg",J.bg||1));if(nm)J.name=String(nm).slice(0,16)}catch(e){}sendJoin()}},500)}catch(e){console.error(e)}};
+  document.getElementById("mv2cc").onclick=e=>copyTxt(movUrl(),e.currentTarget,"✅ Enlace copiado")}
+// ---------- 4 · reacciones entre móviles ----------
+{const hm=hostMsg;hostMsg=function(pid,m){const r=hm.apply(this,arguments);
+  try{if(H.mov&&m&&m.t==="rx"&&Number.isInteger(m.e)&&m.e>=0&&m.e<REACS.length){const p=H.players[pid];const now=Date.now();
+    if(p&&p.tok===m.tok&&now-(p.mv2rx||0)>1200){p.mv2rx=now;H.rxq=(H.rxq||[]).filter(x=>now-x[3]<6000).slice(-5);H.rxn=(H.rxn||0)+1;H.rxq.push([pid,m.e,H.rxn,now]);pub()}}}catch(e){}return r}}
+function mv2RxRow(){return `<div class="mv2rx">${REACS.map(([e,t],i)=>`<button type="button" data-mv2rx="${i}" aria-label="${t}">${e}</button>`).join("")}</div>`}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-mv2rx]");if(!b||!J.c)return;const i=+b.dataset.mv2rx;
+  const now=Date.now();if(now-(J.mv2rxAt||0)<1200)return;J.mv2rxAt=now;try{pubE(J.c,J.code,"/j/"+J.pid,JSON.stringify({t:"rx",e:i,tok:J.tok}),{qos:0})}catch(x){}
+  vib(15);mv2Float(i,J.pid)});
+function mv2RxIn(s){const q=s.rx||[];const mx=q.reduce((a,x)=>Math.max(a,x[2]),0);if(J.mv2rxN==null){J.mv2rxN=mx;return}
+  q.forEach(x=>{if(x[2]>J.mv2rxN&&x[0]!==J.pid)mv2Float(x[1],x[0])});if(mx>J.mv2rxN)J.mv2rxN=mx;if(mx<J.mv2rxN&&!q.length)J.mv2rxN=mx}
+function mv2Float(i,pid){const r=REACS[i];if(!r)return;const s=J.state||{players:[]};const p=s.players.find(x=>x[0]===pid);
+  const el=document.createElement("div");el.className="mv2fl";el.style.left=(10+Math.random()*70)+"%";
+  el.innerHTML=`<b>${r[0]}</b><small>${p?esc(p[1]):""}</small>`;document.body.appendChild(el);setTimeout(()=>el.remove(),2600)}
+// ---------- 5 · si quien crea la partida cambia de app o bloquea el móvil ----------
+document.addEventListener("visibilitychange",()=>{try{if(SALA||!H.mov||!H.c||H.f4y)return;
+  if(document.visibilityState==="hidden"){H.away=Date.now();if((H.phase==="q"||H.phase==="how")&&!H.paused){togglePause();H.awayP=1}pub()}
+  else if(H.away){const t=Date.now()-H.away;H.away=0;if(H.awayP){H.awayP=0;if(H.paused)togglePause()}
+    if(H.phase==="reveal"&&H.advAt)H.advAt=Math.max(H.advAt,Date.now()+8000);pub();
+    if(t>3000)mv2Toast(`⏸ Has estado fuera ${t<60000?Math.round(t/1000)+" s":Math.round(t/60000)+" min"}. La partida estaba en pausa para todos: ¡seguimos!`)}}catch(e){}});
+function mv2Toast(t){let d=document.getElementById("mv2toast");if(!d){d=document.createElement("div");d.id="mv2toast";document.body.appendChild(d)}d.textContent=t;d.classList.add("on");clearTimeout(d._h);d._h=setTimeout(()=>d.classList.remove("on"),5000)}
+function mv2Away(s){let b=document.getElementById("mv2away");const on=!!(s&&s.mov&&s.away&&!ctlMine(s)&&!J.off&&s.phase!=="lobby");
+  if(!on){if(b)b.remove();return}const cr=s.players.find(p=>p[0]===s.ctl);
+  if(!b){b=document.createElement("div");b.id="mv2away";document.body.appendChild(b)}
+  b.innerHTML=`⏸ <b>${esc(cr?cr[1]:"Quien creó la partida")}</b> ha salido de la app un momento. La partida sigue cuando vuelva.`}
+MOV_TX.push([/la partida sigue en cuanto vuelva\.$/g,"la partida sigue en cuanto vuelva. Puede que haya bloqueado el móvil o cambiado de app. Si tarda, aquí saldrá un botón para seguir la partida desde tu móvil (con los mismos puntos)."]);
+{const cb=ctlBar;ctlBar=function(){const r=cb.apply(this,arguments);try{const b=document.getElementById("ctlbar");const s=J.state;
+  if(b&&s&&s.mov&&MOV_PH&&!b.querySelector(".mv2lk")){const c=b.querySelector(".cb");if(c)c.insertAdjacentHTML("afterbegin",'<span class="mv2lk" title="La partida vive en tu móvil">🔒<small>No bloquees<br>el móvil</small></span>')}}catch(e){}return r}}
+// ---------- 6 · quién ha respondido ya ----------
+{const fh=faltaH;faltaH=function(s,fin){const r=fh.apply(this,arguments);try{if(s&&s.mov&&s.phase==="q"&&s.players.length>1){
+  const act=s.pen?s.pen:s.players.filter(p=>s.modo!=="super"||p[6]!==0).map(p=>p[0]);const dn=s.dn||[];
+  return r+`<span class="mv2dn">${act.map(id=>{const p=s.players.find(x=>x[0]===id);return p?`<span class="${dn.includes(id)?"y":"n"}" title="${esc(p[1])}${dn.includes(id)?" ya ha respondido":" está pensando"}">${rankAv(s,[id,p[1],0,p[2]])}</span>`:""}).join("")}</span>`}}catch(e){}return r}}
+// ---------- 7 · pasar la sala a otra persona (usa el relevo de F4) ----------
+{const hm=hostMsg;hostMsg=function(pid,m){const r=hm.apply(this,arguments);
+  try{if(H.mov&&m&&m.t==="pass"&&pid===H.ctl&&H.players[pid]&&H.players[pid].tok===m.tok&&m.to!==pid&&H.players[m.to]&&!H.players[m.to].off){
+    H.f4l=0;f4Snap();const to=m.to;setTimeout(()=>{try{priv(to,{t:"take"})}catch(e){}},700)}}catch(e){}return r}}
+{const fe=f4Ep;f4Ep=function(){const r=fe.apply(this,arguments);try{if(H.f4y)localStorage.removeItem(MV2_SAVE)}catch(e){}return r}}
+{const op=onPriv;onPriv=function(m){if(m&&m.t==="take"&&J.state&&J.state.mov&&!MOV_PH){mv2Take(0);return}return op.apply(this,arguments)}}
+function mv2Take(n){if(!J.snap){if(n<10)setTimeout(()=>mv2Take(n+1),500);return}
+  pmsg(`<p class="big">👑 ¡Ahora la sala es tuya!</p><p>Un momento: la partida pasa a este móvil. Los demás se conectan solos.</p>`);
+  store.set(F4_KEY,{code:J.code,raw:J.snap.raw,pid:J.pid,t:Date.now()});const u=new URL(location.href);u.search="";if(CUSTOM)u.searchParams.set("broker",CUSTOM);setTimeout(()=>{location.href=u.toString()},600)}
+function mv2PassH(s){const o=s.players.filter(p=>p[0]!==J.pid);if(!o.length)return"";
+  return `<details class="mv2pass"><summary>👑 Pasar la sala a otra persona</summary><p class="muted" style="margin:6px 0">Por si te tienes que ir o te queda poca batería. La partida sigue en su móvil con los mismos puntos, y tú sigues jugando.</p><div class="movps">${o.map(p=>`<button type="button" class="btn ghost" data-mv2pass="${esc(p[0])}">${avc(p[2],p[8]||0)} ${esc(p[1])}</button>`).join("")}</div></details>`}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-mv2pass]");if(!b||!J.c)return;
+  if(!b.dataset.sure){b.dataset.sure=1;b.dataset.t=b.innerHTML;b.textContent="¿Seguro? Toca otra vez";setTimeout(()=>{if(b.isConnected&&b.dataset.sure){delete b.dataset.sure;b.innerHTML=b.dataset.t}},3000);return}
+  mv2Send({t:"pass",to:b.dataset.mv2pass});b.disabled=true;b.textContent="Pasando la sala…"});
+{const rc=renderCorrection;renderCorrection=function(s){const r=rc.apply(this,arguments);try{if(s&&s.mov&&ctlMine(s)&&MOV_PH){const pin=document.querySelector(".ph .pin");if(pin)pin.insertAdjacentHTML("beforeend",mv2PassH(s))}}catch(e){}return r}}
+// ---------- 8 · sala de quien crea más corta, con «Empezar» siempre a mano ----------
+function mv2LobbyMine(s,pn){const p0=pn.querySelector(".movl>p:not(.kicker)");if(p0)p0.textContent="Invita a los demás con este código o mándales el enlace:";
+  const wa=document.getElementById("movwa"),cp=document.getElementById("movcp"),sh=document.getElementById("movsh");
+  if(sh&&wa&&cp){sh.textContent="📤 Invitar";wa.insertAdjacentHTML("beforebegin",'<details class="mv2more"><summary>Más formas de invitar</summary><div style="display:grid;gap:8px;margin-top:8px"></div></details>');const box=pn.querySelector(".mv2more>div");box.appendChild(wa);box.appendChild(cp);const qd=document.getElementById("movqd");if(qd)box.appendChild(qd)}
+  const fin=pn.querySelector(".movl>p.muted:last-child");if(fin)fin.innerHTML="Tú pasas de pantalla. <b>No cierres esta página ni bloquees el móvil</b>: la partida vive en tu móvil.";
+  const go=document.getElementById("movgo");if(go)go.insertAdjacentHTML("afterend",mv2PassH(s))}
+// ---------- 9 · vibración (Android; en iPhone la web no puede vibrar) ----------
+{const t0=SND.tic;SND.tic=function(){try{const s=J.state;if(SALA&&s&&s.mov&&s.phase==="q"&&J.qEnd){const l=Math.ceil((J.qEnd-Date.now())/1000);if(l>0&&l<=3)vib(35)}}catch(e){}return t0.apply(this,arguments)}}
+{const os=onState;onState=function(){const s=J.state;try{if(s&&s.mov){const ph=s.phase+"|"+(s.card?roundKey(s):"");if(J.mv2ph!==ph){const prev=J.mv2ph||"";J.mv2ph=ph;
+  if(s.phase==="intro"&&prev.startsWith("lobby"))vib([80,60,80]);
+  if(s.phase==="q"&&!s.pen)vib(30);
+  if(s.phase==="reveal"){const r=(s.res||{})[J.pid];if(r&&!r.sk&&!r.pl&&s.card&&r.h>=size(s.card)/2)vib(50)}
+  if(s.phase==="end"){const rk=myRank(s);if(rk&&rk.pos===1)vib([100,60,100,60,300])}}}}catch(e){}return os.apply(this,arguments)}}
+// ---------- arreglos del análisis (M2-M6) ----------
+// solución más corta: sin «Vas 2.º de 3» (ya está la clasificación), sin «Total» repetido, clasificación de 3 + tú
+{const rc=renderCorrection;renderCorrection=function(s){const r=rc.apply(this,arguments);try{if(s&&s.mov){const pin=document.querySelector(".ph .pin");if(pin){
+  [...pin.querySelectorAll(":scope>p")].forEach(p=>{if(/^Vas \S+ de \d+ con /.test(p.textContent.trim()))p.remove()});
+  const br=pin.querySelector(".brk");if(br&&br.querySelectorAll(":scope>div:not(.tot)").length<=1){const t=br.querySelector(".tot");if(t)t.remove()}}}}catch(e){}return r}}
+{const rp=rankPh;rankPh=function(s,top){if(s&&s.mov&&s.phase==="reveal"&&(!top||top===5))top=3;return rp.call(this,s,top)}}
+// final: empates y 0 puntos; los invitados pueden salir; quien crea vuelve a la sala desde la barra
+{const pr=playerRender;playerRender=function(){const r=pr.apply(this,arguments);try{const s=J.state;if(s&&s.mov&&s.phase==="end"&&!J.off){const rk=myRank(s);const big=document.querySelector(".ph .panel .big");
+  if(rk&&big&&!s.trank){const sc=(s.rank||[]).map(x=>x[2]);const top=Math.max(...sc);const nTop=sc.filter(x=>x===top).length;
+    if(rk.score===top&&nTop>1)big.textContent=top>0?`🤝 ¡Empate en cabeza con ${nTop-1===1?"otra persona":`${nTop-1} más`}!`:"🤝 Empate a cero";
+    else if(rk.pos===1&&top<=0)big.textContent="Fin de la partida";
+    else if(rk.pos>1&&rk.pos===rk.of)big.textContent=`Has quedado ${ord(rk.pos)}`}
+  if(ctlMine(s))document.querySelectorAll(".ph .panel p.muted").forEach(p=>{if(/aparecerá aquí sola/.test(p.textContent))p.remove()})}}catch(e){}try{mv2Bar()}catch(e){}return r}}
+// textos que aún hablaban de la tele o del presentador
+MOV_TX.push([/La pantalla del presentador tiene una versión antigua del juego: que recargue su página\./g,"El móvil que creó la partida tiene una versión antigua del juego: que recargue la página."],[/del presentador/g,"de quien creó la partida"],[/el presentador/g,"quien creó la partida"]);
+const MV2_TX=[[/Si se empieza otra partida, aparecerá aquí sola\./g,"Si quien creó la partida empieza otra, aparecerá aquí sola: no hace falta que hagas nada."],[/Suena en la tele… ¡responded en el móvil!/g,"Suena en vuestros móviles… ¡responded!"],
+  [/Cambiar de código, mote o avatar/g,"Salir de esta partida"],[/¡Saluda al público!/g,"¡Empezamos!"]];
+{const mt=movTxt;movTxt=function(root){mt.apply(this,arguments);const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;const L=[];
+  while((n=w.nextNode()))if(/aparecerá aquí sola|Suena en la tele|Cambiar de código, mote|Saluda al público/.test(n.nodeValue))L.push(n);
+  L.forEach(t=>{let v=t.nodeValue;MV2_TX.forEach(([a,b])=>{v=v.replace(a,b)});if(v!==t.nodeValue)t.nodeValue=v})}}
+/*MOV2_JS_FIN*/
 /* ================= Arranque ================= */
 const SALA=(P.get("sala")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,5);
 if(typeof mqtt==="undefined"){app.innerHTML='<p class="err" style="padding:20px">No se ha podido cargar el juego. Recarga la página.</p>'}
