@@ -9878,6 +9878,40 @@ function gsvUI(s){const R=s.card;const d=draft();const pc=document.querySelector
 .gsvst .mapillary-attribution-container a,.gsvtv .mapillary-attribution-container a{pointer-events:none}.gsvst,.gsvtv{position:relative}
 `;document.head.appendChild(st)}
 /*/GMAP_JS*/
+/*SOLOPASS_JS*/
+/* ================= 13 dic (Laura): «Pasar» en el modo solitario =================
+   Mientras dura una tarjeta o prueba, botón «🏳️ Pasar» para no esperar a que se acabe el tiempo:
+   se corrige ya y sale la solución. Lo que ya llevaras (aciertos del Top 5, palabras escritas…) cuenta igual. */
+document.head.insertAdjacentHTML("beforeend",`<style>
+html.solo-ph .sendbar.soloe{display:none!important}
+#ctlbar [data-solopass][data-sure]{background:#ffd166!important;color:#3a2600!important;border-color:#ffd166!important}
+</style>`);
+function soloSendVis(){const b=document.getElementById("send");return !!(b&&b.isConnected&&getComputedStyle(b).display!=="none"&&b.offsetParent!==null)}
+function soloPassGo(){const s=J.state;if(!s||s.phase!=="q")return;
+  // si ya hay algo puesto y se puede enviar, se envía (con un solo jugador eso ya corrige); si no, se corrige ya desde el mando
+  const sd=document.getElementById("send");const m=sd&&/\((\d+)\s*\/\s*\d+\)/.exec(sd.textContent||"");
+  if(soloSendVis()&&!sd.disabled&&m&&+m[1]>0){sd.click()}else ctlSend("next");
+  const k=J.state&&J.state.ri+"|"+J.state.g;setTimeout(()=>{const t=J.state;if(t&&t.phase==="q"&&t.ri+"|"+t.g===k)ctlSend("next")},1200)}
+function soloPassTap(b){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="¿Pasar? Toca otra vez";
+    setTimeout(()=>{if(b.isConnected&&b.dataset.sure){delete b.dataset.sure;soloPass()}},2500);return}
+  delete b.dataset.sure;b.dataset.gone=1;b.disabled=true;b.textContent="🏳️ Pasando…";soloPassGo()}
+function soloPass(){if(!SOLO_PH)return;const s=J.state||{};const q=s.phase==="q"&&!J.off;
+  // en la tarjeta, la barra del mando se queda visible con «⏸ Pausa» y «🏳️ Pasar» (antes se escondía si había «Enviar»,
+  // y en el Top 5 hay un «Enviar» escondido: Laura se quedaba sin poder pasar)
+  if(q)document.documentElement.classList.remove("solo-send");
+  // una barra de «Enviar» vacía (Top 5…) ya no tapa la casilla de escribir
+  document.querySelectorAll(".sendbar").forEach(sb=>{const e=![...sb.children].some(c=>getComputedStyle(c).display!=="none");if(sb.classList.contains("soloe")!==e)sb.classList.toggle("soloe",e)});
+  const nb=document.querySelector("#ctlbar [data-ca='next']");
+  if(nb){if(q){if(!nb.dataset.sure&&!nb.dataset.gone){nb.dataset.solopass=1;if(nb.className!=="btn ghost")nb.className="btn ghost";if(nb.textContent!=="🏳️ Pasar")nb.textContent="🏳️ Pasar";if(nb.disabled)nb.disabled=false}}
+    else if(nb.dataset.solopass){const b=document.getElementById("ctlbar");if(b)delete b.dataset.h;nb.removeAttribute("data-solopass");try{ctlBar()}catch(e){}}}
+  const k=document.querySelector("#ctlbar .ck");if(k&&q&&k.textContent!=="🎯 Modo solitario · ¿no te lo sabes? Pasa")k.textContent="🎯 Modo solitario · ¿no te lo sabes? Pasa"}
+if(SOLO_PH){
+  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#ctlbar [data-solopass]");if(!b||b.disabled)return;e.preventDefault();e.stopPropagation();soloPassTap(b)},true);
+  {const sp0=soloPh;soloPh=function(){const r=sp0.apply(this,arguments);try{soloPass()}catch(e){}return r};window.soloPh=soloPh}
+  {const cb=ctlBar;ctlBar=function(){const r=cb.apply(this,arguments);try{soloPass()}catch(e){}return r}}
+  let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{soloPass()}catch(e){}})}).observe(document.body||document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["style","hidden"]});
+}
+/*SOLOPASS_JS_FIN*/
 /* ================= Arranque ================= */
 const SALA=(P.get("sala")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,5);
 if(typeof mqtt==="undefined"){app.innerHTML='<p class="err" style="padding:20px">No se ha podido cargar el juego. Recarga la página.</p>'}
