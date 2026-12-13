@@ -8523,21 +8523,28 @@ html.mov .rxbar,html.mov #lejosb{display:none!important}
 .movqr{max-width:200px;margin:8px auto 0;background:#fff;border-radius:12px;padding:6px}.movqr svg{display:block;width:100%;height:auto}
 .movl details summary{cursor:pointer;font-weight:700;text-align:center}
 #movgo{font-size:1.2rem;padding:14px 12px}
+.movwhere{display:grid;gap:8px}.movwb{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.movwb button{display:grid;gap:3px;justify-items:center;text-align:center;padding:10px 8px;border-radius:14px;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.2);color:inherit;font:inherit;cursor:pointer}
+.movwb button span{font-size:1.7rem;line-height:1}.movwb button small{opacity:.8;font-size:.78em;line-height:1.25}
+.movwb button[aria-pressed=true]{border-color:#ffd166;background:rgba(255,209,102,.16);box-shadow:0 0 0 2px rgba(255,209,102,.35)}
 html.mov-lob #ctlbar{display:none!important}html.mov-lob body.hasctl{padding-bottom:12px!important}`;
 document.head.insertAdjacentHTML("beforeend","<style>"+MOV_CSS+"</style>");
 SOLO.mov=false;
+// 13 dic (Laura): quien crea elige si estáis todos en la misma habitación (salen también las pruebas de hablar y actuar) o si alguien juega a distancia (no salen)
+const MOV_CK="rp3_movc";function movCerca(){return !!(typeof H!=="undefined"&&H.mov&&H.movCerca)}
+window.movSetCerca=function(v){H.movCerca=!!v;store.set(MOV_CK,!!v);try{pub()}catch(e){}};
 // ---- portada: botón debajo de «Modo solitario» ----
 {const l0_mov=landing;landing=function(){const r=l0_mov.apply(this,arguments);try{const cr=document.getElementById("crear");const sb=document.getElementById("solob");
   if(cr&&sb&&!document.getElementById("movb")){const after=document.querySelector(".solost")||sb;
-    after.insertAdjacentHTML("afterend",`<button type="button" class="btn3d movb" id="movb"><span>📱 Partida entre móviles</span><small>2 o más móviles, juntos o a distancia, sin pantalla grande</small></button><p class="status muted solost">Tú creas la partida y también juegas. Los demás entran con el código desde su móvil. Sin equipos ni pruebas de hablar o actuar.</p>`);
+    after.insertAdjacentHTML("afterend",`<button type="button" class="btn3d movb" id="movb"><span>📱 Partida entre móviles</span><small>2 o más móviles, juntos o a distancia, sin pantalla grande</small></button><p class="status muted solost">Tú creas la partida y también juegas. Los demás entran con el código desde su móvil. Sin equipos. Al crearla eliges si estáis todos juntos o alguien juega a distancia.</p>`);
     sb.addEventListener("click",()=>{SOLO.mov=false},true);
     document.getElementById("movb").onclick=()=>{SOLO.on=true;SOLO.mov=true;SND.unlock();cr.click()}}}catch(e){}return r}}
 // ---- lado «pantalla» (escondida en el móvil que crea la partida) ----
 {const sh0_mov=startHost;startHost=async function(cfg){const r=await sh0_mov.apply(this,arguments);
-  if(SOLO.mov&&H.solo&&H.c){H.mov=true;try{pub()}catch(e){}}else if(SOLO.mov&&!H.c){SOLO.mov=false}return r}}
+  if(SOLO.mov&&H.solo&&H.c){H.mov=true;H.movCerca=!!store.get(MOV_CK,false);try{pub()}catch(e){}}else if(SOLO.mov&&!H.c){SOLO.mov=false}return r}}
 // todos juegan «a distancia» (así la pantalla les manda imágenes, canciones y clasificación)
 {const hm0_mov=hostMsg;hostMsg=function(pid,m){const r=hm0_mov.apply(this,arguments);try{if(H.mov&&H.players&&H.players[pid])H.players[pid].lejos=1}catch(e){}return r}}
-{const pe0_mov=pubE;pubE=function(c,code,t,txt,o,cb){if(t==="/estado"&&!SALA&&H.mov&&txt){try{const s=JSON.parse(txt);s.mov=1;txt=JSON.stringify(s)}catch(e){}}return pe0_mov.call(this,c,code,t,txt,o,cb)}}
+{const pe0_mov=pubE;pubE=function(c,code,t,txt,o,cb){if(t==="/estado"&&!SALA&&H.mov&&txt){try{const s=JSON.parse(txt);s.mov=1;if(H.movCerca)s.movc=1;txt=JSON.stringify(s)}catch(e){}}return pe0_mov.call(this,c,code,t,txt,o,cb)}}
 // el mando lo lleva quien crea la partida; la partida NO empieza sola: espera a que pulse «Empezar»
 {const st0_mov=soloTick;soloTick=function(){if(!H.mov)return st0_mov.apply(this,arguments);if(!H.solo)return;
   const me=SOLO.me&&H.players[SOLO.me]?SOLO.me:H.order.find(x=>H.players[x]&&!H.players[x].nm);if(me&&H.ctl!==me){H.ctl=me;pub()}}}
@@ -8550,8 +8557,8 @@ function movOn(){if(J.movOn)return;J.movOn=true;J.lejos=true;document.documentEl
   let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{movTxt(document.body)}catch(e){}})}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});try{movTxt(document.body)}catch(e){}}
 const MOV_TX=[[/El presentador se ha desconectado/g,"Se ha desconectado el móvil que creó la partida"],[/la partida sigue en cuanto vuelva la pantalla grande\./g,"la partida sigue en cuanto vuelva."],
   [/avisa a quien tiene el ordenador\./g,"avisa a quien creó la partida."],[/Pausa del presentador/g,"Pausa"],[/El presentador/g,"Quien creó la partida"]];
-function movTxt(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;const L=[];while((n=w.nextNode()))if(/pantalla grande|presentador|ordenador/.test(n.nodeValue))L.push(n);
-  L.forEach(t=>{let v=t.nodeValue;MOV_TX.forEach(([a,b])=>{v=v.replace(a,b)});SOLO_TX.forEach(([a,b])=>{v=v.replace(a,b)});if(v!==t.nodeValue)t.nodeValue=v})}
+function movTxt(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;const L=[];const ce=!!(J.state&&J.state.movc);while((n=w.nextNode()))if(/pantalla grande|presentador|ordenador|videollamada/.test(n.nodeValue))L.push(n);
+  L.forEach(t=>{let v=t.nodeValue;MOV_TX.forEach(([a,b])=>{v=v.replace(a,b)});SOLO_TX.forEach(([a,b])=>{v=v.replace(a,b)});if(ce)v=v.replace(/ ?\(si jugáis a distancia, por videollamada\)/g,"");if(v!==t.nodeValue)t.nodeValue=v})}
 {const os0_mov=onState;onState=function(){try{if(J.state&&J.state.mov)movOn()}catch(e){}return os0_mov.apply(this,arguments)}}
 {const pr0_mov=playerRender;playerRender=function(){const s=J.state;
   if(s&&s.mov&&s.phase==="lobby"&&!J.off&&!J.kicked){clearInterval(J.tick);try{movLobby(s)}catch(e){console.error(e)}if(MOV_PH)try{soloPh()}catch(e){}setTimeout(ctlBar,0);return}
@@ -8559,11 +8566,12 @@ function movTxt(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEX
   try{if(s&&s.mov&&s.phase==="end"&&s.ctl===J.pid){const ph=document.querySelector(".ph");if(ph&&!document.getElementById("movfin"))ph.insertAdjacentHTML("beforeend",`<div class="panel" id="movfin" style="display:grid;gap:10px;margin-top:12px;text-align:center"><b>📱 ¿Otra partida?</b><p class="status" style="margin:0">Pulsa el botón de abajo para volver a la sala: los demás siguen dentro y podéis jugar otra con los mismos ajustes.</p>${MOV_PH?'<button type="button" class="btn ghost" data-solo="exit">🏠 Terminar y salir al menú</button>':""}</div>`)}}catch(e){}
   return r}}
 function movUrl(){try{return window.parent.inviteUrl()}catch(e){}const u=new URL(location.href);u.search="";u.searchParams.set("sala",J.code);u.searchParams.set("lejos","1");return u.toString()}
+function movModo(s){return s.movc?'<p class="pill" style="margin:0;justify-self:center">🛋️ Jugáis todos juntos: también hay pruebas de hablar y actuar</p>':'<p class="pill" style="margin:0;justify-self:center">📡 Partida a distancia: sin pruebas de hablar o actuar</p>'}
 function movLobby(s){const mine=s.ctl===J.pid;document.documentElement.classList.toggle("mov-lob",mine);const cr=s.players.find(p=>p[0]===s.ctl);
   const ps=`<div class="movps">${s.players.map(p=>`<span>${avc(p[2],p[8]||0)}${esc(p[1])}${p[0]===s.ctl?" 🎮":""}</span>`).join("")}</div>`;
   if(!mine){pmsg(`<p class="kicker muted" style="margin:0">📱 Partida entre móviles · sala ${esc(J.code)}</p><p class="big" style="margin:0">${s.players.some(p=>p[0]===J.pid)?"¡Ya estás dentro!":"Entrando…"}</p>
     <p style="margin:0;font-weight:800">En la sala (${s.players.length}):</p>${ps}
-    <p style="margin:0">Espera a que <b>${esc(cr?cr[1]:"quien ha creado la partida")}</b> empiece. Las preguntas, las imágenes y la clasificación saldrán en tu móvil.</p><p class="muted" style="margin:0">${s.total} tarjetas · Deja la pantalla encendida.</p>`);return}
+    ${movModo(s)}<p style="margin:0">Espera a que <b>${esc(cr?cr[1]:"quien ha creado la partida")}</b> empiece. Las preguntas, las imágenes y la clasificación saldrán en tu móvil.</p><p class="muted" style="margin:0">${s.total} tarjetas · Deja la pantalla encendida.</p>`);return}
   const url=movUrl();let qr="";try{const q=qrcode(0,"M");q.addData(url);q.make();qr=q.createSvgTag({cellSize:5,margin:2,scalable:true})}catch(e){}
   const solo1=s.players.length<2;
   pmsg(`<div class="movl"><p class="kicker muted">📱 Partida entre móviles</p>
@@ -8573,19 +8581,26 @@ function movLobby(s){const mine=s.ctl===J.pid;document.documentElement.classList
     <a class="btn ${navigator.share?"ghost":""}" id="movwa" href="https://wa.me/?text=${encodeURIComponent(INVT(url))}" target="_blank" rel="noopener">💬 Enviar por WhatsApp</a>
     <button type="button" class="btn ghost" id="movcp">🔗 Copiar enlace</button>
     <details id="movqd"><summary>📷 ¿Están a tu lado? Enséñales este QR</summary><div class="movqr">${qr}</div></details>
+    <div class="movwhere"><p style="margin:0;font-weight:800">¿Dónde estáis?</p><div class="movwb">
+      <button type="button" data-movc="1" aria-pressed="${!!s.movc}"><span>🛋️</span><b>Todos juntos</b><small>En la misma habitación. Salen todas las pruebas, también las de hablar y actuar.</small></button>
+      <button type="button" data-movc="0" aria-pressed="${!s.movc}"><span>📡</span><b>Alguien está lejos</b><small>Sin las pruebas de hablar o actuar (Mímica, Impostor, En la misma onda, Palabras prohibidas).</small></button></div></div>
     <p style="font-weight:800">En la sala (${s.players.length}):</p>${ps}
     ${solo1?'<p class="muted" style="text-align:center">Todavía estás tú solo. Espera a que entren los demás.</p>':""}
     <button type="button" class="btn pink" id="movgo" ${s.nx?"":"disabled"}>▶ ¡Empezar la partida!</button>
     <p class="muted" style="font-size:.9em">${s.total} tarjetas. Cada uno ve las preguntas y los resultados en su móvil. Tú pasas de pantalla. No cierres esta página ni bloquees el móvil mientras jugáis: la partida vive en tu móvil.</p></div>`);
   const sh=document.getElementById("movsh");if(sh)sh.onclick=()=>navigator.share({title:"Cerebritos en vivo",text:INVT(""),url}).catch(()=>{});
+  document.querySelectorAll("[data-movc]").forEach(b=>b.onclick=()=>{const v=b.dataset.movc==="1";try{window.parent.movSetCerca(v)}catch(e){}
+    document.querySelectorAll("[data-movc]").forEach(x=>x.setAttribute("aria-pressed",String((x.dataset.movc==="1")===v)))});
   document.getElementById("movcp").onclick=e=>copyTxt(url,e.currentTarget,"✅ Enlace copiado");
   document.getElementById("movgo").onclick=e=>{const b=e.currentTarget;if(solo1&&!b.dataset.sure){b.dataset.sure=1;b.textContent="Estás tú solo. ¿Empezar igualmente? Toca otra vez";return}
     ctlSend("next");b.disabled=true;setTimeout(()=>{if(b.isConnected)b.disabled=false},1500)}}
 // barra del mando en el móvil de quien crea
 {const cb0_mov=ctlBar;ctlBar=function(){const r=cb0_mov.apply(this,arguments);try{if(J.state&&J.state.mov){const k=document.querySelector("#ctlbar .ck");if(k){const s=J.state;k.textContent=s.phase==="q"?"📱 Tienes el mando · cuando acabéis, corrige":s.phase==="end"?"📱 Fin · vuelve a la sala para otra":"📱 Tienes el mando · pasa tú a la siguiente"}}}catch(e){}return r}}
-// 11 dic (Laura): entre móviles NO salen las pruebas de hablar o actuar (harían falta videollamadas): Mímica/tarareo, Impostor, En la misma onda, Palabras prohibidas
+// 11 dic (Laura): entre móviles a distancia NO salen las pruebas de hablar o actuar (harían falta videollamadas): Mímica/tarareo, Impostor, En la misma onda, Palabras prohibidas
 const MOV_NOVOZ=["mim","imp","onda","proh"];
-{const gt0_mov=grpTypes;grpTypes=function(){const r=gt0_mov.apply(this,arguments);return H.mov?r.filter(t=>!MOV_NOVOZ.includes(t)):r}}
+{const gt0_mov=grpTypes;grpTypes=function(){const r=gt0_mov.apply(this,arguments);return H.mov&&!H.movCerca?r.filter(t=>!MOV_NOVOZ.includes(t)):r}}
+// 13 dic: las frases de mímica añadidas después (Evento, Situación…) no tenían categoría y salía «hace mímica ()»
+try{MIM_W.forEach(([w,c])=>{if(!MIM_CAT[w])MIM_CAT[w]=c})}catch(e){}
 /*MOV_JS_FIN*/
 /*J7_JS*/
 /* ================= 11 dic: tres pruebas nuevas «sin hablar» (valen también en «Partida entre móviles») =================
