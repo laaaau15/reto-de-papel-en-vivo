@@ -4715,7 +4715,7 @@ function endBind(){
 
 /* ================= Jugador (móvil) ================= */
 const J={};
-const GAMEV=25; // tanda 3: súbelo cuando cambie lo que se envían la pantalla y los móviles
+const GAMEV=26; // tanda 3: súbelo cuando cambie lo que se envían la pantalla y los móviles
 function rxBar(){return `<div class="rxbar"><p>📣 Reacciona en la pantalla grande:</p>${REACS.map(([e,t],i)=>`<button type="button" class="rxb" data-rx="${i}" aria-label="${t}">${e}<small>${t}</small></button>`).join("")}</div>`}
 document.addEventListener("click",e=>{const b=e.target.closest(".rxb");if(!b||!J.c)return;const now=Date.now();if(now-(J.lastRx||0)<700)return;J.lastRx=now;
   try{pubE(J.c,J.code,"/j/"+J.pid,JSON.stringify({t:"rx",e:+b.dataset.rx,tok:J.tok}),{qos:0})}catch(x){}b.classList.add("hit");setTimeout(()=>b.classList.remove("hit"),250);vib(15)});
@@ -9914,7 +9914,7 @@ MOV_TX.push([/la partida sigue en cuanto vuelva\.$/g,"la partida sigue en cuanto
 // ---------- 6 · quién ha respondido ya ----------
 {const fh=faltaH;faltaH=function(s,fin){const r=fh.apply(this,arguments);try{if(s&&s.mov&&s.phase==="q"&&s.players.length>1){
   const act=s.pen?s.pen:s.players.filter(p=>s.modo!=="super"||p[6]!==0).map(p=>p[0]);const dn=s.dn||[];
-  return r+`<span class="mv2dn">${act.map(id=>{const p=s.players.find(x=>x[0]===id);return p?`<span class="${dn.includes(id)?"y":"n"}" title="${esc(p[1])}${dn.includes(id)?" ya ha respondido":" está pensando"}">${rankAv(s,[id,p[1],0,p[2]])}</span>`:""}).join("")}</span>`}}catch(e){}return r}}
+  return r+`<span class="mv2dn">${act.map(id=>{const p=s.players.find(x=>x[0]===id);return p?`<span class="${(s.pas||[]).includes(id)?"y ps":dn.includes(id)?"y":"n"}" title="${esc(p[1])}${(s.pas||[]).includes(id)?" ha pasado":dn.includes(id)?" ya ha respondido":" está pensando"}">${rankAv(s,[id,p[1],0,p[2]])}</span>`:""}).join("")}</span>`}}catch(e){}return r}}
 // ---------- 7 · pasar la sala a otra persona (usa el relevo de F4) ----------
 {const hm=hostMsg;hostMsg=function(pid,m){const r=hm.apply(this,arguments);
   try{if(H.mov&&m&&m.t==="pass"&&pid===H.ctl&&H.players[pid]&&H.players[pid].tok===m.tok&&m.to!==pid&&H.players[m.to]&&!H.players[m.to].off){
@@ -10249,6 +10249,111 @@ if(SOLO_PH){
   let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{soloPass()}catch(e){}})}).observe(document.body||document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["style","hidden"]});
 }
 /*SOLOPASS_JS_FIN*/
+/*PASO_JS*/
+/* ================= 13 dic (Laura): «Paso» de cada uno en las pruebas con varios jugadores =================
+   Antes, «🏳️ Pasar» (móvil de quien crea) acababa la prueba para todos. Ahora cada jugador dice «Paso, ya no sé más»:
+   queda marcado (🏳️), ya no puede escribir, y la prueba solo se corrige cuando TODOS han pasado o terminado
+   (o se acaba el tiempo / salen todas las respuestas). Lo ya puntuado se queda.
+   Quien crea la partida, después de pasar, puede «⏩ Acabar para todos». Modo solitario (un jugador): igual que antes. */
+document.head.insertAdjacentHTML("beforeend",`<style>
+#pasrow{display:flex;align-items:center;gap:10px;margin:8px 0 12px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px dashed rgba(255,255,255,.25)}
+#pasrow .pt{flex:1;font-size:.86rem;font-weight:700;line-height:1.25;opacity:.9}
+#pasrow .pt b{color:var(--sun,#ffc23d)}
+#pasrow button{white-space:nowrap;min-height:44px;padding:0 14px}
+#pasrow button[data-sure]{background:#ffd166!important;color:#3a2600!important;border-color:#ffd166!important}
+#pasrow.ok{border-style:solid;border-color:var(--sun,#ffc23d);background:rgba(255,194,61,.12)}
+html.pasado #app .pcard #body form,html.pasado .sendbar{display:none!important}
+html.pasado #app .pcard #body :is(input,textarea,select,button){pointer-events:none!important;opacity:.45}
+.mv2dn>span.ps::after{content:"🏳️";position:absolute;right:-5px;bottom:-5px;font-size:11px;line-height:1}
+#paspill{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:90;padding:8px 18px;border-radius:999px;background:rgba(20,12,48,.92);border:1px solid var(--sun,#ffc23d);color:#fff;font-weight:800;font-size:clamp(14px,1.6vw,22px);max-width:90vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ctlbar [data-pasfin]{background:#ffd166!important;color:#3a2600!important;border-color:#ffd166!important}
+</style>`);
+let PAS_T=0;
+const PAS_NO=["proh","mim","imp","onda","esc","pat","dib","cah","gmap","caj","deb"];
+// ¿se puede pasar en esta tarjeta? pruebas de grupo siempre (menos las de turnos/votos); tarjetas normales solo entre móviles
+function pasOk(R,mov){if(!R||PAS_NO.some(k=>R[k]))return false;return isGrp(R)||!!mov}
+// ---------------- anfitrión ----------------
+function pasCur(){const k=H.game+"|"+H.ri;if(H.pasK!==k){H.pasK=k;H.pas={}}return H.pas}
+function pasAct(){return activeIds().filter(id=>H.players[id]&&!H.players[id].nm&&!H.players[id].off)}
+function pasCan(){const c=H.cards&&H.cards[H.ri];return H.phase==="q"&&!!c&&H.ri!==H.pen&&!(H.ri===H.duel&&H.duelIds&&H.duelIds.length)&&pasOk(c.R,H.mov)}
+function pasChk(){if(H.phase!=="q")return;const ps=pasCur();if(!Object.keys(ps).length)return;const act=pasAct();
+  if(act.length&&act.every(id=>ps[id]||H.done[id]!=null)&&H.pasEnd!==H.pasK){H.pasEnd=H.pasK;
+    chyPush(act.every(id=>ps[id])?"🏳️ ¡Todos han pasado! Vamos con la solución.":"✅ Todos han terminado o pasado. ¡Solución!");revealLater(700)}}
+function pasPill(){if(SALA||H.solo)return;let el=document.getElementById("paspill");const ps=H.phase==="q"?pasCur():{};const ids=H.order.filter(id=>ps[id]&&H.players[id]);
+  if(!ids.length){if(el)el.remove();return}
+  if(!el){el=document.createElement("div");el.id="paspill";document.body.appendChild(el)}
+  const t="🏳️ Han pasado: "+ids.map(id=>H.players[id].name).join(", ");if(el.textContent!==t)el.textContent=t}
+{const hm=hostMsg;hostMsg=function(pid,m){
+  try{if(m&&m.t==="paso"){const p=H.players[pid];
+      if(!p||p.tok!==m.tok||!H.order.includes(pid)||!pasCan()||m.r!==H.ri+1||m.g!==H.game||!activeIds().includes(pid))return;
+      p.seen=Date.now();if(p.off){p.off=false}const ps=pasCur();if(ps[pid])return;ps[pid]=1;
+      const act=pasAct();if(!act.every(id=>ps[id]||H.done[id]!=null))chyPush(`🏳️ ${p.name} pasa: ya no sabe más`);
+      pub();try{renderHost()}catch(e){}pasPill();pasChk();return}
+    // quien ya ha pasado no sigue respondiendo en esta prueba
+    if(m&&H.phase==="q"&&pasCur()[pid]&&!["hb","rx","ctl","join","truco","claim","pass","take"].includes(m.t))return}catch(e){console.error(e)}
+  const r=hm.apply(this,arguments);try{pasChk()}catch(e){}return r}}
+{const pe=pubE;pubE=function(c,code,t,txt,o,cb){if(t==="/estado"&&!SALA&&txt&&H&&H.phase==="q"){try{const ids=Object.keys(pasCur()).filter(id=>H.players[id]);if(ids.length){const s=JSON.parse(txt);s.pas=ids;txt=JSON.stringify(s)}}catch(e){}}
+  try{if(!SALA&&t==="/estado")setTimeout(pasPill,0)}catch(e){}return pe.call(this,c,code,t,txt,o,cb)}}
+{const k0=kick;kick=function(){const r=k0.apply(this,arguments);try{pasChk()}catch(e){}return r}}
+// ---------------- móvil ----------------
+function pasMulti(s){return !!s&&Array.isArray(s.players)&&(s.players.length>1||!SOLO_PH)}
+function pasHere(s){return !!s&&s.phase==="q"&&!!s.card&&!s.pen&&!s.duel&&!J.off&&!J.kicked&&s.players.some(p=>p[0]===J.pid)&&pasOk(s.card,s.mov)}
+function pasMine(s){return !!s&&((s.pas||[]).includes(J.pid)||J.pasK===roundKey(s))}
+function pasSend(){const s=J.state;if(!pasHere(s))return;J.pasK=roundKey(s);
+  const send=()=>{try{pubE(J.c,J.code,"/j/"+J.pid,JSON.stringify({t:"paso",g:s.g,r:s.r,tok:J.tok}),{qos:1})}catch(e){}};send();
+  const k=J.pasK;setTimeout(()=>{const t=J.state;if(t&&t.phase==="q"&&roundKey(t)===k&&!(t.pas||[]).includes(J.pid))send()},3000);
+  if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}catch(e){}pasUI()}
+function pasInfo(s){const ps=s.pas||[];const nm=id=>{const p=s.players.find(x=>x[0]===id);return p?(id===J.pid?"tú":p[1]):""};
+  const mine=pasMine(s);const others=ps.filter(id=>id!==J.pid).map(nm).filter(Boolean);
+  if(mine){const falt=s.players.filter(p=>!ps.includes(p[0])&&p[0]!==J.pid&&!(s.dn||[]).includes(p[0])).map(p=>p[1]);
+    return `<b>🏳️ Has pasado.</b> ${falt.length?"Esperando a "+esc(falt.join(", "))+"…":"¡Ya estáis todos!"}${others.length?" · También pasan: "+esc(others.join(", ")):""}`}
+  return others.length?`🏳️ Ya han pasado: <b>${esc(others.join(", "))}</b>. Cuando paséis todos, se acaba.`:"¿Ya no sabes más? Pasa. Se acaba cuando paséis todos."}
+function pasUI(){const s=J.state;const here=SALA&&pasHere(s)&&pasMulti(s);const mine=here&&pasMine(s);
+  document.documentElement.classList.toggle("pasado",!!mine);
+  let row=document.getElementById("pasrow");
+  if(!here||SOLO_PH){if(row)row.remove()}
+  else{const card=document.querySelector("#app .pcard");
+    // justo debajo del tiempo (si no, al final de la tarjeta), para que se vea sin bajar
+    const tm=card&&card.querySelector(".pin .timer");
+    if(card){const want=tm?tm.parentElement:card;if(!row||row.parentElement!==want||(tm&&tm.nextElementSibling!==row)){if(row)row.remove();row=document.createElement("div");row.id="pasrow";if(tm)tm.after(row);else card.appendChild(row)}
+      const h=`<span class="pt">${pasInfo(s)}</span>${mine?"":`<button type="button" class="btn ghost" data-paso="1">🏳️ Paso</button>`}`;
+      if(row.dataset.h!==h){row.dataset.h=h;row.innerHTML=h}row.classList.toggle("ok",!!mine)}}
+  if(SOLO_PH)pasCtl(s)}
+// móvil de quien crea (entre móviles): el «🏳️ Pasar» de la barra pasa solo por ti; luego «⏩ Acabar para todos».
+// Devuelve [texto del botón, texto de arriba] o null (= como en el modo solitario)
+function pasCtlTxt(s){if(!SOLO_PH||!s||s.phase!=="q"||!Array.isArray(s.players)||s.players.length<2)return null;
+  const here=pasHere(s);const mine=here&&pasMine(s);
+  const ps=(s.pas||[]).filter(id=>id!==J.pid).map(id=>(s.players.find(p=>p[0]===id)||[])[1]).filter(Boolean);
+  return [!here?"⏩ Saltar para todos":mine?"⏩ Acabar para todos":"🏳️ Paso",
+    !here?"🎮 Tienes el mando · saltar la prueba":mine?"🏳️ Has pasado · esperando a los demás":ps.length?"🏳️ Han pasado: "+ps.join(", "):"🏳️ ¿No sabes más? Paso (acaba cuando paséis todos)",mine]}
+function pasCtl(s){const b=document.getElementById("ctlbar");if(!b)return;const nb=b.querySelector("[data-ca='next']");const x=pasCtlTxt(s);
+  if(!nb||!nb.dataset.solopass)return;if(x&&x[2]){if(!nb.dataset.pasfin)nb.dataset.pasfin=1}else if(nb.dataset.pasfin)delete nb.dataset.pasfin}
+if(P.get("sala")){
+  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-paso]");if(!b||b.disabled)return;e.preventDefault();
+    if(!b.dataset.sure){const t=b.dataset.sure=String(++PAS_T);b.textContent="¿Seguro? Toca otra vez";setTimeout(()=>{if(b.isConnected&&b.dataset.sure===t){delete b.dataset.sure;b.textContent="🏳️ Paso"}},2500);return}
+    b.disabled=true;pasSend()});
+  {const on=onState;onState=function(){const r=on.apply(this,arguments);try{pasUI()}catch(e){console.error(e)}return r}}
+  let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{pasUI()}catch(e){}})}).observe(document.body||document.documentElement,{childList:true,subtree:true});
+}
+if(SOLO_PH){
+  const spt=soloPassTap;
+  soloPassTap=function(b){const s=J.state;if(!s||s.players.length<2)return spt.apply(this,arguments);
+    const here=pasHere(s);const mine=here&&pasMine(s);
+    if(here&&!mine){if(!b.dataset.sure){const t=b.dataset.sure=String(++PAS_T);b.textContent="¿Pasas? Toca otra vez";setTimeout(()=>{if(b.isConnected&&b.dataset.sure===t){delete b.dataset.sure;soloPass()}},2500);return}
+      delete b.dataset.sure;pasSend();return}
+    // ya has pasado (o es una prueba de turnos): acabar para todos, como antes
+    if(!b.dataset.sure){const t=b.dataset.sure=String(++PAS_T);b.textContent="¿Acabar para todos? Toca otra vez";setTimeout(()=>{if(b.isConnected&&b.dataset.sure===t){delete b.dataset.sure;soloPass()}},2500);return}
+    delete b.dataset.sure;b.dataset.gone=1;b.disabled=true;b.textContent="⏩ Acabando…";soloPassGo()};
+  soloPass=function(){if(!SOLO_PH)return;const s=J.state||{};const q=s.phase==="q"&&!J.off;const x=pasCtlTxt(s);
+    if(q)document.documentElement.classList.remove("solo-send");
+    document.querySelectorAll(".sendbar").forEach(sb=>{const e=![...sb.children].some(c=>getComputedStyle(c).display!=="none");if(sb.classList.contains("soloe")!==e)sb.classList.toggle("soloe",e)});
+    const nb=document.querySelector("#ctlbar [data-ca='next']");const lb=x?x[0]:"🏳️ Pasar";
+    if(nb){if(q){if(!nb.dataset.sure&&!nb.dataset.gone){if(!nb.dataset.solopass)nb.dataset.solopass=1;if(nb.className!=="btn ghost")nb.className="btn ghost";if(nb.textContent!==lb)nb.textContent=lb;if(nb.disabled)nb.disabled=false}}
+      else if(nb.dataset.solopass){const b=document.getElementById("ctlbar");if(b)delete b.dataset.h;nb.removeAttribute("data-solopass");try{ctlBar()}catch(e){}}}
+    const k=document.querySelector("#ctlbar .ck");const kt=x?x[1]:"🎯 Modo solitario · ¿no te lo sabes? Pasa";if(k&&q&&k.textContent!==kt)k.textContent=kt;
+    try{pasUI()}catch(e){}};window.soloPass=soloPass;
+}
+/*PASO_JS_FIN*/
 /* ================= Arranque ================= */
 const SALA=(P.get("sala")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,5);
 if(typeof mqtt==="undefined"){app.innerHTML='<p class="err" style="padding:20px">No se ha podido cargar el juego. Recarga la página.</p>'}
