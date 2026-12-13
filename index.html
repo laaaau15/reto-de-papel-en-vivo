@@ -9367,6 +9367,25 @@ function stopKey(w,i){const t=String(w||"").toLowerCase().normalize("NFD").repla
   for(const o of L){if(o===k)return o;if(k.length>=6&&o.length>=6&&lev(k,o)<=1)return o;const sh=k.length<o.length?k:o,lo=k.length<o.length?o:k;if(sh.length>=5&&lo.startsWith(sh)&&sh.length/lo.length>=.6)return o}
   L.push(k);return k}
 {const li=lisIdx;lisIdx=function(S,g){const i=li.apply(this,arguments);if(i>=0&&H&&H.lisno&&H.lisno.length&&H.lisno.includes(j4k(g)))return -1;return i}}
+/* 13 dic: clasificación del móvil compacta y con la foto/avatar de perfil de cada uno.
+   El host manda en s.rank el avatar de emoji (no la foto) → se toma de s.players, que ya lleva la foto (fotoFix). */
+function rankAv(s,r){const p=(s.players||[]).find(x=>x[0]===r[0]);let a=p?p[2]:r[3];const bg=p?p[8]||0:0;
+  if(r[0]===J.pid){try{const ph=avfixMine();if(ph)return `<span class="av avb" style="--avbg:${AVBG[bgOk(bg)]}"><img src="${ph}" alt=""></span>`}catch(e){}}
+  if(FOT[r[0]]&&SVGAV["ph_"+r[0]])a="s:ph_"+r[0];
+  return avc(a,bg)}
+rankPh=function(s,top){if(!J.lejos||!s.rank)return"";const n=top||5;let l=s.rank.map((r,i)=>[r,i]);
+  const me=l.findIndex(x=>x[0][0]===J.pid);let cut=l.slice(0,n);if(me>=n)cut=l.slice(0,n-1).concat([l[me]]);
+  return `<div class="prank"><p class="kicker muted" style="margin:0 0 2px">Clasificación</p>${cut.map(([r,i],k)=>`${k&&i>cut[k-1][1]+1?'<div class="prk-gap">⋯</div>':''}<div class="prk${r[0]===J.pid?" me2":""}"><span class="prk-n">${i+1}.</span>${rankAv(s,r)}<span class="prk-nm">${esc(r[1])}</span><span class="prk-p">${fmt(r[2])}</span></div>`).join("")}${s.rank.length>cut.length?`<div class="prk-more muted">y ${s.rank.length-cut.length} más</div>`:""}</div>`};
+{const st=document.createElement("style");st.textContent=`.prank{display:grid!important;gap:3px!important;font-weight:700}
+.prank .prk{display:flex;align-items:center;gap:8px;padding:3px 8px;border-radius:12px;min-height:0}
+.prank .prk.me2{background:rgba(255,194,61,.12);color:var(--sun,#ffc23d)}
+.prank .prk .av.avb{width:32px!important;height:32px!important;min-width:32px;font-size:18px!important;flex:none;box-shadow:none}
+.prank .prk .av.avb svg,.prank .prk .av.avb img{width:100%!important;height:100%!important;max-width:32px;max-height:32px;object-fit:cover;border-radius:50%;display:block}
+.prank .prk .av.avb svg.avg{width:82%!important;height:82%!important}
+.prank .prk-n{width:1.6em;flex:none;text-align:right;opacity:.85}
+.prank .prk-nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prank .prk-p{flex:none;font-variant-numeric:tabular-nums}
+.prank .prk-gap{text-align:center;opacity:.5;line-height:.6}.prank .prk-more{font-size:.8rem;font-weight:400;text-align:center}`;document.head.appendChild(st)}
 /*/R3_JS*/
 /*F4_JS*/
 /* ===== 11 dic · F4: si el móvil que creó la partida entre móviles se cae, otro jugador la sigue desde su móvil =====
