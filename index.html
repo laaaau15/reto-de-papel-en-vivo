@@ -4419,7 +4419,7 @@ function reveal(){
     if(rk.length>=2&&rk[0].score===rk[1].score&&rk[0].score>0){const top=rk.filter(r=>r.score===rk[0].score).map(r=>r.id);
       const used=new Set(H.cards.map(c=>c.R.n));const pool=TARJETAS.filter(c=>c.mec==="Acércate"&&!used.has(c.n));const src=pool.length?pool:TARJETAS.filter(c=>c.mec==="Acércate");
       if(src.length){const c=src[Math.floor(Math.random()*src.length)];const row=c.rows[Math.floor(Math.random()*c.rows.length)];
-        H.cards.push(prepare({n:c.n,pen:1,mec:"Acércate",tema:"Desempate · Penaltis",ins:"¡Penaltis! Gana quien más se acerque a la cifra.",rows:[row]}));
+        {/*COMA_PEN*/const px=prepare({n:c.n,pen:1,mec:"Acércate",tema:"Desempate · Penaltis",ins:c.precio?"¡Penaltis! Escribe el precio en euros (con coma para los céntimos). Gana quien más se acerque.":"¡Penaltis! Gana quien más se acerque a la cifra.",rows:[row]});if(c.precio&&px.R.rows[0])px.R.rows[0].unit="€";H.cards.push(px)}
         H.pen=H.cards.length-1;H.penIds=top;H.last=false}}}
   pub();renderHost();
   chyReveal(before);revealFx();
@@ -4927,7 +4927,7 @@ function renderChallenge(s){
     else{J.memWait=false;
     body=R.rows.map((r,i)=>`<div class="prow"><div class="q"><span class="nb">${i+1}</span><span class="t">${r.q&&!UNO(R)?esc(r.q):(R.mec==="¿Cuál sobra?"?"¿Cuál sobra?":"Elige una respuesta")}</span></div><div class="copts ${R.mec==="Mayor o menor"||R.mec==="Trivial"||UNO(R)?"vs2":""}">${r.opts.map((c,k)=>`<button type="button" class="copt" data-i="${i}" data-k="${k}" aria-pressed="${d.a[i]===k}">${esc(c)}</button>`).join("")}</div></div>`).join("")}
   }else if(kind(R)==="num"){
-    body=R.rows.map((r,i)=>`<div class="prow"><label class="q" for="n${i}"><span class="nb">${i+1}</span><span class="t">${esc(r.q)}</span></label><div class="row" style="flex-wrap:nowrap"><input class="ain" id="n${i}" data-i="${i}" type="text" inputmode="numeric" autocomplete="off" placeholder="Tu cifra" value="${d.a[i]==null?"":esc(d.a[i])}">${r.unit?`<b>${esc(r.unit)}</b>`:""}</div></div>`).join("");
+    body=R.rows.map((r,i)=>`<div class="prow"><label class="q" for="n${i}"><span class="nb">${i+1}</span><span class="t">${esc(r.q)}</span></label><div class="row" style="flex-wrap:nowrap"><input class="ain" id="n${i}" data-i="${i}" type="text" inputmode="decimal" autocomplete="off" placeholder="Tu cifra" value="${d.a[i]==null?"":esc(String(d.a[i]).replace(".",","))}">${r.unit?`<b>${esc(r.unit)}</b>`:""}</div></div>`).join("");
   }else if(kind(R)==="txt"){
     body=R.rows.map((r,i)=>`<div class="prow"><label class="q" for="w${i}"><span class="nb">${i+1}</span><span class="t">${esc(r.q)}</span></label><div class="letras">${esc(r.letters)}</div><input class="ain" id="w${i}" data-i="${i}" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="Escribe la palabra" value="${esc(d.a[i]||"")}"></div>`).join("");
   }else if(kind(R)==="pis"){
@@ -4963,7 +4963,7 @@ function renderChallenge(s){
     else if(R.mec==="Clasificar"||kind(R)==="opt"){const k=+b.dataset.k;d.a[i]=d.a[i]===k?-1:k;b.parentNode.querySelectorAll(".copt").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.k===d.a[i]));changed()}
   });
   bodyEl.addEventListener("input",e=>{const el=e.target;if(el.tagName!=="INPUT")return;const i=+el.dataset.i;
-    if(kind(R)==="num"){const v=el.value.replace(/[^0-9]/g,"");if(v!==el.value)el.value=v;d.a[i]=v===""?null:Math.min(99999999,+v)}else d.a[i]=el.value.slice(0,40);changed()});
+    if(kind(R)==="num"){/*COMA*/let v=el.value.replace(/\./g,",").replace(/[^0-9,]/g,"");const p=v.indexOf(",");if(p>=0)v=v.slice(0,p+1)+v.slice(p+1).replace(/,/g,"").slice(0,3);v=v.slice(0,12);if(v!==el.value)el.value=v;const f=parseFloat(v.replace(",","."));d.a[i]=v===""||!Number.isFinite(f)?null:Math.min(99999999,f)}else d.a[i]=el.value.slice(0,40);changed()});
   bodyEl.addEventListener("change",e=>{const el=e.target;if(el.tagName!=="SELECT")return;d.a[+el.dataset.i]=+el.value;el.classList.toggle("set",+el.value>=0);changed()});
   const bets=document.getElementById("bets");if(bets)bets.onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;d.bet=+b.dataset.b;bets.querySelectorAll(".bt").forEach(x=>x.setAttribute("aria-pressed",x===b));changed()};
   const trP=document.getElementById("trP");if(trP)trP.onclick=()=>{if(trP.disabled)return;trP.disabled=true;sendTruco("pista")};
