@@ -3743,7 +3743,7 @@ function landing(){
         <div class="lrow"><label>Sonido</label>
           <div class="difs" id="segM">${[["🔇","Sin sonido","silencio"],["📣","Solo efectos TV","sin música"],["📺","Modo concurso","música + efectos"]].map(([e,t,d],i)=>`<button type="button" class="chipbtn" data-m="${i}" aria-pressed="${SND.modo===i}"><span>${e}</span>${t}<small>${d}</small></button>`).join("")}</div></div>
         <div class="lrow"><label>Ayudas</label>
-          <div class="numrow" id="segA">${[["expl","📖 Explicar cada tipo de tarjeta",cfg.expl!==false],["big","🔠 Texto grande en la tele",!!cfg.big],["calm","🌀 Menos movimiento",!!cfg.calm]].map(([k,t,on])=>`<button type="button" class="chipbtn" data-a="${k}" aria-pressed="${on}">${t}</button>`).join("")}</div></div>
+          <div class="numrow" id="segA">${[["expl","📖 Explicar cada tipo de tarjeta",cfg.expl!==false],["big","🔠 Texto grande en la tele",!!cfg.big],["calm","🌀 Menos movimiento",!!cfg.calm],["cb","🎨 Colores para daltónicos",!!cfg.cb]].map(([k,t,on])=>`<button type="button" class="chipbtn" data-a="${k}" aria-pressed="${on}">${t}</button>`).join("")}</div></div>
       </div></details>
       <button class="btn3d" id="crear"><span>Crear partida</span><small>en esta pantalla</small></button>
       <span class="status" id="st" style="text-align:center"></span>
@@ -3772,7 +3772,7 @@ function landing(){
   document.getElementById("rulesok").onclick=()=>{document.getElementById("rulesd").open=false};
   const ntot=document.getElementById("ntot");
   const sumUpd=()=>{const s=document.getElementById("custsum");if(!s)return;const all=samePack(cfg.cats,PACKS[0][2]);
-    s.textContent=`${cfg.total} tarjetas · ${all?"todas las categorías":cfg.cats.length+(cfg.cats.length===1?" categoría":" categorías")}${TARJETAS?` (${fmt(TARJETAS.filter(c=>poolOk(c,cfg.cats,cfg.dif)).length+grpAvail(cfg.cats,cfg.dif))} disponibles)`:""} · ${cfg.dur===60?"1 min":cfg.dur===90?"1 min y medio":"2 min"} · ${["sin sonido","solo efectos TV","show TV completo"][SND.modo]}`};
+    s.textContent=`${cfg.total} tarjetas · ${all?"todas las categorías":cfg.cats.length+(cfg.cats.length===1?" categoría":" categorías")}${TARJETAS?` (${fmt(TARJETAS.filter(c=>poolOk(c,cfg.cats,cfg.dif)).length+grpAvail(cfg.cats,cfg.dif))} disponibles)`:""} · ${cfg.dur===60?"1 min":cfg.dur===90?"1 min y medio":"2 min"} · ${["sin sonido","solo efectos","modo concurso"][SND.modo]}`};
   const upd=()=>{let n=Math.max(1,Math.min(200,parseInt(ntot.value)||0));cfg.total=n;sumUpd();store.set("rp3_cfg",cfg);
     document.querySelectorAll("[data-n]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.n===n));
     const min=Math.round(n*(cfg.dur+30)/60);document.getElementById("durinfo").textContent=`≈ ${min} min de partida`};
@@ -3823,7 +3823,7 @@ function landing(){
   document.getElementById("segM").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;SND.setModo(+b.dataset.m);SND.unlock();if(SND.modo)SND.ding();sumUpd();
     [...e.currentTarget.children].forEach(x=>x.setAttribute("aria-pressed",x===b))});
   document.getElementById("segA").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.a;
-    cfg[k]=k==="expl"?cfg.expl===false:!cfg[k];b.setAttribute("aria-pressed",k==="expl"?cfg.expl!==false:!!cfg[k]);store.set("rp3_cfg",cfg)});
+    cfg[k]=k==="expl"?cfg.expl===false:!cfg[k];b.setAttribute("aria-pressed",k==="expl"?cfg.expl!==false:!!cfg[k]);store.set("rp3_cfg",cfg);if(k==="cb")document.documentElement.classList.toggle("cb",!!cfg.cb)});
   document.getElementById("crear").onclick=()=>{ntot.value=cfg.total;SND.unlock();dropSaved();startHost(cfg)};
   document.getElementById("segMax").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cfg.maxp=+b.dataset.mx;store.set("rp3_cfg",cfg);
     [...e.currentTarget.querySelectorAll("button")].forEach(x=>x.setAttribute("aria-pressed",x===b))});
@@ -4485,7 +4485,7 @@ function chyReveal(before){const L=[];
   if(H.duelRes&&H.duelRes.length===2)L.push(`⚔️ ${nmP(H.duelRes[0])} gana el duelo y le roba 3 puntos a ${nmP(H.duelRes[1])}.`);else if(H.duelRes)L.push("⚔️ Duelo en tablas: nadie roba puntos.");
   if(H.awards&&H.awards.rayo)L.push(`⚡ ${nmP(H.awards.rayo[0])} es El Rayo de la ronda: ${String(H.awards.rayo[1]).replace(".",",")} segundos.`);
   if(H.died&&H.died.length)L.push(`💀 ${H.died.map(nmP).join(", ")} ${H.died.length===1?"se queda":"se quedan"} sin vidas.`);
-  const st=H.stats[H.stats.length-1];if(st&&st.np){if(st.rate<.3)L.push("😬 Tarjeta durísima: el plató se ha quedado en silencio.");else if(st.rate>.85)L.push("😎 ¡Esta estaba chupada para el plató!")}
+  const st=H.stats[H.stats.length-1];if(st&&st.np){if(st.rate<.3)L.push(H.order.some(id=>H.ans&&H.ans[id])?"😬 Tarjeta durísima: el plató se ha quedado en silencio.":"🤐 Nadie ha contestado a esta tarjeta.");else if(st.rate>.85)L.push("😎 ¡Esta estaba chupada para el plató!")}
   if(!L.length)L.push("📊 Así queda la clasificación.");
   if(H.last)L.push("🥁 Todo listo para conocer el podio…");
   chySet(L)}
@@ -4694,12 +4694,12 @@ function renderHost0(){
       <div class="podium">${top.map((t,i)=>t?`<div><div class="av" style="font-size:clamp(1.4rem,3vw,2.4rem)">${t.m.map(id=>avOk(H.players[id].av)).join("")}</div><div class="nm">Equipo ${esc(t.name)}</div><div class="sc">${fmt1(t.avg)} puntos de media</div><div class="blk" style="height:${hts[i]};background:${col[i]}">${pos[i]}</div></div>`:"").join("")}</div>
       <div class="glass" style="max-width:680px;width:100%;margin:0 auto"><p class="kicker" style="margin-bottom:8px">Jugadores</p><ol class="rank">${rk.map((r,i)=>`<li><span class="p">${i+1}</span>${avc(r.av,r.bg)}<span class="n">${esc(r.name)}<small>Equipo ${TEAMS[r.team][0]}</small></span><span class="s">${fmt(r.score)}</span></li>`).join("")}</ol></div>
       ${endButtons()}`;
-      endBind();return}const top=[rk[1],rk[0],rk[2]];const hts=["7rem","10rem","5rem"];const pos=[2,1,3];const col=["var(--silver)","var(--gold)","var(--bronze)"];
+      endBind();return}const top=[rk[1],rk[0],rk[2]];const cpos=r=>H.modo==="super"?0:1+rk.filter(x=>x.score>r.score).length;const pos=[2,1,3].map((p,i)=>top[i]?(cpos(top[i])||p):p);const hts=pos.map(p=>({1:"10rem",2:"7rem",3:"5rem"})[p]||"5rem");const col=pos.map(p=>({1:"var(--gold)",2:"var(--silver)"})[p]||"var(--bronze)");
     const head=H.modo==="super"&&rk[0]&&H.order.length>=2&&H.order.filter(alive).length===1?`¡${esc(rk[0].name)} sobrevive y gana!`:rk[0]&&rk[0].score>0?(rk[1]&&rk[1].score===rk[0].score&&(!H.awards||!H.awards.pen)&&(H.modo!=="super"||alive(rk[1].id)===alive(rk[0].id))?"¡Empate en lo más alto!":`¡${esc(rk[0].name)} gana!`):"Fin de la partida";
     app.innerHTML=`<div class="row" style="justify-content:space-between">${logo("clamp(1.4rem,3vw,2.2rem)")}<span class="live">Resultado final</span></div>
       <h1 class="center">${head}</h1>
       <div class="podium">${top.map((r,i)=>r?`<div><div class="av avb" style="--avbg:${AVBG[bgOk(r.bg)]}">${avOk(r.av)}</div><div class="nm">${esc(r.name)}</div><div class="sc">${fmt(r.score)} puntos${r.plenos?` · ${r.plenos} ${r.plenos===1?"pleno":"plenos"}`:""}</div><div class="blk" style="height:${hts[i]};background:${col[i]}">${pos[i]}</div></div>`:"").join("")}</div>
-      ${rk.length>3?`<div class="glass" style="max-width:680px;width:100%;margin:0 auto"><ol class="rank" start="4">${rk.slice(3).map((r,i)=>`<li><span class="p">${i+4}</span>${avc(r.av,r.bg)}<span class="n">${esc(r.name)}</span><span class="s">${fmt(r.score)}</span></li>`).join("")}</ol></div>`:""}
+      ${rk.length>3?`<div class="glass" style="max-width:680px;width:100%;margin:0 auto"><ol class="rank" start="4">${rk.slice(3).map((r,i)=>`<li><span class="p">${cpos(r)||i+4}</span>${avc(r.av,r.bg)}<span class="n">${esc(r.name)}</span><span class="s">${fmt(r.score)}</span></li>`).join("")}</ol></div>`:""}
       ${endButtons()}`;
     endBind();
   }
@@ -4900,7 +4900,7 @@ function playerRender(){
   if(s.phase==="reveal")return renderCorrection(s);
   if(s.phase==="end"){
     const rk=myRank(s);const tr=myTeamRank(s);
-    pmsg(`${tr?`<p class="big ${tr.pos===1?"res-ok":""}">${tr.pos===1?"🏆 ¡Tu equipo gana!":`Tu equipo queda ${ord(tr.pos)}`}</p>${myTeamPill(s)}`:""}<p class="kicker muted">${tr?"Tu resultado personal":"Resultado final"}</p>${rk?`<p class="big ${rk.pos===1?"res-ok":""}" ${tr?'style="font-size:1.5rem"':""}>${tr?(rk.pos===1?"⭐ ¡Mejor jugador de la partida!":`Has quedado ${ord(rk.pos)}`):rk.pos===1?"🏆 ¡Has ganado!":rk.pos<=3?`🎉 ¡Podio! ${ord(rk.pos)}`:`Has quedado ${ord(rk.pos)}`}</p><p style="font-size:1.2em;font-weight:800">${fmt(rk.score)} puntos · ${rk.of} jugadores</p>`:`<p class="big">Fin de la partida</p>`}${rankPh(s,10)}<p class="muted">Si se empieza otra partida, aparecerá aquí sola.</p>${rxBar()}`);
+    pmsg(`${tr?`<p class="big ${tr.pos===1?"res-ok":""}">${tr.pos===1?"🏆 ¡Tu equipo gana!":`Tu equipo queda ${ord(tr.pos)}`}</p>${myTeamPill(s)}`:""}<p class="kicker muted">${tr?"Tu resultado personal":"Resultado final"}</p>${rk?`<p class="big ${rk.pos===1?"res-ok":""}" ${tr?'style="font-size:1.5rem"':""}>${tr?(rk.pos===1?"⭐ ¡Mejor jugador de la partida!":`Has quedado ${ord(rk.pos)}`):rk.pos===1?"🏆 ¡Has ganado!":rk.pos<=3?`🎉 ¡Podio! ${ord(rk.pos)}`:`Has quedado ${ord(rk.pos)}`}</p><p style="font-size:1.2em;font-weight:800">${fmt(rk.score)} puntos · ${rk.of} jugadores</p>`:`<p class="big">Fin de la partida</p>`}${rankPh(s,10)}<p class="muted">Si empezáis otra partida, te aparecerá aquí sola.</p>${rxBar()}`);
     if((rk&&rk.pos<=3)||(tr&&tr.pos===1))confetti(4000);
   }
 }
@@ -6280,7 +6280,7 @@ const landing0_nue=landing;
 landing=function(){const r=landing0_nue.apply(this,arguments);try{const a=document.getElementById("segA");const row=a&&a.closest(".lrow");if(row&&!document.getElementById("segNue")){const c=store.get("rp3_cfg",{});const off=Array.isArray(c.nueOff)?c.nueOff:[];
   row.insertAdjacentHTML("afterend",`<div class="lrow"><label>Pruebas</label><div><div class="numrow" id="segNue">${NUE.TYPES.filter(t=>t[0]!=="cif"&&t[0]!=="dib").map(([k,e,t])=>`<button type="button" class="chipbtn" data-nue="${k}" aria-pressed="${!off.includes(k)}">${e} ${esc(t)}</button>`).join("")}</div>
     <div class="numrow" style="margin-top:6px"><button type="button" class="chipbtn" id="velob" aria-pressed="${!!c.velo}">⚡ Modo velocidad<small>cuanto antes contestes, más puntos (hasta +4) en vez del Rayo</small></button></div>
-    <p class="status muted" style="margin:4px 0 0">Estas pruebas salen de vez en cuando (una por cada 5 tarjetas). «¿Quién de nosotros…?» necesita 3 jugadores. Cifras, Letras, Dibujo, Lista contrarreloj, ¡Stop!, Mente colmena, Palabras prohibidas, Mímica y tarareo, El impostor, En la misma onda, ¿Quién lo ha escrito? y Patata caliente están en la categoría 🧩 Retos y juegos de grupo (Dibujo, Prohibidas, Mímica y Onda necesitan 2 móviles; Colmena y Patata, 3; Impostor y ¿Quién lo ha escrito?, 4).</p></div></div>`);
+    <p class="status muted" style="margin:4px 0 0">Salen de vez en cuando (una de cada 5 tarjetas). «¿Quién de nosotros…?» necesita 3 jugadores. Los juegos de grupo (Top 5, Impostor, Lista contrarreloj…) se eligen en <b>Categorías → 🧩 Retos y juegos de grupo</b>.</p></div></div>`);
   document.getElementById("segNue").onclick=e=>{const b=e.target.closest("[data-nue]");if(!b)return;const c=store.get("rp3_cfg",{});const off=new Set(Array.isArray(c.nueOff)?c.nueOff:[]);const k=b.dataset.nue;
     if(off.has(k))off.delete(k);else off.add(k);c.nueOff=[...off];store.set("rp3_cfg",c);b.setAttribute("aria-pressed",String(!off.has(k)))};
   document.getElementById("velob").onclick=e=>{const c=store.get("rp3_cfg",{});c.velo=!c.velo;store.set("rp3_cfg",c);e.currentTarget.setAttribute("aria-pressed",String(!!c.velo))}}}catch(e){console.error(e)}return r};
@@ -8608,7 +8608,7 @@ try{MIM_W.forEach(([w,c])=>{if(!MIM_CAT[w])MIM_CAT[w]=c})}catch(e){}
    🔎 Sopa de letras (R.sop): la misma sopa de 10 × 10 con 6 palabras de un tema; se marcan deslizando el dedo.
    🚦 El semáforo (R.sem): 3 rondas de reflejos; se pulsa cuando se pone verde (salir antes = penalización).
    Tope de 10 puntos por prueba (como las demás). */
-const WOR_A="abeja abrir acero actor aguas aguja ahora alado alamo album altos amigo angel antes apoyo arbol arena arroz asado astro atlas autor avion aviso axila ayuda bache bajar balon balsa banco bando barba barco barro bello besos bicho bingo blusa bolsa bolso bomba botas bravo brazo brisa broma bruja brujo bruma bueno burro busto cable cabra cacao caida cajon calle calma calor camas campo canal canas canto capaz cargo carne carta casco causa cerca cesta chico chile cielo cifra cinco cinta circo cisne claro clase clave cobra cobre coche cocos codos cojin comer coral corte cosas crema cruce cuero cueva cuota curva dados danza datos debil dedos dejar delta densa dente deuda dicho dieta disco dolar dolor donde drama duelo dulce duros ebano echar elite ellos enano enero entre envio epoca erizo error estar etapa exito facil falda falla fatal fecha feliz fibra fiera fiero final firma flaco flora fondo forma foros fresa frito fruta fuego fuera fusil gafas gallo ganar ganas garra gasto gatos gemas genio gente giros globo goles golpe gordo gorra gotas grado grano grasa grave gripe grito grupo guapa guion gusto hacer hacha hasta hecho helio heroe hielo hijos hilos hogar hojas hongo honor horas hotel huela huevo humor icono ideas idolo impar indio jabon jamon jarra jaula jefes joven judio juego jugar justo labio lagos lapiz largo laser latas latir lazos leche lecho lejos lemas lenta lento letra libro lider limon linda linea lirio lista llave lleno lobos local locos logro luces lucha lugar lunar lunes luzco macho madre mafia magia malos mamas mango manos mapas marca marea marzo masas mayor mazos medio medir mejor menos menta mente mesas metal metro miedo miles mimos minas mirar mismo mitad mitos modos mojar monos monte moral morir moros mosca motor mover mucho mulas multa mundo museo nabos nacer nacio nadar naipe nariz naves navio necio negro nidos nieve noche norte notas novio nubes nudos nuevo obras ocaso ocupa ojala olivo ondas onzas opera orden orgia otros oveja pagar pajas palma palos panes papel pares parte paseo pasos pasta patas patio pausa pavos pecho pedir pelea pelos penal perla perro pesar pesos piano picar picos pilas pinos piojo pisos pista pitos plano plata plato playa plaza pobre poder poema pollo polvo potro prado prima prisa puede pulpo pulso punta puños queso quien rabia radio ramas rampa rapaz rasca rasgo ratos rayas rayos razon recto redes regla reina rejas relax reloj remos renta resto reyes rival rizos robar robot rocas rodar rojos rollo ronda ropas rosas rubio rubor rueda ruido rumbo rural sabia sabio sabor sacar sacos sales salir salon salsa salto salud sanos santo sapos sarna sauce sedas sello selva senda senos serie serio setas sidra siglo signo silla sirve sitio sobre socio sodio sofas solar soles sonar sopas sorda suave sucio suelo sueno sueño super tabla tacos talla tango tanto tapas tarde tarta tasas taxis tazas techo tecla tejas telas temas temor tener tenis terco tibio tigre tinta tinto tipos tirar tiros tomar tonto topos toros torre torta tosca total traje tramo trapo trato trena tribu trigo tropa truco tubos tumba tunel turno unico urnas usted vacas vagos valle valor vamos vapor varon vasos vasto veces velas vello vemos venta venus verde verso viaje vidas viejo vigor villa vinos viral visor vista vivir vivos vocal volar votos vuelo yates yegua yogur zonas zorro zumos".split(" ");
+const WOR_A="abeja abrir acero actor aguja ahora alado alamo album amigo angel antes apoyo arbol arena arroz asado astro atlas autor avion aviso axila ayuda bache bajar balon balsa banco bando barba barco barro bello bicho bingo blusa bolsa bolso bomba bravo brazo brisa broma bruja brujo bruma bueno burro busto cable cabra cacao caida cajon calle calma calor campo canal canto capaz cargo carne carta casco causa cerca cesta chico chile cielo cifra cinco cinta circo cisne claro clase clave cobra cobre coche cojin comer coral corte crema cruce cuero cueva cuota curva danza debil dejar delta densa deuda dicho dieta disco dolar dolor donde drama duelo dulce ebano echar elite enano enero entre envio epoca erizo error estar etapa exito facil falda falla fatal fecha feliz fibra fiera fiero final firma flaco flora fondo forma fresa frito fruta fuego fuera fusil gafas gallo ganar garra gasto genio gente globo golpe gordo gorra grado grano grasa grave gripe grito grupo guapa guion gusto hacer hacha hasta hecho helio heroe hielo hogar hongo honor hotel huevo humor icono idolo impar jabon jamon jarra jaula joven juego jugar justo labio lapiz largo laser latir leche lecho lejos lenta lento letra libro lider limon linda linea lirio lista llave lleno local logro lucha lugar lunar lunes madre mafia magia mango marca marea marzo mayor medio medir mejor menos menta mente metal metro miedo mirar mismo mitad mojar monte moral morir mosca motor mover mucho multa mundo museo nacer nadar naipe nariz navio necio negro nieve noche norte novio nuevo ocaso ojala olivo opera orden oveja pagar palma papel parte paseo pasta patio pausa pecho pedir pelea penal perla perro pesar piano picar piojo pista plano plata plato playa plaza pobre poder poema pollo polvo potro prado prima prisa pulpo pulso punta queso quien rabia radio rampa rapaz rasca rasgo razon recto regla reina relax reloj renta resto rival robar robot rodar rollo ronda rubio rubor rueda ruido rumbo rural sabia sabio sabor sacar salir salon salsa salto salud santo sarna sauce sello selva senda serie serio sidra siglo signo silla sitio sobre socio sodio solar sonar sorda suave sucio suelo sueño super tabla talla tango tanto tarde tarta techo tecla temor tener tenis terco tibio tigre tinta tinto tirar tomar tonto torre torta tosca total traje tramo trapo trato tribu trigo tropa truco tumba tunel turno unico usted valle valor vapor varon vasto vello venta venus verde verso viaje viejo vigor villa viral visor vista vivir vocal volar vuelo yegua yogur zorro".split(" ");
 let WOR_V=null,WOR_VL=false;
 function worLoad(){if(WOR_V||WOR_VL)return;WOR_VL=true;fetch("palabras5.txt").then(r=>r.ok?r.text():Promise.reject()).then(t=>{WOR_V=new Set(t.split(/\s+/).filter(Boolean))}).catch(()=>{WOR_VL=false})}
 const SOP_T={"Frutas": ["MANZANA", "PERA", "FRESA", "CEREZA", "MELON", "SANDIA", "KIWI", "MANGO", "PLATANO", "LIMON", "NARANJA", "UVAS", "CIRUELA", "PIÑA"], "Animales de granja": ["VACA", "CERDO", "OVEJA", "GALLINA", "CABALLO", "BURRO", "PATO", "CABRA", "GALLO", "CONEJO", "PAVO", "TORO"], "Animales salvajes": ["LEON", "TIGRE", "JIRAFA", "ELEFANTE", "CEBRA", "LOBO", "OSO", "ZORRO", "MONO", "HIENA", "RINOCERONTE", "PANTERA"], "Colores": ["ROJO", "AZUL", "VERDE", "AMARILLO", "NARANJA", "ROSA", "NEGRO", "BLANCO", "GRIS", "MORADO", "MARRON", "TURQUESA"], "Países": ["ESPAÑA", "FRANCIA", "ITALIA", "PORTUGAL", "ALEMANIA", "JAPON", "CHINA", "PERU", "CHILE", "MEXICO", "CUBA", "BRASIL"], "Ciudades de España": ["MADRID", "SEVILLA", "VALENCIA", "BILBAO", "MALAGA", "GRANADA", "TOLEDO", "LEON", "BURGOS", "CADIZ", "VIGO", "SORIA"], "Deportes": ["FUTBOL", "TENIS", "BALONCESTO", "NATACION", "GOLF", "BOXEO", "RUGBY", "CICLISMO", "ATLETISMO", "JUDO", "ESQUI", "PADEL"], "Instrumentos": ["GUITARRA", "PIANO", "VIOLIN", "FLAUTA", "TAMBOR", "TROMPETA", "ARPA", "BATERIA", "BAJO", "OBOE", "CELLO", "ORGANO"], "Comidas": ["PAELLA", "TORTILLA", "GAZPACHO", "CROQUETAS", "JAMON", "QUESO", "PIZZA", "PASTA", "LENTEJAS", "EMPANADA", "CHURROS", "PULPO"], "Oficios": ["MEDICO", "PILOTO", "COCINERO", "PROFESOR", "ACTOR", "BOMBERO", "JUEZ", "POLICIA", "PINTOR", "ABOGADO", "CARTERO", "ALBAÑIL"], "Cuerpo humano": ["CABEZA", "BRAZO", "PIERNA", "MANO", "PIE", "RODILLA", "CODO", "OREJA", "NARIZ", "BOCA", "DEDO", "ESPALDA"], "En la casa": ["SOFA", "MESA", "CAMA", "SILLA", "LAMPARA", "ARMARIO", "ESPEJO", "COCINA", "BAÑO", "CORTINA", "ALFOMBRA", "NEVERA"], "Naturaleza": ["RIO", "MONTE", "LAGO", "MAR", "VALLE", "BOSQUE", "DESIERTO", "ISLA", "PLAYA", "CASCADA", "VOLCAN", "SELVA"], "Planetas y espacio": ["MARTE", "VENUS", "SATURNO", "JUPITER", "LUNA", "SOL", "COMETA", "ESTRELLA", "GALAXIA", "URANO", "NEPTUNO", "MERCURIO"], "Transportes": ["COCHE", "TREN", "AVION", "BARCO", "MOTO", "BICICLETA", "AUTOBUS", "METRO", "CAMION", "TAXI", "TRANVIA", "HELICOPTERO"], "Ropa": ["CAMISA", "FALDA", "PANTALON", "ZAPATOS", "BUFANDA", "GORRO", "CALCETIN", "VESTIDO", "ABRIGO", "GUANTES", "CHAQUETA", "BOTAS"], "Materiales escolares": ["LAPIZ", "GOMA", "REGLA", "CUADERNO", "MOCHILA", "TIJERAS", "COMPAS", "PEGAMENTO", "LIBRO", "ROTULADOR", "CARPETA"], "Meses y días": ["ENERO", "MARZO", "MAYO", "JUNIO", "JULIO", "AGOSTO", "LUNES", "MARTES", "JUEVES", "VIERNES", "SABADO", "DOMINGO"], "Verduras": ["TOMATE", "CEBOLLA", "AJO", "LECHUGA", "ZANAHORIA", "PATATA", "PIMIENTO", "PEPINO", "CALABAZA", "ESPINACA", "COLIFLOR", "BROCOLI"], "Navidad": ["BELEN", "TURRON", "REYES", "ESTRELLA", "REGALOS", "VILLANCICO", "NIEVE", "ABETO", "CAMPANAS", "POLVORON", "MAZAPAN", "CARBON"], "Mar": ["DELFIN", "BALLENA", "TIBURON", "PULPO", "MEDUSA", "CANGREJO", "ATUN", "SARDINA", "PEZ", "ALGA", "CORAL", "FOCA"], "Famosos de la tele": ["PEDRO", "ANA", "LUIS", "MARTA", "PABLO", "LAURA", "CARLOS", "ELENA", "JAVIER", "ROSA", "ALBERTO", "LUCIA"], "Música": ["CANCION", "BAILE", "CORO", "CONCIERTO", "RITMO", "MELODIA", "LETRA", "ALBUM", "ESCENARIO", "MICROFONO", "DISCO", "GRUPO"], "Cine": ["PELICULA", "ACTOR", "DIRECTOR", "GUION", "ESCENA", "PALOMITAS", "PANTALLA", "OSCAR", "ESTRENO", "TRAMA", "SECUELA", "CAMARA"], "Tecnología": ["MOVIL", "RATON", "TECLADO", "PANTALLA", "WIFI", "CORREO", "APP", "VIDEO", "CLAVE", "ARCHIVO", "NUBE", "ROBOT"]};
@@ -9958,7 +9958,7 @@ function mv2LobbyMine(s,pn){const p0=pn.querySelector(".movl>p:not(.kicker)");if
   if(ctlMine(s))document.querySelectorAll(".ph .panel p.muted").forEach(p=>{if(/aparecerá aquí sola/.test(p.textContent))p.remove()})}}catch(e){}try{mv2Bar()}catch(e){}return r}}
 // textos que aún hablaban de la tele o del presentador
 MOV_TX.push([/La pantalla del presentador tiene una versión antigua del juego: que recargue su página\./g,"El móvil que creó la partida tiene una versión antigua del juego: que recargue la página."],[/del presentador/g,"de quien creó la partida"],[/el presentador/g,"quien creó la partida"]);
-const MV2_TX=[[/Si se empieza otra partida, aparecerá aquí sola\./g,"Si quien creó la partida empieza otra, aparecerá aquí sola: no hace falta que hagas nada."],[/Suena en la tele… ¡responded en el móvil!/g,"Suena en vuestros móviles… ¡responded!"],
+const MV2_TX=[[/Si empezáis otra partida, te aparecerá aquí sola\./g,"Si quien creó la partida empieza otra, aparecerá aquí sola: no hace falta que hagas nada."],[/Suena en la tele… ¡responded en el móvil!/g,"Suena en vuestros móviles… ¡responded!"],
   [/Cambiar de código, mote o avatar/g,"Salir de esta partida"],[/¡Saluda al público!/g,"¡Empezamos!"]];
 {const mt=movTxt;movTxt=function(root){mt.apply(this,arguments);const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;const L=[];
   while((n=w.nextNode()))if(/aparecerá aquí sola|Suena en la tele|Cambiar de código, mote|Saluda al público/.test(n.nodeValue))L.push(n);
@@ -10441,6 +10441,141 @@ function betOpts(sc){sc=Math.max(0,Math.floor(sc||0));const m=Math.floor(sc/2);c
   const pos=[];for(let i=0;i<out.length-1;i++)if(!out[i]._grp&&!(out[i].R&&isGrp(out[i].R)))pos.push(i);if(!pos.length)return out;
   out[rnd(pos)]=c[0];used.add(c[0].n);store.set("rp3_usadas",[...used])}catch(e){console.error(e)}return out}}
 /*/R2_B*/
+/*P2_JS*/
+// 14 dic · pulido de estética y pruebas (análisis 8): ⚙ y reloj, sala con «¡Empezar!» siempre a la vista, títulos sin repetir,
+// texto de la tele ajustado al hueco, ruleta de categoría, casillas arriba en el móvil, voto del impostor tras hablar,
+// palabra secreta con teclado propio y colores para daltónicos, empates en el podio, final del móvil con resumen.
+(()=>{const st=document.createElement("style");st.textContent=`
+body:has(#hmb) #hq .cfoot>.clock{margin-left:34px}
+.lobby2>.row:last-child{position:sticky;bottom:8px;padding-left:62px!important;z-index:5;background:rgba(22,15,56,.94);border-radius:16px;padding:8px 12px;box-shadow:0 -6px 22px rgba(0,0,0,.35)}
+.ctlsel select{max-width:100%;width:auto}
+#segHX{grid-column:2;align-items:center}#segHX>.status{flex-basis:100%}
+@media (max-height:880px) and (min-width:700px){.mk .bigc svg{display:none}.mk .bigc{padding:.55em 8px}.L>.top{margin-bottom:0}.L>.top .t1{font-size:clamp(2.4rem,4.6vw,3.4rem)}}
+.pcard .chead .mecn{font-size:1.25rem;line-height:1.15}
+.pin>.mpd{order:99}
+.status{opacity:1}
+.pl.wait{opacity:.72}
+.j6toast.p2top{top:10px;bottom:auto;transform:translate(-50%,-180%);padding:8px 14px;font-size:.9rem;max-width:88vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:12px}
+.j6toast.p2top.on{transform:translate(-50%,0)}
+html.cb .wt.g,html.cb .workb .k2{background:#f5793a!important;border-color:#f5793a!important;color:#fff}
+html.cb .wt.y,html.cb .workb .k1{background:#3d8fe0!important;border-color:#3d8fe0!important;color:#fff}
+.workb{display:grid;gap:6px;width:100%;margin-top:4px}
+.workb>div{display:flex;gap:4px;justify-content:center}
+.workb button{flex:1 1 0;min-width:0;height:46px;border-radius:8px;border:0;background:rgba(255,255,255,.18);color:#fff;font:inherit;font-weight:900;font-size:1.05rem;padding:0;touch-action:manipulation}
+.workb button.wide{flex:1.6 1 0;font-size:.8rem}
+.workb .k0{background:${WOR_C[0]};opacity:.75}.workb .k1{background:${WOR_C[1]};color:#1b1440}.workb .k2{background:${WOR_C[2]}}
+.p2cb{justify-self:end;font-size:.8rem;padding:.25em .7em}
+.p2wait{display:grid;gap:10px;justify-items:center;text-align:center;padding:12px;border:2px dashed rgba(255,255,255,.28);border-radius:14px}
+.p2wait b{font-size:1.1rem}
+.p2sum{display:grid;gap:4px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16)}
+.p2sum b{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+#p2rul{position:fixed;inset:0;z-index:80;display:grid;place-items:center;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(20,12,56,.9),rgba(10,6,30,.96));animation:p2rIn .18s ease-out}
+#p2rul.out{animation:p2rOut .3s ease-in forwards}
+#p2rul .rb{display:grid;justify-items:center;gap:10px;text-align:center}
+#p2rul .rk{font-weight:900;letter-spacing:.3em;text-transform:uppercase;font-size:clamp(.9rem,1.6vw,1.3rem);color:#ff7ac8}
+#p2rul .rn{font-weight:900;font-size:clamp(2.6rem,6.5vw,5.6rem);line-height:1.05;color:#fff;text-shadow:0 0 28px var(--rc,#b26bff),0 0 60px var(--rc,#b26bff);max-width:90vw}
+#p2rul .rn.spin{animation:p2rSpin .11s linear}
+#p2rul .rn.land{animation:p2rLand .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes p2rIn{from{opacity:0}to{opacity:1}}@keyframes p2rOut{to{opacity:0}}
+@keyframes p2rSpin{from{transform:translateY(-40%);opacity:.2}to{transform:none;opacity:1}}
+@keyframes p2rLand{from{transform:scale(.6)}to{transform:none}}
+`;document.head.appendChild(st)})();
+// ---- títulos sin repetir: «Series · Verdadero o falso» + «Verdadero o falso» → «Series» + «Verdadero o falso»
+{const p2nz=t=>String(t).replace(/<[^>]*>/g,"").replace(/&[a-z#0-9]+;/gi," ").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9ñ ]/g,"").replace(/\s+/g," ").trim();
+ const ch=chead;chead=function(R,right){let h=ch.apply(this,arguments);try{h=h.replace(/(<div class="tema">)([\s\S]*?)(<\/div><div class="mecn">)([\s\S]*?)(<\/div>)/,(all,a,tema,b,mec,c)=>{const m=p2nz(mec);if(!m)return all;
+   const parts=tema.split(" · ").filter(p=>p2nz(p)!==m);const t=parts.length?parts.join(" · "):(R&&isGrp&&isGrp(R)?"Prueba de grupo":"");return a+t+b+mec+c})}catch(e){}return h}}
+// ---- la tele: el texto de la tarjeta crece (o se encoge) hasta llenar el hueco sin salirse de la pantalla
+function p2Fit(){const hq=document.getElementById("hq");if(!hq||!document.body.classList.contains("tv")||H.phase!=="q")return;const cb=hq.querySelector(".cbody");if(!cb)return;
+  const kids=[...cb.children];if(!kids.length)return;
+  {let e=hq,busy=false;for(let i=0;i<3&&e;i++,e=e.parentElement){if(e.getAnimations&&e.getAnimations().some(x=>x.playState==="running"&&isFinite(x.effect.getComputedTiming().endTime)))busy=true}if(busy){setTimeout(p2FitSoon,180);return}}
+  if(cb.querySelector("canvas,iframe,video,.leaflet-container,.puzw,.worans"))return;
+  const de=document.documentElement;
+  const ok=z=>{kids.forEach(k=>{k.style.zoom=z});if(hq.getBoundingClientRect().bottom+de.scrollTop>innerHeight+1)return false;const r=cb.getBoundingClientRect();let b=0;
+    for(const k of kids){const q=k.getBoundingClientRect();if(q.height)b=Math.max(b,q.bottom)}return b<=r.bottom+1&&cb.scrollWidth<=cb.clientWidth+2};
+  let lo=.72,hi=1.6;if(ok(1))lo=1;else hi=1;for(let i=0;i<7;i++){const m=(lo+hi)/2;if(ok(m))lo=m;else hi=m}
+  lo=Math.round(lo*100)/100;kids.forEach(k=>{k.style.zoom=lo});cb.dataset.fz=kids.length+"|"+cb.innerHTML.length+"|"+innerWidth+"x"+innerHeight;
+  cb.querySelectorAll("img").forEach(im=>{if(!im.complete&&!im.dataset.p2f){im.dataset.p2f=1;im.addEventListener("load",()=>{cb.dataset.fz="";p2FitSoon()},{once:true})}})}
+function p2FitSoon(){clearTimeout(window.__p2ft);window.__p2ft=setTimeout(()=>{try{const cb=document.querySelector("#hq .cbody");if(!cb)return;
+  const k=cb.children.length+"|"+cb.innerHTML.length+"|"+innerWidth+"x"+innerHeight;if(cb.dataset.fz!==k)p2Fit()}catch(e){console.error(e)}},60)}
+addEventListener("resize",p2FitSoon);
+{const mo=new MutationObserver(()=>{if(document.body.classList.contains("tv")&&document.getElementById("hq"))p2FitSoon()});
+ const go=()=>{const a=document.getElementById("app");if(a)mo.observe(a,{childList:true,subtree:true});else setTimeout(go,300)};go()}
+// ---- ruleta de categoría antes de cada tarjeta (solo en la tele; con «Menos movimiento» no sale)
+function p2Cat(R){try{const h=chead(R,"");const m=h.match(/<div class="tema">([\s\S]*?)<\/div>/);let t=m?m[1].replace(/<[^>]*>/g,"").trim():"";t=t.split(" · ")[0];return t||R.mec||""}catch(e){return ""}}
+function p2Rul(R){if(!document.body.classList.contains("tv")||document.body.classList.contains("calm")||H.solo||!R)return;
+  const fin=p2Cat(R);if(!fin)return;const pool=[...new Set((H.cards||[]).map(c=>p2Cat(c.R)).filter(x=>x&&x!==fin))];
+  const seq=[];for(let i=0;i<6&&pool.length;i++)seq.push(pool[(Math.random()*pool.length)|0]);seq.push(fin);
+  let o=document.getElementById("p2rul");if(o)o.remove();o=document.createElement("div");o.id="p2rul";o.setAttribute("aria-hidden","true");
+  const cols=["#b26bff","#ff4fa8","#4fd1ff","#ffcf3f","#5ef2a0","#ff8a4f"];
+  o.innerHTML=`<div class="rb"><div class="rk">${isGrp(R)?"Prueba":"Tarjeta"} ${H.ri+1} de ${H.cards.length}${H.ri===H.cards.length-1?" · Gran Reto":""}</div><div class="rn"></div></div>`;document.body.appendChild(o);
+  const rn=o.querySelector(".rn");let i=0;const step=()=>{if(!o.isConnected)return;const last=i===seq.length-1;rn.textContent=seq[i];o.style.setProperty("--rc",cols[i%cols.length]);
+    rn.className="rn "+(last?"land":"spin");void rn.offsetWidth;if(!last){i++;setTimeout(step,90+i*14)}else{try{SND.ding&&SND.ding()}catch(e){}setTimeout(()=>{o.classList.add("out");setTimeout(()=>o.remove(),320)},650)}};step()}
+{const rh=renderHost;renderHost=function(){const r=rh.apply(this,arguments);try{
+  if(document.body.classList.contains("tv")&&(H.phase==="q"||H.phase==="how")&&H.cards&&H.cards[H.ri]){const k=H.game+"|"+H.ri;if(H.p2rk!==k){H.p2rk=k;if(H.ri!==H.pen&&!H.relActive)p2Rul(H.cards[H.ri].R)}}
+  if(H.phase==="q")p2FitSoon()}catch(e){console.error(e)}return r}}
+// ---- soluciones de Top 5, La palabra secreta, Sopa, Semáforo y Puzle: sin el panel «Así ha ido» (repetía la lista de la tarjeta)
+{const rg=resGrid;resGrid=function(R){try{if(R&&(R.top||R.wor||R.sop||R.sem||R.puz))return ""}catch(e){}return rg.apply(this,arguments)}}
+// ---- puestos con empates (los que tienen los mismos puntos comparten puesto)
+myRank=function(s){const r=s.rank||[];const i=r.findIndex(x=>x[0]===J.pid);if(i<0)return null;const sc=r[i][2];
+  return {pos:s.modo==="super"?i+1:1+r.filter(x=>x[2]>sc).length,score:sc,of:r.length,tie:r.filter(x=>x[2]===sc).length>1}};
+// ---- móvil: sin confeti si acabas con 0 puntos
+{const cf=confetti;confetti=function(){try{const s=J&&J.state;if(SALA&&s&&s.phase==="end"){const rk=myRank(s);if(rk&&rk.score<=0)return}}catch(e){}return cf.apply(this,arguments)}}
+// ---- móvil: el aviso de logro, arriba y pequeño
+{const pt=perfToast;perfToast=function(){const r=pt.apply(this,arguments);try{if(SALA){const t=document.getElementById("j6toast");if(t)t.classList.add("p2top")}}catch(e){}return r}}
+// ---- avatar al azar distinto del de los demás (solo si no lo has elegido tú): el móvil lo avisa con rav:1 y la tele elige uno libre
+{const pe=pubE;pubE=function(c,code,topic,txt){try{if(SALA&&typeof topic==="string"&&topic.indexOf("/j/")===0&&typeof txt==="string"&&txt.indexOf('"t":"join"')>0&&!AVATARES.includes(store.get("rp_av",null))){const o=JSON.parse(txt);o.rav=1;arguments[3]=JSON.stringify(o)}}catch(e){}return pe.apply(this,arguments)}}
+{const hm=hostMsg;hostMsg=function(pid,m){try{if(m&&m.t==="join"&&m.rav&&!SALA){const p=H.players[pid];if(p&&p.tok===m.tok&&p.av)m.av=p.av;else{const used=new Set(H.order.filter(id=>id!==pid&&H.players[id]).map(id=>H.players[id].av));
+  if(used.has(m.av)){const free=AVATARES.slice(0,28).filter(a=>!used.has(a));if(free.length)m.av=free[(Math.random()*free.length)|0]}}}}catch(e){}return hm.apply(this,arguments)}}
+{const os=onState;onState=function(){try{const s=J.state;if(SALA&&s&&Array.isArray(s.players)&&!AVATARES.includes(store.get("rp_av",null))){const me=s.players.find(p=>p[0]===J.pid);if(me&&me[2]&&AVATARES.includes(me[2])&&me[2]!==J.av){J.av=me[2];J.view=""}}}catch(e){}return os.apply(this,arguments)}}
+// ---- móvil: guardamos cómo te ha ido en cada tarjeta para el resumen del final
+{const rc=renderCorrection;renderCorrection=function(s){const r=rc.apply(this,arguments);try{if(s&&s.card&&s.res&&J.pid){const x=s.res[J.pid];if(x){const H2=store.get("rp3_p2h",{});if(H2.g!==s.g){H2.g=s.g;H2.c={}}
+  H2.c[s.r]={m:s.card.mec||"",p:+x.t||0};store.set("rp3_p2h",H2)}}}catch(e){}return r}}
+{const pr=playerRender;playerRender=function(){const r=pr.apply(this,arguments);try{const s=J.state;if(SALA&&s&&s.phase==="end"&&!J.off&&!s.trank){const rk=myRank(s);const big=document.querySelector(".ph .panel .big");
+  if(rk&&big){const sc=(s.rank||[]).map(x=>x[2]);const top=Math.max(...sc);const nTop=sc.filter(x=>x===top).length;
+    big.classList.toggle("res-ok",rk.pos===1&&top>0);
+    big.textContent=top<=0?"Fin de la partida":(rk.score===top&&nTop>1)?"🤝 ¡Empate en cabeza!":rk.pos===1?"🏆 ¡Has ganado!":(rk.pos<=3&&rk.score>0&&rk.pos<rk.of)?`🎉 ¡Podio! ${ord(rk.pos)}${rk.tie?" (empate)":""}`:`Has quedado ${ord(rk.pos)}${rk.tie?" (empate)":""}`}
+  const H2=store.get("rp3_p2h",{});const pn=document.querySelector(".ph .panel");
+  if(pn&&!pn.querySelector(".p2sum")&&H2.g===s.g&&H2.c){const L=Object.values(H2.c);if(L.length>=2){const best=L.slice().sort((a,b)=>b.p-a.p)[0];const n=L.filter(x=>x.p>0).length;
+    const h=`<div class="p2sum"><b>Tu partida</b>${best.p>0?`<span>⭐ Tu mejor tarjeta: <b style="font-size:1em;text-transform:none;letter-spacing:0;opacity:1">${esc(best.m)}</b> (+${fmt(best.p)})</span>`:""}<span>✅ Puntuaste en ${n} de ${L.length} tarjetas</span></div>`;
+    const sc2=big&&big.nextElementSibling;if(sc2)sc2.insertAdjacentHTML("afterend",h);else pn.insertAdjacentHTML("afterbegin",h)}}}}catch(e){console.error(e)}return r}}
+// ---- móvil: la casilla de escribir arriba (Top 5) y teclado propio en La palabra secreta
+{const rc=renderChallenge;renderChallenge=function(s){const r=rc.apply(this,arguments);try{const R=s&&s.card;if(!R)return r;
+  if(R.top){const ti=document.getElementById("topin");if(ti)ti.placeholder="Escribe aquí";const f=document.getElementById("topf"),m=document.getElementById("topmsg"),l=document.querySelector("#body .topl");if(f&&l&&l.compareDocumentPosition(f)&Node.DOCUMENT_POSITION_FOLLOWING){l.before(f);if(m)f.after(m)}}
+}catch(e){console.error(e)}return r}}
+{const wu=worUI;worUI=function(s){const r=wu.apply(this,arguments);try{p2Wor(s)}catch(e){console.error(e)}return r}}
+function p2WorSec(s){return J.wsec&&J.wsec.g===s.g&&J.wsec.r===s.r?J.wsec.w:null}
+function p2Wor(s){const b=document.getElementById("body");const wi=document.getElementById("wi");if(!b)return;
+  if(!b.querySelector(".p2cb")){b.insertAdjacentHTML("afterbegin",`<button type="button" class="btn ghost p2cb" aria-pressed="${document.documentElement.classList.contains("cb")}">🎨 Colores para daltónicos</button>`);
+    b.querySelector(".p2cb").onclick=e=>{e.stopPropagation();const on=!document.documentElement.classList.contains("cb");document.documentElement.classList.toggle("cb",on);store.set("rp_cb",on);e.currentTarget.setAttribute("aria-pressed",on)}}
+  if(!wi||draft().fin)return;const g=b.querySelector(".worg"),inp=b.querySelector(".worin"),msg=document.getElementById("wmsg");
+  if(g&&inp&&g.compareDocumentPosition(inp)&Node.DOCUMENT_POSITION_FOLLOWING){g.before(inp);if(msg)inp.after(msg)}
+  if(!b.querySelector(".workb")){wi.setAttribute("inputmode","none");
+    const rows=["qwertyuiop","asdfghjklñ","⏎zxcvbnm⌫"];b.insertAdjacentHTML("beforeend",`<div class="workb" aria-label="Teclado">${rows.map(rw=>`<div>${[...rw].map(c=>c==="⏎"?`<button type="button" class="wide" data-k="go" aria-label="Probar">✔</button>`:c==="⌫"?`<button type="button" class="wide" data-k="del" aria-label="Borrar">⌫</button>`:`<button type="button" data-k="${c}">${c.toUpperCase()}</button>`).join("")}</div>`).join("")}</div>`);
+    b.querySelector(".workb").addEventListener("click",e=>{const k=e.target.closest("[data-k]");if(!k)return;e.stopPropagation();const w=document.getElementById("wi");if(!w)return;const v=k.dataset.k;
+      if(v==="go"){const gb=document.getElementById("wgo");if(gb)gb.click();return}
+      w.value=v==="del"?w.value.slice(0,-1):(w.value+v).slice(0,5);w.dispatchEvent(new Event("input",{bubbles:true}));try{vib(8)}catch(x){}})}
+  p2WorKb(s)}
+function p2WorKb(s){const kb=document.querySelector(".workb");const sec=s&&p2WorSec(s);if(!kb||!sec)return;const st={};
+  (draft().wg||[]).forEach(gs=>{const ev=worEval(gs,sec);[...gs].forEach((c,i)=>{st[c]=Math.max(st[c]==null?-1:st[c],ev[i])})});
+  kb.querySelectorAll("[data-k]").forEach(x=>{const c=x.dataset.k;x.classList.remove("k0","k1","k2");if(st[c]!=null)x.classList.add("k"+st[c])})}
+{const wp=worPaint;worPaint=function(){const r=wp.apply(this,arguments);try{p2WorKb(J.state)}catch(e){}return r}}
+if(SALA&&store.get("rp_cb",false))document.documentElement.classList.add("cb");
+if(!SALA&&store.get("rp3_cfg",{}).cb)document.documentElement.classList.add("cb");
+// ---- El impostor: primero se habla por turnos; la votación se abre después (o con el botón)
+{const iu=impUI;impUI=function(s){const r=iu.apply(this,arguments);try{const d=draft();if(d.fin||!d.got)return r;const k=roundKey(s);J.p2imp=J.p2imp||{};if(J.p2imp[k]===true)return r;if(!J.p2imp[k])J.p2imp[k]=Date.now();
+  const n=((s.card&&s.card.ids)||[]).length||3;const wait=Math.min(60,8*n+12)*1000;const rem=J.qEnd?J.qEnd-Date.now():1e9;let left=wait-(Date.now()-J.p2imp[k]);
+  if(left<=0||rem<25000){J.p2imp[k]=true;return r}
+  const b=document.getElementById("body");if(!b)return r;const o=b.querySelector(".copts");const box=o&&(o.closest(".prow")||o.parentElement);
+  if(box)box.style.display="none";["send","dob"].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display="none"});const dob=document.querySelector(".dobx,.dob");if(dob)dob.style.display="none";
+  if(!b.querySelector(".p2wait")){b.insertAdjacentHTML("beforeend",`<div class="p2wait"><b>🗣️ Primero, por turnos, cada uno dice su palabra.</b><span class="muted">La votación se abre en <span id="p2impn">${Math.ceil(left/1000)}</span> s.</span><button type="button" class="btn pink" id="p2impgo">Ya hemos hablado todos: votar</button></div>`);
+    const open=()=>{J.p2imp[k]=true;clearInterval(J.p2impT);J.view="";playerRender()};document.getElementById("p2impgo").onclick=e=>{e.stopPropagation();open()};
+    clearInterval(J.p2impT);J.p2impT=setInterval(()=>{const el=document.getElementById("p2impn");left=wait-(Date.now()-J.p2imp[k]);const rm=J.qEnd?J.qEnd-Date.now():1e9;
+      if(!el||J.p2imp[k]===true){clearInterval(J.p2impT);if(!el)return}if(left<=0||rm<25000)open();else el.textContent=Math.ceil(left/1000)},500)}}catch(e){console.error(e)}return r}}
+// ---- «Paso»: sale a los 20 s (o en cuanto has respondido algo), para no empujar la prueba hacia abajo al principio
+{const pu=pasUI;pasUI=function(){const r=pu.apply(this,arguments);try{const row=document.getElementById("pasrow");const s=J.state;if(row&&s&&s.phase==="q"&&!SOLO_PH){const k=roundKey(s);J.p2pas=J.p2pas||{};if(!J.p2pas[k])J.p2pas[k]=Date.now();
+  const d=draft();const has=d&&((Array.isArray(d.a)&&d.a.some(x=>x!=null&&x!==""&&x!==-1&&!(Array.isArray(x)&&!x.length)))||(d.wg&&d.wg.length)||d.tok0||(d.st&&d.st.length));
+  const left=20000-(Date.now()-J.p2pas[k]);if(!row.classList.contains("ok")&&!has&&left>0){row.style.display="none";clearTimeout(J.p2pasT);J.p2pasT=setTimeout(()=>{try{pasUI()}catch(e){}},left+60)}else row.style.display=""}}catch(e){}return r}}
+/*/P2_JS*/
 </script>
 </body>
 </html>
