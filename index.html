@@ -10354,12 +10354,58 @@ if(SOLO_PH){
     try{pasUI()}catch(e){}};window.soloPass=soloPass;
 }
 /*PASO_JS_FIN*/
+/*CLAVE_JS*/
+/* ================= 16 dic: clave para crear partidas (Laura) =================
+   Solo quien sabe la clave puede CREAR partidas (tele, entre móviles, solitario).
+   Unirse con QR/enlace (?sala=…) no pide nada. La clave se recuerda en cada aparato.
+   En el código solo va la huella SHA-256 (no la clave). Para cambiarla: nueva huella en CL_H
+   (python3 -c "import hashlib;print(hashlib.sha256(b'cerebritos-clave|NUEVA').hexdigest())").
+   Al cambiar CL_H, todos los aparatos tienen que volver a meter la clave. */
+const CL_H=["ed4a963e16353b028b123d68fe21db0b1b1e14b3607368a6875f92228ac8f524"];
+const CL_K="rp_clave",CL_COPY="© 2026 Cerebritos en vivo · Juego privado de uso familiar. Prohibido copiarlo o compartirlo sin permiso.";
+function clNorm(s){return String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/\s+/g,"")}
+async function clHash(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("cerebritos-clave|"+clNorm(s)));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+function clOk(){try{return CL_H.includes(localStorage.getItem(CL_K)||"")}catch(e){return false}}
+function clFoot(){if(document.getElementById("clfoot"))return;const f=document.createElement("div");f.id="clfoot";f.textContent=CL_COPY;document.body.appendChild(f);
+  const upd=()=>{f.style.display=(document.getElementById("crear")||document.getElementById("clgate"))?"":"none"};upd();
+  try{new MutationObserver(upd).observe(document.body,{childList:true,subtree:true})}catch(e){}}
+function clGate(){
+  {const st=document.createElement("style");st.id="clstyle";st.textContent=`
+#clgate{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,6,30,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#clgate .clb{width:min(420px,100%);background:#1b1240;border:2px solid #8b5cf6;border-radius:22px;padding:26px 22px;text-align:center;color:#fff;box-shadow:0 0 40px rgba(139,92,246,.45)}
+#clgate h2{margin:6px 0 8px;font-size:1.6rem}#clgate p{margin:0 0 14px;color:#cfc6ff;line-height:1.4}
+#clgate input{width:100%;box-sizing:border-box;font:inherit;font-size:1.25rem;padding:12px 14px;border-radius:14px;border:2px solid #6d5bd0;background:#0e0a24;color:#fff;text-align:center;margin-bottom:12px}
+#clgate button{width:100%;font:inherit;font-weight:800;font-size:1.15rem;padding:12px;border:0;border-radius:14px;background:#facc15;color:#1b1240;cursor:pointer}
+#clgate .clerr{color:#fca5a5;min-height:1.3em;margin:8px 0 0;font-weight:700}#clgate .clsm{font-size:.82rem;color:#a89fd6;margin:14px 0 0}
+#clfoot{position:relative;text-align:center;font-size:.75rem;color:rgba(220,214,255,.7);padding:14px 60px 22px;line-height:1.4}
+#clgate .clor{margin:18px 0 10px;color:#a89fd6;font-size:.9rem}#clgate .clrow{display:flex;gap:8px}#clgate .clrow input{margin:0;text-transform:uppercase;letter-spacing:.2em}#clgate .clrow button{width:auto;padding:0 16px;background:#ec4899;color:#fff}`;document.head.appendChild(st)}
+  clFoot();
+  if(clOk())return;
+  try{const t=store.get("rp_f4take",null);if(t&&t.code&&Date.now()-(t.t||0)<10*60*1000)return}catch(e){}  // un invitado que sigue la partida del creador
+  const g=document.createElement("div");g.id="clgate";g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");
+  g.innerHTML=`<form class="clb" autocomplete="off"><div style="font-size:2.6rem" aria-hidden="true">🔐</div><h2>Cerebritos en vivo</h2>
+   <p>Para <b>crear</b> una partida hace falta la clave.<br>Si te han invitado a jugar, escanea el QR o abre el enlace que te han pasado.</p>
+   <input id="clin" type="password" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Clave" aria-label="Clave">
+   <button type="submit">Entrar</button><p class="clerr" id="clerr" aria-live="polite"></p>
+   <p class="clor">¿Te han dado un código de sala? Escríbelo aquí:</p><div class="clrow"><input id="clsala" maxlength="5" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Código" aria-label="Código de la sala"><button type="button" id="clgo">Jugar</button></div>
+   <p class="clsm">${CL_COPY}</p></form>`;
+  try{const l=store.get("rp3_last",null);if(l&&!l.end&&/^[A-Z]{5}$/.test(l.code||"")&&Date.now()-l.t<6*3600e3){const u=new URL(location.href);u.search="";u.searchParams.set("sala",l.code);if(l.lejos)u.searchParams.set("lejos","1");
+    g.querySelector("form").insertAdjacentHTML("afterbegin",`<a id="clback" href="${esc(u.toString())}" style="display:block;margin:0 0 16px;padding:12px;border-radius:14px;background:#22c55e;color:#06210f;font-weight:800;text-decoration:none">▶ Volver a mi partida (${esc(l.code)})</a>`)}}catch(e){}
+  document.body.appendChild(g);const inp=g.querySelector("#clin");setTimeout(()=>{try{inp.focus()}catch(e){}},300);
+  const go=()=>{const c=(g.querySelector("#clsala").value||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,5);if(c.length!==5){g.querySelector("#clerr").textContent="El código tiene 5 letras.";return}
+    const u=new URL(location.href);u.search="";const b=new URLSearchParams(location.search).get("broker");u.searchParams.set("sala",c);if(b)u.searchParams.set("broker",b);location.href=u.toString()};
+  g.querySelector("#clgo").onclick=go;g.querySelector("#clsala").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();go()}};
+  g.querySelector("form").onsubmit=async ev=>{ev.preventDefault();const v=inp.value;if(!v.trim())return;let h="";try{h=await clHash(v)}catch(e){}
+    if(CL_H.includes(h)){try{localStorage.setItem(CL_K,h)}catch(e){}g.remove()}
+    else{const er=g.querySelector("#clerr");er.textContent="Esa clave no es. Prueba otra vez.";inp.value="";inp.focus()}};
+}
+/*/CLAVE_JS*/
 /* ================= Arranque ================= */
 const SALA=(P.get("sala")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,5);
 if(typeof mqtt==="undefined"){app.innerHTML='<p class="err" style="padding:20px">No se ha podido cargar el juego. Recarga la página.</p>'}
 else if(SALA&&/^[a-z0-9]{12,32}$/.test(P.get("mando")||""))mandoStart(SALA,P.get("mando"));
 else if(SALA)playerStart(SALA);
-else landing();
+else{try{clGate()}catch(e){}landing()}
 
 /*PULIDO_A*/
 // ---- 11 dic: pulido (E1-E6) ----
