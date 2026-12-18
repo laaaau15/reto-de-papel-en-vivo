@@ -8132,7 +8132,7 @@ function puzUI(s){const R=s.card;const d=draft();if(!R.sh||!R.sh.length)return;
 function avfixMine(){let ph="";try{ph=store.get("rp_ph","")}catch(e){}return ph&&PHRE.test(ph)?ph:""}
 function avfixRun(){if(!P.get("sala")||J.mkey)return;
   const sb=document.querySelector(".sendbar");
-  if(sb){const mv=[...sb.children].filter(x=>x.id!=="send");if(mv.length){const box=document.createElement("div");box.className="sbextra";box.style.cssText="display:grid;gap:8px";mv.forEach(x=>box.appendChild(x));sb.parentNode.insertBefore(box,sb)}}
+  if(sb){const mv=[...sb.children].filter(x=>x.id!=="send"&&!x.classList.contains("enck"));if(mv.length){const box=document.createElement("div");box.className="sbextra";box.style.cssText="display:grid;gap:8px";mv.forEach(x=>box.appendChild(x));sb.parentNode.insertBefore(box,sb)}}
   const ph=avfixMine();if(!ph)return;
   if(J.pid&&!AVATARES.includes("s:ph_"+J.pid))try{phReg(J.pid,ph)}catch(e){}
   document.querySelectorAll(".avprev .av,.profav").forEach(el=>{if(el.querySelector("img")||el.closest("#avprev"))return;
@@ -10083,6 +10083,59 @@ if(!SALA&&store.get("rp3_cfg",{}).cb)document.documentElement.classList.add("cb"
   const d=draft();const has=d&&((Array.isArray(d.a)&&d.a.some(x=>x!=null&&x!==""&&x!==-1&&!(Array.isArray(x)&&!x.length)))||(d.wg&&d.wg.length)||d.tok0||(d.st&&d.st.length));
   const left=20000-(Date.now()-J.p2pas[k]);if(!row.classList.contains("ok")&&!has&&left>0){row.style.display="none";clearTimeout(J.p2pasT);J.p2pasT=setTimeout(()=>{try{pasUI()}catch(e){}},left+60)}else row.style.display=""}}catch(e){}return r}}
 /*/P2_JS*/
+/*ENC_JS*/
+// ---- 18 dic (Laura): móvil encuadrado. «Enviar» siempre a la vista (abajo, encima del mando), Pista/Saltar/Público/Doble o nada
+// en una fila compacta al lado de Enviar, y en el Top 5 la casilla de escribir abajo y sin recargar la pantalla cuando otro acierta.
+{const st=document.createElement("style");st.textContent=`
+.ph .pcard{overflow:clip}
+html .ph .sendbar{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;padding:8px 0 calc(6px + env(safe-area-inset-bottom,0px));z-index:6;box-shadow:0 -12px 14px -8px rgba(8,6,26,.9)}
+html body.hasctl .ph .sendbar,html.mov body.hasctl .ph .sendbar{position:sticky;padding-bottom:6px;bottom:var(--encb,calc(var(--ctlh,0px) + env(safe-area-inset-bottom,0px)))}
+.ph .sendbar>*{flex:1 1 100%;min-width:0}
+.ph .sendbar .trucos{display:contents}
+.ph .sendbar .trb,.ph .sendbar .dob{order:1;flex:0 0 50px;width:50px;min-height:50px;padding:4px 2px;font-size:.6rem;font-weight:900;display:grid;justify-items:center;align-content:center;gap:1px;border-radius:12px;line-height:1.05;text-align:center}
+.ph .sendbar .trb .ic,.ph .sendbar .dob .ic{font-size:1.25rem}
+.ph .sendbar .dob{order:2;border-width:2px}
+.ph .sendbar #send{order:3;flex:1 1 92px;min-height:50px;margin:0;padding-left:8px;padding-right:8px}
+@media (max-width:389px){.ph .sendbar .trb,.ph .sendbar .dob{flex-basis:44px;width:44px;font-size:.54rem}.ph .sendbar .trb .ic,.ph .sendbar .dob .ic{font-size:1.1rem}.ph .sendbar #send{flex-basis:80px;font-size:.98rem;padding-left:4px;padding-right:4px}}
+.ph .sendbar .encdi{order:0;font-size:.78rem;font-weight:800;line-height:1.2;margin:0;padding:6px 10px;border-radius:10px;background:rgba(255,79,168,.16);border:1px solid var(--pk,#ff4fa8);display:none}
+.ph .sendbar:has(#dob[aria-pressed="true"]) .encdi{display:block}
+.ph .sendbar #topf{order:0}.ph .sendbar #topmsg{order:0;margin:0}.ph .sendbar #topmsg:empty{display:none}
+.ph .sendbar:not(:has(> :not([hidden]):not([style*="display: none"]):not(.encdi):not(.trucos))){padding:0;box-shadow:none}
+.ph .pin{gap:10px;padding:10px 12px}
+.ph .pins{font-size:1.02em}
+.ph .pcard .chead{padding:8px 12px}
+.ph .pmed img{max-height:34vh}
+.ph .pimg.foto img{max-height:30vh}
+html.enckb body .ctlbar{display:none!important}
+html.enckb body.hasctl .ph .sendbar{bottom:env(safe-area-inset-bottom,0px)!important}
+html.enckb body.hasctl,html.enckb .ph{padding-bottom:12px}
+`;document.head.appendChild(st)}
+// el teclado del móvil empuja la página (y no tapa la casilla de abajo)
+try{const mv=document.querySelector('meta[name="viewport"]');if(mv&&!/interactive-widget/.test(mv.content))mv.content+=",interactive-widget=resizes-content"}catch(e){}
+// mientras escribes, el mando de abajo se esconde para dejar sitio
+document.addEventListener("focusin",e=>{if(SALA&&e.target&&e.target.matches&&e.target.matches("input[type=text],input:not([type]),textarea"))document.documentElement.classList.add("enckb")});
+document.addEventListener("focusout",()=>{setTimeout(()=>{const a=document.activeElement;if(!(a&&a.matches&&a.matches("input[type=text],input:not([type]),textarea")))document.documentElement.classList.remove("enckb")},120)});
+function encSendbar(s){const sb=document.querySelector(".ph .sendbar");if(!sb)return;
+  const send=document.getElementById("send");const tr=document.querySelector(".pin .trucos");const dob=document.getElementById("dob");
+  // Pista/Saltar/Público y Doble o nada vuelven a la barra de abajo, en una fila con Enviar
+  [tr,dob].forEach(e=>{if(e&&e.parentElement!==sb){e.classList.add("enck");if(send&&send.parentElement===sb)sb.insertBefore(e,send);else sb.appendChild(e)}});
+  if(dob&&!dob.dataset.enc){dob.dataset.enc=1;dob.innerHTML='<span class="ic">🎲</span>Doble<br>o nada';dob.title="Doble o nada (solo una vez por partida): si aciertas al menos 3 de cada 4, esta tarjeta vale el doble; si no, −2."}
+  if(dob&&!sb.querySelector(".encdi"))sb.insertAdjacentHTML("afterbegin",'<p class="encdi enck">🎲 <b>Doble o nada activado:</b> si aciertas al menos 3 de cada 4, esta tarjeta vale el doble; si no, −2.</p>');
+  const x=document.querySelector(".pin .sbextra");if(x&&!x.children.length)x.remove();
+  // Top 5: la casilla de escribir va abajo, siempre a la vista
+  const f=document.getElementById("topf");if(f&&f.parentElement!==sb){const m=document.getElementById("topmsg");f.classList.add("enck");sb.prepend(f);if(m){m.classList.add("enck");f.after(m)}}}
+{const rc=renderChallenge;renderChallenge=function(s){const r=rc.apply(this,arguments);try{encSendbar(s)}catch(e){console.error(e)}return r}}
+// por si otra parte del juego vuelve a pintar la tarjeta: se recoloca en cuanto cambia la pantalla
+function encBot(){const c=document.getElementById("ctlbar");const v=c&&c.isConnected&&getComputedStyle(c).display!=="none"?Math.max(0,Math.round(innerHeight-c.getBoundingClientRect().top)+2)+"px":"";
+  if(v){if(document.documentElement.style.getPropertyValue("--encb")!==v)document.documentElement.style.setProperty("--encb",v)}else document.documentElement.style.removeProperty("--encb")}
+if(SALA){addEventListener("resize",()=>{try{encBot()}catch(e){}});let encBusy=false;new MutationObserver(()=>{if(encBusy)return;try{encBot()}catch(e){}const sb=document.querySelector(".ph .sendbar");if(!sb)return;
+  const tr=document.querySelector(".pin .trucos"),dob=document.getElementById("dob"),f=document.getElementById("topf");
+  if((tr&&tr.parentElement!==sb)||(dob&&(dob.parentElement!==sb||!dob.dataset.enc))||(f&&f.parentElement!==sb)){encBusy=true;try{encSendbar(J.state)}catch(e){}encBusy=false}}).observe(document.documentElement,{childList:true,subtree:true})}
+// Top 5: cuando alguien acierta, solo se actualiza la lista (la casilla y el teclado se quedan como estaban)
+{const on=onState;onState=function(){try{const s=J.state;if(SALA&&s&&s.phase==="q"&&s.card&&s.card.top&&!s.paused){const k=roundKey(s)+"|"+(s.card.topR||[]).filter(Boolean).length;
+  const inp=document.getElementById("topin");const l=document.querySelector("#body .topl.ph");
+  if(J.topK!==k&&inp&&l&&J.view&&J.view.startsWith("q|"+roundKey(s))&&!draft().fin){J.topK=k;l.innerHTML=topSlots(s.card)}}}catch(e){console.error(e)}return on.apply(this,arguments)}}
+/*/ENC_JS*/
 </script>
 </body>
 </html>
