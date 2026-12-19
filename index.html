@@ -10135,6 +10135,24 @@ if(SALA){addEventListener("resize",()=>{try{encBot()}catch(e){}});let encBusy=fa
 {const on=onState;onState=function(){try{const s=J.state;if(SALA&&s&&s.phase==="q"&&s.card&&s.card.top&&!s.paused){const k=roundKey(s)+"|"+(s.card.topR||[]).filter(Boolean).length;
   const inp=document.getElementById("topin");const l=document.querySelector("#body .topl.ph");
   if(J.topK!==k&&inp&&l&&J.view&&J.view.startsWith("q|"+roundKey(s))&&!draft().fin){J.topK=k;l.innerHTML=topSlots(s.card)}}}catch(e){console.error(e)}return on.apply(this,arguments)}}
+// ---- 19 dic (Laura): la explicación antes de cada tarjeta llena la pantalla del móvil (centrada, más grande y con el ejemplo animado)
+{const st=document.createElement("style");st.textContent=`
+html.enchow .ph{min-height:calc(100dvh - var(--encb,0px) - 20px)}
+html.enchow .ph>.panel{flex:1;align-content:center;gap:20px!important;padding:20px 16px}
+html.enchow .phow{gap:16px}
+html.enchow .phow .howb{padding:20px 18px;gap:14px}
+html.enchow .phow .howb h2{font-size:clamp(1.5rem,7vw,2rem);line-height:1.1}
+html.enchow .phow .howb p{font-size:clamp(1.05rem,4.6vw,1.25rem);line-height:1.3}
+html.enchow.enchs .phow .howb p{font-size:1rem}html.enchow.enchs .phow .howb h2{font-size:1.4rem}html.enchow.enchs .ph>.panel{gap:12px!important;padding:14px 12px}
+html.enchow .phow .howb .hic{font-size:clamp(3rem,15vw,4.2rem)}
+html.enchow .phow .howb .hx{width:100%;max-width:420px;justify-self:center;margin:4px auto 0}
+html.enchow .ph>.panel>p.muted{font-size:1.15rem;text-align:center}
+`;document.head.appendChild(st)}
+{const pr=playerRender;playerRender=function(){const r=pr.apply(this,arguments);try{const s=J.state;const on=!!(SALA&&s&&s.phase==="how"&&document.querySelector(".ph .phow"));document.documentElement.classList.toggle("enchow",on);
+  if(on){try{encBot()}catch(e){}const bl=document.querySelectorAll(".ph .phow .howb:not(.sp)");(s.how||[]).filter(k=>!HOWX[k]).forEach((k,i)=>{const b=bl[i];if(b&&!b.querySelector(".hx")){let d="";try{d=howDemo(k)||""}catch(e){}if(d)b.insertAdjacentHTML("beforeend",d)}})
+    // si no cabe sin bajar: primero fuera el ejemplo, luego letra un poco más pequeña
+    const de=document.documentElement;const fits=()=>de.scrollHeight<=innerHeight+2;de.classList.remove("enchs");
+    if(!fits())document.querySelectorAll(".ph .phow .howb .hx").forEach(x=>x.remove());if(!fits())de.classList.add("enchs")}}catch(e){console.error(e)}return r}}
 /*/ENC_JS*/
 </script>
 </body>
